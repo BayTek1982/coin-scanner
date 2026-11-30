@@ -2,6 +2,8 @@ name: Golden Zone Aktien
 on:
   schedule:
     - cron: "7 6-21 * * 1-5"
+    # Wochenende: nur wegen des Krypto-Gesamtmarkts (TOTAL, BTC.D …), die Aktien ändern sich dann nicht
+    - cron: "17 */4 * * 0,6"
   workflow_dispatch:
 permissions:
   contents: write
