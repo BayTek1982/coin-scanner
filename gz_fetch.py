@@ -5,6 +5,8 @@ import json
 import math
 import os
 import time
+import urllib.request
+from datetime import datetime, timezone
 
 import pandas as pd
 import yfinance as yf
@@ -41,10 +43,116 @@ def members():
                 s["g"].append(k)
     for y, (n, c) in BENCH.items():
         syms[y] = {"n": n, "g": ["idx"], "c": c, "mc": 1e16}
+    groups["cx"] = "Krypto-Markt"
+    for y, (n, c) in CX.items():
+        syms[y] = {"n": n, "g": ["cx"], "c": c, "mc": 2e16}
     groups["fx"] = "Forex"
     for y, (n, c) in FOREX.items():
         syms[y] = {"n": n, "g": ["fx"], "c": c, "mc": 1e15}
     return syms, groups
+
+
+# ---------- Krypto-Gesamtmarkt: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D (wie in TradingView, aus CoinGecko berechnet) ----------
+# Täglich eine Kerze; der Verlauf liegt im Branch gz-data (dom_hist.json) und wird bei jedem Lauf fortgeschrieben.
+# Erster Lauf: ein Jahr Verlauf aus den 40 größten Coins (hochgerechnet auf den Gesamtmarkt), danach jeden Tag der echte Wert.
+CG = "https://api.coingecko.com/api/v3"
+RAW = "https://raw.githubusercontent.com/{}/gz-data/dom_hist.json"
+CX = {"TOTAL": ("Krypto-Gesamtmarkt (TOTAL)", "$"), "TOTAL2": ("Krypto ohne BTC (TOTAL2)", "$"),
+      "TOTAL3": ("Krypto ohne BTC und ETH (TOTAL3)", "$"), "BTC.D": ("Bitcoin-Dominanz (%)", "%"), "ETH.D": ("Ethereum-Dominanz (%)", "%")}
+
+
+def jget(url, tries=4):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "kurs-bot", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            print("CoinGecko/Abruf:", url.split("?")[0], e)
+            time.sleep(15 * (i + 1))
+    return None
+
+
+def cx_vals(tot, btc, eth):
+    if not (tot and tot > 0):
+        return None
+    return {"TOTAL": tot, "TOTAL2": tot - btc, "TOTAL3": tot - btc - eth, "BTC.D": btc / tot * 100, "ETH.D": eth / tot * 100}
+
+
+def crypto_market():
+    """Gibt {Symbol: [[t,o,h,l,c,0], ...]} für Tages- und Wochenkerzen zurück und schreibt den Verlauf nach gz_out/dom_hist.json."""
+    repo = os.environ.get("GITHUB_REPOSITORY", "BayTek1982/coin-scanner")
+    hist = {}
+    try:
+        with urllib.request.urlopen(RAW.format(repo), timeout=30) as r:
+            hist = json.loads(r.read().decode("utf-8")).get("d", {})
+    except Exception as e:
+        print("Noch kein Verlauf für den Krypto-Markt:", e)
+    g = jget(CG + "/global")
+    now = None
+    if g and g.get("data"):
+        d = g["data"]
+        tot = float(d.get("total_market_cap", {}).get("usd") or 0)
+        pct = d.get("market_cap_percentage", {})
+        now = cx_vals(tot, tot * float(pct.get("btc") or 0) / 100, tot * float(pct.get("eth") or 0) / 100)
+    # Erster Lauf (oder Lücke): ein Jahr Verlauf aus den größten Coins, hochgerechnet auf den Gesamtmarkt
+    if now and len(hist) < 200:
+        top = jget(CG + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=40&page=1&sparkline=false") or []
+        days, part = {}, {}
+        cur_sum = sum(float(c.get("market_cap") or 0) for c in top)
+        for c in top:
+            j = jget(f"{CG}/coins/{c['id']}/market_chart?vs_currency=usd&days=365&interval=daily")
+            time.sleep(4)
+            if not j:
+                continue
+            for t, v in j.get("market_caps", []):
+                day = datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%Y-%m-%d")
+                days[day] = days.get(day, 0) + float(v or 0)
+                if c["id"] in ("bitcoin", "ethereum"):
+                    part.setdefault(day, {})[c["id"]] = float(v or 0)
+        f = now["TOTAL"] / cur_sum if cur_sum > 0 else 1
+        for day, s in days.items():
+            if day in hist or day not in part:
+                continue
+            v = cx_vals(s * f, part[day].get("bitcoin", 0), part[day].get("ethereum", 0))
+            if v:
+                hist[day] = {k: [x, x, x] for k, x in v.items()}
+        print("Krypto-Markt: Verlauf aufgebaut,", len(hist), "Tage")
+    if now:
+        day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        h = hist.get(day, {})
+        for k, x in now.items():
+            o = h.get(k)
+            h[k] = [max(o[0], x), min(o[1], x), x] if o else [x, x, x]
+        hist[day] = h
+    hist = dict(sorted(hist.items())[-800:])
+    os.makedirs("gz_out", exist_ok=True)
+    with open("gz_out/dom_hist.json", "w", encoding="utf-8") as fh:
+        json.dump({"d": hist}, fh, separators=(",", ":"))
+    out = {}
+    for k in CX:
+        rows, prev = [], None
+        for day, h in hist.items():
+            v = h.get(k)
+            if not v:
+                continue
+            t = int(datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
+            o = prev if prev is not None else v[2]
+            rows.append([t, r6(o), r6(max(o, v[0], v[2])), r6(min(o, v[1], v[2])), r6(v[2]), 0])
+            prev = v[2]
+        if len(rows) < 2:
+            continue
+        wk = []
+        for r in rows:
+            d0 = datetime.fromtimestamp(r[0] / 1000, timezone.utc)
+            ws = int((r[0] - d0.weekday() * 864e5))
+            if wk and wk[-1][0] == ws:
+                w = wk[-1]
+                w[2], w[3], w[4] = max(w[2], r[2]), min(w[3], r[3]), r[4]
+            else:
+                wk.append([ws, r[1], r[2], r[3], r[4], 0])
+        out[k] = {"1d": rows[-KEEP:], "1w": wk[-KEEP:]}
+    return out
 
 
 def r6(v):
@@ -110,9 +218,13 @@ def four_hours(df):
 
 def main():
     syms, groups = members()
-    tickers = list(syms)
+    tickers = [t for t in syms if t not in CX]
     print(len(tickers), "Werte")
     data = {t: {} for t in tickers}
+    try:
+        data.update(crypto_market())
+    except Exception as e:
+        print("Krypto-Markt fehlgeschlagen:", e)
     for t, x in download(tickers, "2y", "1d").items():
         data[t]["1d"] = rows(x)[-KEEP:]
     for t, x in download(tickers, "10y", "1wk").items():
