@@ -157,7 +157,7 @@ td{padding:8px 4px;border-bottom:1px dashed var(--line);text-align:right;font-fa
       </div>
       <div class="quote" id="tQuote">–</div>
       <div class="row"><span>Phase (Kalender)</span><span id="tPhase">–</span></div>
-      <div class="row"><span>Einstandspreis Kurzzeit-Anleger (Näherung)</span><span id="tCost">–</span></div>
+      <div class="row"><span id="tCostL">Einstandspreis Kurzzeit-Anleger</span><span id="tCost">–</span></div>
       <div class="row"><span>Abstand zum Zyklus-Hoch</span><span id="tAth">–</span></div>
     </section>
 
@@ -200,7 +200,7 @@ td{padding:8px 4px;border-bottom:1px dashed var(--line);text-align:right;font-fa
       <div class="tag"><span class="d"></span>Daten &amp; Methode</div>
       <div class="info">
         <div class="ibox" style="--c:var(--muted)"><b>Preis</b><p id="srcTxt">–</p></div>
-        <div class="ibox" style="--c:var(--muted)"><b>Färbung</b><p>Das Original nutzt den on-chain gemessenen Einstandspreis der Kurzzeit-Anleger (Coins, die in den letzten 155 Tagen bewegt wurden) – diese Daten sind kostenpflichtig. Hier wird er als Näherung über den Durchschnittspreis der letzten 155 Tage berechnet. Der Z-Wert zeigt, wie weit der Kurs darüber oder darunter liegt – im Verhältnis zur üblichen Schwankung.</p></div>
+        <div class="ibox" style="--c:var(--muted)"><b>Färbung</b><p id="colTxt">Das Original nutzt den on-chain gemessenen Einstandspreis der Kurzzeit-Anleger (Coins, die in den letzten 155 Tagen bewegt wurden) – diese Daten sind kostenpflichtig. Hier wird er als Näherung über den Durchschnittspreis der letzten 155 Tage berechnet. Der Z-Wert zeigt, wie weit der Kurs darüber oder darunter liegt – im Verhältnis zur üblichen Schwankung.</p></div>
         <div class="ibox" style="--c:var(--muted)"><b>Idee</b><p>Nach dem „Hodlers' Cheat Sheet“ von Root (@TheRationalRoot) und der klassischen Grafik „Psychology of a Market Cycle“. Eigene Umsetzung, eigene Berechnung.</p></div>
       </div>
     </section>
@@ -208,7 +208,7 @@ td{padding:8px 4px;border-bottom:1px dashed var(--line);text-align:right;font-fa
   <div class="foot">BAYAZIT ZYKLUS-KOMPASS · TEIL DES COIN-SCANNERS · KEINE ANLAGEBERATUNG</div>
 </div>
 
-<script src="zyklus-core.js?v=1"></script>
+<script src="zyklus-core.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -318,7 +318,8 @@ function onMove(ev){
     '<div class="r"><span>Preis</span><span>'+fmtP(best.p)+"</span></div>"+
     '<div class="r"><span>Phase</span><span>'+PHASES[Z.phaseIdx(best.t)][0]+"</span></div>"+
     '<div class="r"><span>Z-Wert</span><span style="color:'+Z.zColor(best.z)+'">'+(best.z>=0?"+":"")+fmtN(best.z,2)+"</span></div>"+
-    '<div class="r"><span>Markt</span><span>'+(best.z>=0?"Bulle":"Bär")+"</span></div>";
+    '<div class="r"><span>Markt</span><span>'+(best.z>=0?"Bulle":"Bär")+"</span></div>"+
+    '<div class="r"><span>Einstand KZA</span><span>'+fmtP(best.sma)+(best.real?"":" ≈")+"</span></div>";
   var rb=box.getBoundingClientRect(), x=ev.clientX-rb.left, y=ev.clientY-rb.top;
   tip.style.left=Math.min(Math.max(8,x+14),rb.width-200)+"px"; tip.style.top=Math.max(8,y-115)+"px"; tip.classList.add("show");
 }
@@ -353,6 +354,7 @@ function fillTiles(){
   $("tQuote").textContent=S.quote;
   $("tPhase").textContent=(S.phase+1)+"/16 · "+S.phaseName;
   $("tCost").textContent=fmtP(S.sma);
+  $("tCostL").textContent="Einstandspreis Kurzzeit-Anleger "+(S.real?"(on-chain)":"(Näherung)");
   var cyc=CYC[CYC.length-1];
   $("tAth").textContent=fmtN((S.p/cyc.hi.p-1)*100,1)+" %";
   $("cTitle").textContent="Tag "+S.day.toLocaleString("de-DE")+" von "+S.len.toLocaleString("de-DE");
@@ -371,6 +373,9 @@ function fillTiles(){
     ? "Bitcoin-Tageskurse seit 2010 (Coin Metrics + Binance), jede Nacht automatisch aktualisiert"
     : "Bitcoin-Tageskurse ab Mitte 2012 (Coin Metrics + Binance), davor Monatsschlusskurse")
     + (ALL[ALL.length-1].live ? ", dazu der aktuelle Kurs live von Binance." : ".");
+  $("colTxt").textContent = DATA.sthFirst
+    ? "Ab "+fmtD(DATA.sthFirst)+" färbt die Spirale mit dem echten Einstandspreis der Kurzzeit-Anleger aus der Blockchain (BGeometrics, jede Nacht aktualisiert) – wie im Original von Root. Davor gibt es diese Daten nur kostenpflichtig; dort wird der Einstandspreis als Durchschnittspreis der letzten 155 Tage angenähert. Der Z-Wert zeigt, wie weit der Kurs darüber oder darunter liegt – im Verhältnis zur üblichen Schwankung."
+    : "Der echte On-Chain-Einstandspreis der Kurzzeit-Anleger wird gerade noch nicht geladen. Bis dahin wird er als Durchschnittspreis der letzten 155 Tage angenähert. Der Z-Wert zeigt, wie weit der Kurs darüber oder darunter liegt – im Verhältnis zur üblichen Schwankung.";
   $("stand").textContent=new Date(S.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 }
 

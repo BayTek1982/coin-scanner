@@ -1,7 +1,9 @@
 /* Bayazit Zyklus-Kompass · gemeinsame Berechnung für zyklus.html und die Kachel im Scanner.
    Daten: data/zyklus.json (Bitcoin-Tageskurse ab 2010, nachts von risk.py geschrieben).
    Ersatz, solange die Datei fehlt: data/risk/BTC.json (Tageskurse ab Mitte 2012) + Monatsschlusskurse davor.
-   Färbung: Näherung des Einstandspreises der Kurzzeit-Anleger = Durchschnitt der letzten 155 Tage.
+   Färbung: echter Einstandspreis der Kurzzeit-Anleger aus der Blockchain (data/sth.json, BGeometrics,
+   nachts von sth.py geholt, zurzeit die letzten 4 Jahre). Für Tage ohne diese Werte: Näherung
+   = Durchschnitt der letzten 155 Tage.
    z = ln(Kurs / 155-Tage-Schnitt) ÷ übliche Schwankung (Standardabweichung seit 2011). z > 0 = Bulle, z < 0 = Bär. */
 window.Zyklus = (function () {
   "use strict";
@@ -51,10 +53,22 @@ window.Zyklus = (function () {
     return pts;
   }
 
-  var cache = null;
+  var cache = null, STH = null, STH_FIRST = null;
+  function loadSth() {
+    return fetch("data/sth.json?t=" + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { var m = {}; (j.d || []).forEach(function (r) { if (r[1] > 0) m[r[0]] = r[1]; }); var ks = Object.keys(m); if (ks.length > 100) { STH = m; STH_FIRST = Math.min.apply(null, ks.map(Number)) * DAY; } })
+      .catch(function () {});
+  }
+  function sthAt(t) {
+    if (!STH) return null;
+    var k = Math.floor(t / DAY);
+    for (var i = 0; i < 4; i++) { if (STH[k - i] != null) return STH[k - i]; }
+    return null;
+  }
   function load() {
     if (cache) return cache;
     function get(u) { return fetch(u + "?t=" + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    var sthP = loadSth();
     cache = get("data/zyklus.json").then(function (j) {
       return { rows: j.d, src: "zyklus", updated: j.updated };
     }).catch(function () {
@@ -62,7 +76,7 @@ window.Zyklus = (function () {
     }).then(function (o) {
       var daily = o.rows.filter(function (r) { return r[1] > 0; }).map(function (r) { return { t: r[0] * DAY, p: r[1] }; });
       var pts = monthlyBefore(daily[0].t).concat(daily);
-      return { pts: pts, src: o.src, updated: o.updated, firstDaily: daily[0].t };
+      return sthP.then(function () { return { pts: pts, src: o.src, updated: o.updated, firstDaily: daily[0].t, sthFirst: STH_FIRST }; });
     });
     cache.catch(function () { cache = null; });
     return cache;
@@ -83,13 +97,16 @@ window.Zyklus = (function () {
     for (var i = 0; i < pts.length; i++) {
       sum += pts[i].p;
       while (pts[i].t - pts[j].t > WIN * DAY) { sum -= pts[j].p; j++; }
-      pts[i].sma = sum / (i - j + 1);
+      var real = sthAt(pts[i].t);
+      pts[i].real = real != null;
+      pts[i].sma = real != null ? real : sum / (i - j + 1);
       pts[i].ratio = Math.log(pts[i].p / pts[i].sma);
     }
-    var sq = 0, c = 0, t0 = Date.UTC(2011, 0, 1);
-    for (var k = 0; k < pts.length; k++) if (pts[k].t > t0) { sq += pts[k].ratio * pts[k].ratio; c++; }
-    var sd = Math.sqrt(sq / Math.max(c, 1)) || 1;
-    for (var m = 0; m < pts.length; m++) pts[m].z = pts[m].ratio / sd;
+    // Schwankung getrennt je Quelle, damit echte und genäherte Werte gleich stark färben
+    var sq = [0, 0], c = [0, 0], t0 = Date.UTC(2011, 0, 1);
+    for (var k = 0; k < pts.length; k++) if (pts[k].t > t0) { var q = pts[k].real ? 1 : 0; sq[q] += pts[k].ratio * pts[k].ratio; c[q]++; }
+    var sdA = Math.sqrt(sq[0] / Math.max(c[0], 1)) || 1, sdR = c[1] > 100 ? (Math.sqrt(sq[1] / c[1]) || sdA) : sdA;
+    for (var m = 0; m < pts.length; m++) pts[m].z = pts[m].ratio / (pts[m].real ? sdR : sdA);
     return pts;
   }
 
@@ -121,7 +138,7 @@ window.Zyklus = (function () {
   function summary(pts) {
     var last = pts[pts.length - 1], ci = cycleInfo(last.t), ph = phaseIdx(last.t);
     return {
-      t: last.t, p: last.p, z: last.z, sma: last.sma, bull: last.z >= 0,
+      t: last.t, p: last.p, z: last.z, sma: last.sma, real: !!last.real, bull: last.z >= 0,
       phase: ph, phaseName: PHASES[ph][0], quote: PHASES[ph][1],
       day: Math.floor((last.t - ci.s) / DAY) + 1, len: Math.round((ci.e - ci.s) / DAY), f: ci.f, sy: ci.sy,
       halvingDays: Math.ceil((NEXT_HALVING - last.t) / DAY)
