@@ -62,7 +62,7 @@ window.Zyklus = (function () {
   function sthAt(t) {
     if (!STH) return null;
     var k = Math.floor(t / DAY);
-    for (var i = 0; i < 4; i++) { if (STH[k - i] != null) return STH[k - i]; }
+    for (var i = 0; i < 10; i++) { if (STH[k - i] != null) return STH[k - i]; }   // Daten kommen mit ein paar Tagen Verzögerung
     return null;
   }
   function load() {
