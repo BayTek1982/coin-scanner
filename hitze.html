@@ -261,7 +261,7 @@ async function renderSignals(){const box=$("sig"),tf=S.tf;
   const side=S.side,H=S.h,rows=S.R[tf][side].map(o=>({...o,a:o.st[H].avg,hit:o.st[H].hit,nn:o.st[H].n})).filter(o=>o.a!=null);
   const lab=nm=>side==="short"?NAMES[nm].replace("RSI zurück","RSI fällt unter 70").replace("Kurs kreuzt","Kurs fällt unter").replace("MACD-Kreuz","MACD kreuzt nach unten"):NAMES[nm].replace("RSI zurück","RSI steigt über 30").replace("Kurs kreuzt","Kurs steigt über").replace("MACD-Kreuz","MACD kreuzt nach oben");
   const best=rows.reduce((b,o)=>(o.nn>=3&&(b==null||o.a>b.a))?o:b,null);
-  $("sigTitle").textContent=best?`${side==="long"?"Long":"Short"} im ${tf.toUpperCase()}: am besten „${lab(best.nm)}“ mit ${pct(best.a)} nach ${H} Tagen`:"Was passierte nach dem Signal?";
+  $("sigTitle").textContent=!best?"Was passierte nach dem Signal?":best.a>0?`${side==="long"?"Long":"Short"} im ${tf.toUpperCase()}: am besten „${lab(best.nm)}“ mit ${pct(best.a)} nach ${H} Tagen`:`${side==="long"?"Long":"Short"} im ${tf.toUpperCase()}: kein Signal lag nach ${H} Tagen im Schnitt im Plus`;
   const W=Math.max(320,box.clientWidth),mob=W<600,LW=mob?140:210,RW=mob?78:200,rh=mob?30:28,T=6,Hh=T+rows.length*rh+22,PAD=62;
   const ext=Math.max(10,...rows.map(o=>Math.abs(o.a))),nE=Math.max(0,-Math.min(...rows.map(o=>o.a))),pE=Math.max(0,...rows.map(o=>o.a)),neg=nE>0;
   const span=W-LW-RW-PAD*(neg?2:1),tot=neg?(nE+pE):Math.max(pE,1),zero=LW+(neg?PAD+span*nE/tot:0),sc=v=>v/tot*span;
