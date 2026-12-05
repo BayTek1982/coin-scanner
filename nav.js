@@ -9,6 +9,7 @@
     ["golden-zone", "golden-zone.html", "◎", "Golden Zone & SK"],
     ["futures", "futures.html", "📊", "Futures & Lagebild"],
     ["live", "https://chart.kompassapps.de/", "📈", "Live-Chart"],
+    ["hitze", "hitze.html", "🌡️", "Hitze-Studie"],
     ["bubbles", "bubbles.html", "🫧", "Blasen"],
     ["renditen", "renditen.html", "%", "Renditen"],
     ["zyklus", "zyklus.html", "🌀", "Zyklus-Kompass"],

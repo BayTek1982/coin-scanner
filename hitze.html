@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="de" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e131b">
+<meta name="description" content="Hitze-Studie Bitcoin: Wann drehen die orangen und dunkelblauen Bereiche der Hitze? Mit MA, MACD, RSI, Halving-Rhythmus.">
+<title>Hitze-Studie · Bayazit Coin-Scanner</title>
+<link rel="icon" type="image/svg+xml" href="icons/gz.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="theme.js?v=1"></script>
+<style>
+:root{
+  --bg:#f3f5f8;--panel:#fff;--line:#dde2ea;--fg:#141a24;--muted:#5d6878;
+  --accent:#c77a12;--accent-ink:#fff;--up:#0f8a4f;--down:#c8372d;--chip:#e8ecf2;
+  --gold:#d9951c;--blue:#2f6fd6;--grey:#8d99ab;--orange:#f59e0b;--dblue:#2f4bff;
+  --f-body:"Archivo",system-ui,sans-serif;--f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+:root.dk{
+  --bg:#0e131b;--panel:#151c27;--line:#253041;--fg:#e7ecf3;--muted:#8d99ab;
+  --accent:#f0a33a;--accent-ink:#1a1206;--up:#3ccf8a;--down:#ff6b5e;--chip:#1d2633;
+  --gold:#f0a33a;--blue:#5b9bff;--grey:#6f7b8d;--orange:#f59e0b;--dblue:#4a66ff;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not(.lt){
+  --bg:#0e131b;--panel:#151c27;--line:#253041;--fg:#e7ecf3;--muted:#8d99ab;
+  --accent:#f0a33a;--accent-ink:#1a1206;--up:#3ccf8a;--down:#ff6b5e;--chip:#1d2633;
+  --gold:#f0a33a;--blue:#5b9bff;--grey:#6f7b8d;--orange:#f59e0b;--dblue:#4a66ff;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1400px;margin:0 auto;padding-block:max(18px,env(safe-area-inset-top)) 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:1.6rem;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+h1 .dot{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#e11d2e);display:inline-grid;place-items:center;font-size:1rem}
+.sub{font-size:.85rem;color:var(--muted)}
+.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stand{font-size:.8rem;color:var(--muted)}.stand b{font-family:var(--f-num);color:var(--fg);font-weight:600}
+.btn{font:600 .88rem var(--f-body);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--chip);color:var(--fg)}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
+.card h2{margin:0 0 4px;font:800 1.05rem var(--f-body)}
+.card .lead{margin:0 0 12px;color:var(--muted);font-size:.88rem;max-width:900px}
+.kh{font:600 .7rem var(--f-num);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.kh::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--kc,var(--accent))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--kc,var(--accent));border-radius:12px;padding:12px 14px;min-width:0}
+.tile .v{font:600 1.7rem var(--f-num);letter-spacing:-.02em;line-height:1.1}
+.tile .s{font-size:.8rem;color:var(--muted);margin-top:4px}
+.tile .tag{display:inline-block;font:700 .72rem var(--f-body);padding:2px 8px;border-radius:999px;margin-top:6px}
+.chartbox{position:relative;width:100%}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:500 12px var(--f-num);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.read div{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:.86rem}
+.read b{display:block;margin-bottom:2px}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font:600 .82rem var(--f-body);border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.msg{font-size:.82rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.note{font-size:.78rem;color:var(--muted);margin-top:8px}
+.foot{font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="dot">🌡️</span>Hitze-Studie Bitcoin</h1>
+      <div class="sub">Wann drehen die orangen und dunkelblauen Bereiche der Hitze? Echte Binance-Kurse seit 2017, jedes Mal neu gerechnet.</div>
+    </div>
+    <div class="status">
+      <span class="stand">Stand <b id="stand">–</b></span>
+      <button class="btn ghost" id="themeBtn" type="button" style="font-size:17px;min-width:42px;line-height:1" title="Anzeige &amp; Farben" aria-label="Anzeige und Farben">◐</button>
+      <button class="btn" id="reload" type="button">Aktualisieren</button>
+    </div>
+  </header>
+
+  <p class="msg" id="msg">Lade Bitcoin-Kurse von Binance …</p>
+
+  <div class="tiles" id="now"></div>
+
+  <section class="card" id="sec-chart">
+    <div class="kh" style="--kc:var(--orange)">Kurs &amp; Hitze</div>
+    <h2>Bitcoin seit 2017: oben der Kurs, unten die Hitze</h2>
+    <p class="lead">Orange Flächen = Hitze ab 1,5 (überhitzt). Blaue Flächen = Hitze unter 0,75 (stark unterkühlt). Gestrichelt: die Halvings. Fahre mit der Maus oder dem Finger über den Chart.</p>
+    <div class="chartbox" id="chart"></div>
+    <div class="legend"><span><i style="background:rgba(245,158,11,.35)"></i>Orange-Phase</span><span><i style="background:rgba(74,102,255,.35)"></i>Dunkelblau-Phase</span><span><i style="background:none;border:1px dashed var(--muted)"></i>Halving</span><span>▲ Zyklus-Hoch · ▼ Zyklus-Tief</span></div>
+    <div class="read">
+      <div><b>Orange ist kein Short-Signal</b>Nach dem Eintritt in Orange lief der Kurs oft noch weit nach oben (bis +213 %). Erst wenn der Trend kippt, wird ein Short besser.</div>
+      <div><b>Dunkelblau kommt oft mehrfach</b>Im Bärenmarkt (2018, 2022) folgten mehrere blaue Phasen. Die echten Böden lagen bei Hitze um 0,52 bis 0,58.</div>
+      <div><b>Tops werden kühler</b>Die Tops im November 2021 und Oktober 2025 kamen ganz ohne Orange (Hitze 1,34 und 1,10).</div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-signals">
+    <div class="kh" style="--kc:var(--up)">Signale</div>
+    <h2 id="sigTitle">Was passierte nach dem Signal?</h2>
+    <p class="lead">Jeder Balken = Durchschnittsergebnis in Trade-Richtung nach der gewählten Zeit (grün = der Trade lag richtig). Dahinter: wie oft er im Plus war und wie viele Fälle es gab.</p>
+    <div class="ctrl">
+      <div class="seg" id="sideSeg"><button data-v="long" class="on">Long nach Dunkelblau</button><button data-v="short">Short nach Orange</button></div>
+      <div class="seg" id="tfSeg"><button data-v="1w">1W</button><button data-v="1d">1D</button><button data-v="4h" class="on">4H</button><button data-v="1h">1H</button></div>
+      <div class="seg" id="hSeg"><button data-v="7">7 Tage</button><button data-v="30" class="on">30 Tage</button><button data-v="90">90 Tage</button></div>
+      <span class="msg" id="sigMsg"></span>
+    </div>
+    <div class="chartbox" id="sig"></div>
+    <p class="note">Wenige Fälle (Orange seit 2018 nur 5-mal) – die Prozente sind Hinweise, keine sicheren Wahrscheinlichkeiten. Gebühren und Funding nicht eingerechnet.</p>
+  </section>
+
+  <div class="two">
+    <section class="card" id="sec-halving">
+      <div class="kh" style="--kc:var(--blue)">Halving-Rhythmus</div>
+      <h2>Hochs und Tiefs nach dem Halving</h2>
+      <p class="lead">Tage seit dem letzten Halving. Die Hochs kamen erstaunlich regelmäßig, die Tiefs etwa ein Jahr später.</p>
+      <div class="chartbox" id="halv"></div>
+    </section>
+    <section class="card" id="sec-extreme">
+      <div class="kh" style="--kc:var(--down)">Wie extrem ist es?</div>
+      <h2>Heute im Vergleich zu früheren Böden</h2>
+      <p class="lead">Wochen-RSI, Abstand zum 200-Wochen-Schnitt und Hitze an den großen Tiefs – und heute.</p>
+      <div class="chartbox" id="ext"></div>
+    </section>
+  </div>
+
+  <p class="foot">Daten: Binance BTCUSDT (Wochen-, Tages-, 4H- und 1H-Kerzen ab 17.08.2017), live im Browser geladen. Hitze = Kurs ÷ 20-Wochen-Schnitt (19 abgeschlossene Wochen + aktueller Kurs), wie im Coin-Scanner. Auswertung der Vergangenheit, keine Anlageberatung.</p>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),D=864e5,ORA=1.5,BLU=0.75;
+const HALV=[Date.UTC(2016,6,9),Date.UTC(2020,4,11),Date.UTC(2024,3,20)];
+const BUB=[[.5,"#1d2bd6"],[.75,"#2f6bff"],[1,"#18c7e6"],[1.25,"#22c55e"],[1.5,"#e6d200"],[1.75,"#f59e0b"],[2,"#f2591a"],[Infinity,"#e11d2e"]];
+const heatCol=v=>BUB.find(b=>v<b[0])[1];
+const heatTxt=v=>v<.5?"Eiskalt":v<.75?"Dunkelblau":v<1?"Kalt":v<1.25?"Normal":v<1.5?"Warm":v<1.75?"Orange":v<2?"Sehr heiß":"Überhitzt";
+const de=(v,d=0)=>v==null||!isFinite(v)?"–":v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>v==null?"–":(v>0?"+":"")+de(v,d)+" %";
+const dstr=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- Daten ----------
+async function klines(iv){const out=[];let st=Date.UTC(2017,7,1);
+  for(let g=0;g<120;g++){const r=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=1000&startTime=${st}`);if(!r.ok)throw new Error("Binance "+r.status);
+    const j=await r.json();if(!j.length)break;for(const x of j)out.push([x[0],+x[1],+x[2],+x[3],+x[4],+x[7]]);st=j[j.length-1][0]+1;if(j.length<1000)break}
+  return out}
+const smaArr=(a,n)=>{const o=new Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o};
+const emaArr=(a,n)=>{const o=new Array(a.length).fill(null),k=2/(n+1);let e=null;for(let i=0;i<a.length;i++){e=e==null?a[i]:a[i]*k+e*(1-k);o[i]=i>=n-1?e:null}return o};
+function rsiArr(c,n=14){const o=new Array(c.length).fill(null);let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],u=Math.max(d,0),w=Math.max(-d,0);
+  if(i<=n){g+=u/n;l+=w/n;if(i===n)o[i]=100-100/(1+g/(l||1e-9))}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+w)/n;o[i]=100-100/(1+g/(l||1e-9))}}return o}
+const S={k:{},P:{},R:{},side:"long",tf:"4h",h:30};
+function prep(tf){const k=S.k[tf],W=S.k["1w"],wt=W.map(x=>x[0]),wc=W.map(x=>x[4]),c=k.map(x=>x[4]),n=k.length,heat=new Array(n).fill(null);
+  let wi=0;for(let i=0;i<n;i++){if(tf==="1w")wi=i;else{while(wi+1<wt.length&&wt[wi+1]<=k[i][0])wi++}
+    if(wi<19)continue;let s=0;for(let j=wi-19;j<wi;j++)s+=wc[j];heat[i]=c[i]/((s+c[i])/20)}
+  const e12=emaArr(c,12),e26=emaArr(c,26),macd=c.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null),sig=emaArr(macd.map(v=>v??0),9);
+  const ma={};for(const m of [20,21,50,100,200])ma[m]=smaArr(c,m);
+  S.P[tf]={k,c,heat,rsi:rsiArr(c),macd,sig,ma}}
+const idxAt=(k,t)=>{let lo=0,hi=k.length-1;if(t>k[hi][0])return -1;while(lo<hi){const m=(lo+hi)>>1;if(k[m][0]>=t)hi=m;else lo=m+1}return lo};
+function episodes(tf,side){const P=S.P[tf],k=P.k,h=P.heat,inZ=v=>v!=null&&(side==="short"?v>=ORA:v<BLU),eps=[];let cur=null;
+  for(let i=0;i<k.length;i++){if(inZ(h[i])){if(cur&&k[i][0]-k[cur.e][0]<=7*D)cur.e=i;else{cur={s:i,e:i};eps.push(cur)}}}return eps}
+const NAMES={entry:"Zonen-Eintritt",exit:"Zonen-Austritt",turn:"Hitze dreht 10 %",rsi:"RSI zurück",macd:"MACD-Kreuz",ma20:"Kurs kreuzt MA 20",ma21:"Kurs kreuzt MA 21",ma50:"Kurs kreuzt MA 50",ma100:"Kurs kreuzt MA 100",ma200:"Kurs kreuzt MA 200"};
+function analyze(tf){const P=S.P[tf],k=P.k,h=P.heat,n=k.length,res={};
+  for(const side of ["short","long"]){const eps=episodes(tf,side),sigs={},add=(nm,ep,i)=>{if(i==null||i<0||i>=n)return;(sigs[nm]=sigs[nm]||[]).push({ep,i})};
+    for(const ep of eps){const tEnd=k[ep.e][0],w=idxAt(k,tEnd+60*D),wE=w<0?n-1:w,x9=idxAt(k,tEnd+90*D),xE=x9<0?n-1:x9;
+      let xi=ep.s,mh=ep.s;for(let i=ep.s;i<=xE;i++)if(side==="short"?k[i][2]>k[xi][2]:k[i][3]<k[xi][3])xi=i;
+      for(let i=ep.s;i<=ep.e;i++)if(side==="short"?h[i]>h[mh]:h[i]<h[mh])mh=i;ep.x=xi;
+      add("entry",ep,ep.s);add("exit",ep,ep.e+1<n?ep.e+1:null);
+      for(let i=mh;i<=wE;i++)if(side==="short"?h[i]<=h[mh]*.9:h[i]>=h[mh]*1.1){add("turn",ep,i);break}
+      for(let i=Math.max(1,ep.s);i<=wE;i++){const a=P.rsi[i-1],b=P.rsi[i];if(side==="short"?(a>=70&&b<70):(a<=30&&b>30)){add("rsi",ep,i);break}}
+      for(let i=Math.max(1,ep.s);i<=wE;i++){if(P.macd[i]==null||P.macd[i-1]==null)continue;const a=P.macd[i-1]-P.sig[i-1],b=P.macd[i]-P.sig[i];if(side==="short"?(a>=0&&b<0):(a<=0&&b>0)){add("macd",ep,i);break}}
+      for(const m of [20,21,50,100,200]){const M=P.ma[m];for(let i=Math.max(1,ep.s);i<=wE;i++){if(M[i]==null||M[i-1]==null)continue;if(side==="short"?(k[i-1][4]>=M[i-1]&&k[i][4]<M[i]):(k[i-1][4]<=M[i-1]&&k[i][4]>M[i])){add("ma"+m,ep,i);break}}}}
+    const dir=side==="short"?-1:1;
+    res[side]=Object.keys(NAMES).filter(nm=>sigs[nm]).map(nm=>{const L=sigs[nm],o={nm,n:L.length,fw:{7:[],30:[],90:[]},mae:[]};
+      for(const {i} of L){const t=k[i][0],p=k[i][4];for(const H of [7,30,90]){const j=idxAt(k,t+H*D);if(j>=0)o.fw[H].push(dir*(k[j][4]/p-1)*100)}
+        const j3=idxAt(k,t+30*D),e3=j3<0?n-1:j3;let adv=0;for(let q=i+1;q<=e3;q++)adv=Math.max(adv,side==="short"?(k[q][2]/p-1)*100:(1-k[q][3]/p)*100);o.mae.push(adv)}
+      const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,hit=a=>a.length?Math.round(100*a.filter(x=>x>0).length/a.length):null;
+      o.st={};for(const H of [7,30,90])o.st[H]={avg:avg(o.fw[H]),hit:hit(o.fw[H]),n:o.fw[H].length};o.maeAvg=avg(o.mae);return o})}
+  S.R[tf]=res}
+
+// ---------- Jetzt ----------
+function cycles(){const k=S.k["1d"],out=[];
+  HALV.forEach((h,ci)=>{const next=HALV[ci+1]||Infinity;let ti=-1;for(let i=0;i<k.length;i++){const t=k[i][0];if(t<h||t>=next)continue;if(ti<0||k[i][2]>k[ti][2])ti=i}
+    if(ti<0)return;let bi=-1;for(let i=ti;i<k.length&&k[i][0]<next;i++)if(bi<0||k[i][3]<k[bi][3])bi=i;
+    out.push({h,top:{t:k[ti][0],p:k[ti][2],d:Math.round((k[ti][0]-h)/D)},bot:{t:k[bi][0],p:k[bi][3],d:Math.round((k[bi][0]-h)/D)},running:next===Infinity})});
+  return out}
+function weekFeat(t){const W=S.P["1w"],k=W.k;let wi=0;while(wi+1<k.length&&k[wi+1][0]<=t)wi++;
+  const ma200=smaArr(W.c,200)[wi],vol=k.map(x=>x[5]),v20=smaArr(vol,20)[wi-1];
+  return{rsi:W.rsi[wi],heat:W.heat[wi],to200:ma200?(k[wi][4]/ma200-1)*100:null,vol:v20?vol[wi]/v20:null,price:k[wi][4]}}
+function renderNow(){const P=S.P["1d"],n=P.k.length-1,h=P.heat[n],p=P.c[n],t=P.k[n][0],wf=weekFeat(t),W=S.P["1w"];
+  const minR=Math.min(...W.rsi.filter(v=>v!=null)),isMin=Math.abs(wf.rsi-minR)<.01;
+  const hp=HALV.filter(x=>x<=t).pop(),dh=Math.round((t-hp)/D);
+  const zone=h<BLU?"blue":h>=ORA?"ora":"mid";
+  // laufende Phase
+  const eps=episodes("1d",zone==="ora"?"short":"long"),last=eps[eps.length-1],inPhase=zone!=="mid"&&last&&last.e===n;
+  const since=inPhase?dstr(P.k[last.s][0]):null,minH=inPhase?Math.min(...P.heat.slice(last.s,n+1)):null;
+  let sig="Keine Zone",sigS="Hitze zwischen 0,75 und 1,5",sigC="var(--grey)";
+  if(zone==="blue"){const tgt=Math.max(BLU,minH*1.1);sig="Wartet auf Long-Signal";sigS=`Signal bei Hitze über ${de(Math.min(BLU,minH*1.1),2)} (10 % vom Tief ${de(minH,2)}) oder über 0,75`;sigC="var(--dblue)"}
+  if(zone==="ora"){sig="Wartet auf Short-Bestätigung";sigS="Erst Hitze unter 1,5, dann Tagesschluss unter MA 50";sigC="var(--orange)"}
+  const tiles=[
+    {kc:heatCol(h),h:"Hitze heute",v:de(h,2),s:inPhase?`${heatTxt(h)} seit ${since}`:heatTxt(h),tag:heatTxt(h),tc:heatCol(h)},
+    {kc:"var(--fg)",h:"Bitcoin",v:de(p,0)+" $",s:"Tagesschluss / aktuell (Binance)"},
+    {kc:sigC,h:"Signal-Stand",v:sig,s:sigS,small:true},
+    {kc:isMin?"var(--down)":"var(--muted)",h:"Wochen-RSI",v:de(wf.rsi,0),s:isMin?"Tiefster Wert seit 2017":`Tiefster seit 2017: ${de(minR,0)}`},
+    {kc:"var(--down)",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:"Juni 2022: −15 % · Nov. 2022: −34 %"},
+    {kc:"var(--blue)",h:"Volumen (Woche)",v:de(wf.vol,1)+"×",s:"gegenüber dem 20-Wochen-Schnitt"},
+    {kc:"var(--blue)",h:"Tage seit Halving",v:de(dh,0),s:"Frühere Tiefs: Tag 889 und 924"}];
+  $("now").innerHTML=tiles.map(x=>`<div class="tile" style="--kc:${x.kc}"><div class="kh" style="--kc:${x.kc}">${esc(x.h)}</div><div class="v"${x.small?' style="font-size:1.05rem;font-family:var(--f-body);font-weight:800"':""}>${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+  $("stand").textContent=new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+
+// ---------- SVG-Helfer ----------
+const svgEl=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img">${inner}</svg>`;
+function tipShow(box,html,x,y){let t=box.querySelector(".tip");if(!t){t=document.createElement("div");t.className="tip";box.appendChild(t)}t.innerHTML=html;t.hidden=false;
+  const bw=box.clientWidth;t.style.left=Math.max(0,Math.min(x+12,bw-t.offsetWidth))+"px";t.style.top=Math.max(0,y-t.offsetHeight-10)+"px"}
+const tipHide=box=>{const t=box.querySelector(".tip");if(t)t.hidden=true};
+
+// ---------- Chart Kurs + Hitze ----------
+function renderChart(){const box=$("chart"),W=Math.max(320,box.clientWidth),mob=W<600,PW=S.P["1w"],k=PW.k;
+  const L=mob?8:10,R=mob?52:64,H1=mob?230:320,G=14,H2=mob?110:140,T=18,Hh=T+H1+G+H2+24;
+  const i0=PW.heat.findIndex(v=>v!=null),ks=k.slice(i0),hs=PW.heat.slice(i0),t0=ks[0][0],t1=ks[ks.length-1][0]+7*D;
+  const X=t=>L+(t-t0)/(t1-t0)*(W-L-R);
+  const lo=Math.min(...ks.map(x=>x[3])),hi=Math.max(...ks.map(x=>x[2])),Y=p=>T+H1-(Math.log(p)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*H1;
+  const hMax=Math.max(2.4,...hs),hMin=.4,YH=v=>T+H1+G+H2-(v-hMin)/(hMax-hMin)*H2;
+  let o="";
+  // Phasen (aus Tagesdaten)
+  const PD=S.P["1d"];for(const [side,col] of [["short","rgba(245,158,11,.22)"],["long","rgba(74,102,255,.22)"]]){for(const ep of episodes("1d",side)){const a=X(Math.max(t0,PD.k[ep.s][0])),b=X(PD.k[ep.e][0]+D);o+=`<rect x="${a}" y="${T}" width="${Math.max(2,b-a)}" height="${H1+G+H2}" fill="${col}"/>`}}
+  // Gitter Preis
+  const steps=[1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5].filter(v=>v>=lo*.9&&v<=hi*1.1);
+  for(const v of steps){const y=Y(v);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W-R+6}" y="${y+4}" font-size="11" fill="var(--muted)" font-family="JetBrains Mono">${v>=1e3?de(v/1e3,0)+"k":de(v,0)}</text>`}
+  // Jahre
+  for(let yr=2018;yr<=new Date().getUTCFullYear();yr++){const t=Date.UTC(yr,0,1);if(t<t0)continue;const x=X(t);o+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+H1+G+H2}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x+3}" y="${Hh-6}" font-size="11" fill="var(--muted)" font-family="JetBrains Mono">${yr}</text>`}
+  // Halvings
+  for(const h of HALV){if(h<t0)continue;const x=X(h);o+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${T+H1+G+H2}" stroke="var(--fg)" stroke-opacity=".55" stroke-dasharray="5 4"/><text x="${x+4}" y="${T+4}" font-size="11" fill="var(--fg)" font-family="Archivo">Halving</text>`}
+  // Kurslinie
+  o+=`<path d="${ks.map((x,i)=>(i?"L":"M")+X(x[0]+3.5*D).toFixed(1)+" "+Y(x[4]).toFixed(1)).join("")}" fill="none" stroke="var(--fg)" stroke-width="1.6"/>`;
+  // Zyklus-Hoch/Tief
+  for(const c of cycles()){if(c.top.t>=t0){const x=X(c.top.t),y=Y(c.top.p);o+=`<text x="${x}" y="${y-6}" text-anchor="middle" font-size="12" fill="var(--orange)">▲</text><text x="${x}" y="${y-20}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="JetBrains Mono">${de(c.top.p/1e3,0)}k</text>`}
+    if(c.bot.t>=t0&&!c.running){const x=X(c.bot.t),y=Y(c.bot.p);o+=`<text x="${x}" y="${y+16}" text-anchor="middle" font-size="12" fill="var(--dblue)">▼</text><text x="${x}" y="${y+29}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="JetBrains Mono">${de(c.bot.p/1e3,1)}k</text>`}}
+  // Hitze-Balken
+  const bw=Math.max(1,(W-L-R)/ks.length*.85);
+  ks.forEach((x,i)=>{const v=hs[i];if(v==null)return;const xx=X(x[0]),y=YH(Math.max(v,hMin)),y1=YH(1);o+=`<rect x="${xx}" y="${Math.min(y,y1)}" width="${bw}" height="${Math.max(.8,Math.abs(y1-y))}" fill="${heatCol(v)}"/>`});
+  for(const [v,lab,dash] of [[ORA,"1,5","4 3"],[1,"1,0",""],[BLU,"0,75","2 3"]]){const y=YH(v);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-dasharray="${dash}" stroke-opacity=".8"/><text x="${W-R+6}" y="${y+4}" font-size="11" fill="var(--muted)" font-family="JetBrains Mono">${lab}</text>`}
+  o+=`<text x="${L}" y="${T+H1+G+12}" font-size="11" fill="var(--muted)" font-family="Archivo">Hitze (Woche)</text>`;
+  // aktueller Punkt
+  const lx=X(ks[ks.length-1][0]+3.5*D),ly=Y(ks[ks.length-1][4]);o+=`<circle cx="${lx}" cy="${ly}" r="4.5" fill="${heatCol(hs[hs.length-1])}" stroke="var(--panel)" stroke-width="2"/>`;
+  o+=`<g id="cross" pointer-events="none"></g>`;
+  box.innerHTML=svgEl(W,Hh,o);
+  const svg=box.querySelector("svg"),cross=svg.querySelector("#cross");
+  const mv=e=>{const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*W;if(vx<L||vx>W-R){tipHide(box);cross.innerHTML="";return}
+    const t=t0+(vx-L)/(W-L-R)*(t1-t0);let i=0;while(i+1<ks.length&&ks[i+1][0]<=t)i++;const x=ks[i],v=hs[i],xx=X(x[0]+3.5*D);
+    cross.innerHTML=`<line x1="${xx}" x2="${xx}" y1="${T}" y2="${T+H1+G+H2}" stroke="var(--muted)" stroke-dasharray="3 3"/><circle cx="${xx}" cy="${Y(x[4])}" r="3.5" fill="var(--fg)"/>`;
+    tipShow(box,`<b>Woche ${dstr(x[0])}</b><br>Kurs ${de(x[4],0)} $<br>Hitze <span style="color:${heatCol(v)}">●</span> ${de(v,2)} · ${heatTxt(v)}`,(xx/W)*r.width,(Y(x[4])/Hh)*r.height)};
+  svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);svg.addEventListener("pointerleave",()=>{tipHide(box);cross.innerHTML=""})}
+
+// ---------- Signal-Chart ----------
+async function renderSignals(){const box=$("sig"),tf=S.tf;
+  if(!S.R[tf]){if(!S.k[tf]){$("sigMsg").textContent=`Lade ${tf.toUpperCase()}-Kerzen … (das kann bei 1H bis zu einer Minute dauern)`;box.innerHTML="";
+      try{S.k[tf]=await klines(tf)}catch(e){$("sigMsg").textContent="Binance antwortet gerade nicht. Bitte später erneut versuchen.";return}}
+    prep(tf);analyze(tf)}
+  if(tf!==S.tf)return;$("sigMsg").textContent="";
+  const side=S.side,H=S.h,rows=S.R[tf][side].map(o=>({...o,a:o.st[H].avg,hit:o.st[H].hit,nn:o.st[H].n})).filter(o=>o.a!=null);
+  const lab=nm=>side==="short"?NAMES[nm].replace("RSI zurück","RSI fällt unter 70").replace("Kurs kreuzt","Kurs fällt unter").replace("MACD-Kreuz","MACD kreuzt nach unten"):NAMES[nm].replace("RSI zurück","RSI steigt über 30").replace("Kurs kreuzt","Kurs steigt über").replace("MACD-Kreuz","MACD kreuzt nach oben");
+  const best=rows.reduce((b,o)=>(o.nn>=3&&(b==null||o.a>b.a))?o:b,null);
+  $("sigTitle").textContent=best?`${side==="long"?"Long":"Short"} im ${tf.toUpperCase()}: am besten „${lab(best.nm)}“ mit ${pct(best.a)} nach ${H} Tagen`:"Was passierte nach dem Signal?";
+  const W=Math.max(320,box.clientWidth),mob=W<600,LW=mob?150:220,RW=mob?92:150,rh=mob?30:28,T=6,Hh=T+rows.length*rh+22;
+  const ext=Math.max(10,...rows.map(o=>Math.abs(o.a))),X0=LW+(W-LW-RW)*(ext>0?(Math.max(0,-Math.min(0,...rows.map(o=>o.a)))/ (ext*(rows.some(o=>o.a<0)?2:1))):0);
+  const neg=rows.some(o=>o.a<0),zero=neg?LW+(W-LW-RW)/2:LW,sc=v=>v/ext*(neg?(W-LW-RW)/2:(W-LW-RW));
+  let o=`<line x1="${zero}" x2="${zero}" y1="${T-2}" y2="${T+rows.length*rh}" stroke="var(--muted)"/>`;
+  rows.forEach((r,i)=>{const y=T+i*rh,w=sc(r.a),x=w>=0?zero:zero+w,isB=best&&r.nm===best.nm,col=r.a>=0?"var(--up)":"var(--down)";
+    o+=`<g><text x="${LW-8}" y="${y+rh/2+4}" text-anchor="end" font-size="${mob?11.5:13}" fill="var(--fg)" font-weight="${isB?700:400}" font-family="Archivo">${esc(lab(r.nm))}</text>
+    <rect x="${x}" y="${y+5}" width="${Math.max(1,Math.abs(w))}" height="${rh-10}" rx="3" fill="${col}" fill-opacity="${isB?1:.55}"><title>${esc(lab(r.nm))}: ${pct(r.a)} nach ${H} Tagen, ${r.hit} % im Plus, ${r.nn} Fälle</title></rect>
+    <text x="${w>=0?zero+w+6:zero+w-6}" y="${y+rh/2+4}" text-anchor="${w>=0?"start":"end"}" font-size="12" fill="var(--fg)" font-family="JetBrains Mono">${pct(r.a)}</text>
+    <text x="${W-RW+8}" y="${y+rh/2+4}" font-size="${mob?10.5:12}" fill="var(--muted)" font-family="JetBrains Mono">${r.hit} % · ${r.nn}×${mob?"":" · Gegenbew. "+de(r.maeAvg,0)+" %"}</text></g>`});
+  o+=`<text x="${W-RW+8}" y="${T+rows.length*rh+16}" font-size="10.5" fill="var(--muted)" font-family="Archivo">im Plus · Fälle${mob?"":" · Ø größte Gegenbewegung (30 T)"}</text>`;
+  box.innerHTML=svgEl(W,Hh,o)}
+
+// ---------- Halving-Rhythmus ----------
+function renderHalving(){const box=$("halv"),W=Math.max(300,box.clientWidth),cy=cycles(),now=S.k["1d"].at(-1)[0];
+  const L=58,R=14,T=26,rh=46,Hh=T+cy.length*rh+30,X=d=>L+d/1460*(W-L-R);
+  const pastB=cy.filter(c=>!c.running).map(c=>c.bot.d),pastT=cy.map(c=>c.top.d);
+  let o="";
+  if(pastB.length){const a=X(Math.min(...pastB)),b=X(Math.max(...pastB));o+=`<rect x="${a-6}" y="${T-14}" width="${b-a+12}" height="${cy.length*rh+8}" rx="6" fill="rgba(74,102,255,.15)"/><text x="${(a+b)/2}" y="${T-18}" text-anchor="middle" font-size="10.5" fill="var(--dblue)" font-family="Archivo">frühere Tiefs</text>`}
+  {const a=X(Math.min(...pastT)),b=X(Math.max(...pastT));o+=`<rect x="${a-6}" y="${T-14}" width="${b-a+12}" height="${cy.length*rh+8}" rx="6" fill="rgba(245,158,11,.15)"/><text x="${(a+b)/2}" y="${T-18}" text-anchor="middle" font-size="10.5" fill="var(--orange)" font-family="Archivo">Hochs</text>`}
+  for(const d of [0,365,730,1095,1460]){const x=X(d);o+=`<line x1="${x}" x2="${x}" y1="${T-6}" y2="${T+cy.length*rh}" stroke="var(--line)"/><text x="${x}" y="${Hh-8}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="JetBrains Mono">Tag ${d}</text>`}
+  cy.forEach((c,i)=>{const y=T+i*rh+rh/2-6,yr=new Date(c.h).getUTCFullYear();
+    o+=`<text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--fg)" font-family="Archivo" font-weight="600">${yr}</text><line x1="${X(0)}" x2="${X(c.running?(now-c.h)/D:1460)}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="2" stroke-opacity=".5"/>`;
+    o+=`<text x="${X(c.top.d)}" y="${y+5}" text-anchor="middle" font-size="15" fill="var(--orange)">▲<title>Hoch ${dstr(c.top.t)}: ${de(c.top.p,0)} $ (Tag ${c.top.d})</title></text><text x="${X(c.top.d)}" y="${y-10}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="JetBrains Mono">${c.top.d}</text>`;
+    if(!c.running)o+=`<text x="${X(c.bot.d)}" y="${y+5}" text-anchor="middle" font-size="15" fill="var(--dblue)">▼<title>Tief ${dstr(c.bot.t)}: ${de(c.bot.p,0)} $ (Tag ${c.bot.d})</title></text><text x="${X(c.bot.d)}" y="${y+20}" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-family="JetBrains Mono">${c.bot.d}</text>`;
+    else{const d=Math.round((now-c.h)/D);o+=`<circle cx="${X(d)}" cy="${y}" r="6" fill="var(--down)" stroke="var(--panel)" stroke-width="2"><title>Heute: Tag ${d}</title></circle><text x="${X(d)}" y="${y+21}" text-anchor="middle" font-size="10.5" fill="var(--down)" font-family="JetBrains Mono" font-weight="600">heute ${d}</text>`}});
+  box.innerHTML=svgEl(W,Hh,o)}
+
+// ---------- Wie extrem ----------
+function renderExtreme(){const box=$("ext"),W=Math.max(300,box.clientWidth),cy=cycles();
+  const items=cy.filter(c=>!c.running).map(c=>({lab:new Date(c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"}),...weekFeat(c.bot.t)}));
+  const P=S.P["1d"];items.push({lab:"heute",...weekFeat(P.k.at(-1)[0]),now:true});
+  // zusätzlich Juni 2022
+  const j22=weekFeat(Date.UTC(2022,5,18));items.splice(items.length-1,0,{lab:"Juni 2022",...j22});items.sort((a,b)=>a.now?1:b.now?-1:0);
+  const mets=[["Wochen-RSI","rsi",v=>de(v,0),[0,60]],["Abstand 200-Wochen-Schnitt","to200",v=>pct(v,0),[-60,40]],["Hitze","heat",v=>de(v,2),[0,1.2]]];
+  const L=86,R=60,rh=22,gap=34;let y=10,o="";
+  for(const [name,key,f,[a,b]] of mets){o+=`<text x="0" y="${y+4}" font-size="12.5" font-weight="700" fill="var(--fg)" font-family="Archivo">${name}</text>`;y+=12;
+    const X=v=>L+(Math.max(a,Math.min(b,v))-a)/(b-a)*(W-L-R),z=X(Math.max(a,0));
+    items.forEach(it=>{const v=it[key];o+=`<text x="${L-8}" y="${y+rh/2+4}" text-anchor="end" font-size="11.5" fill="${it.now?"var(--down)":"var(--muted)"}" font-weight="${it.now?700:400}" font-family="Archivo">${esc(it.lab)}</text>`;
+      if(v==null){o+=`<text x="${L}" y="${y+rh/2+4}" font-size="11" fill="var(--muted)" font-family="Archivo">noch keine 200 Wochen Daten</text>`}
+      else{const x=X(v),x0=Math.min(z,x),w=Math.abs(x-z);o+=`<rect x="${x0}" y="${y+4}" width="${Math.max(2,w)}" height="${rh-8}" rx="3" fill="${it.now?"var(--down)":"var(--grey)"}" fill-opacity="${it.now?.95:.55}"/><text x="${(v<0?x0-6:x0+w+6)}" y="${y+rh/2+4}" text-anchor="${v<0?"end":"start"}" font-size="11.5" fill="var(--fg)" font-family="JetBrains Mono">${f(v)}</text>`}
+      y+=rh});
+    y+=gap-12}
+  box.innerHTML=svgEl(W,y,o)}
+
+// ---------- Ablauf ----------
+function renderAll(){renderNow();renderChart();renderHalving();renderExtreme();renderSignals()}
+async function load(){$("msg").hidden=false;$("msg").textContent="Lade Bitcoin-Kurse von Binance …";$("reload").disabled=true;
+  try{S.k={};S.P={};S.R={};S.k["1w"]=await klines("1w");S.k["1d"]=await klines("1d");prep("1w");prep("1d");$("msg").hidden=true;renderAll()}
+  catch(e){$("msg").textContent="Binance antwortet gerade nicht. Bitte in einer Minute auf „Aktualisieren“ tippen."}
+  $("reload").disabled=false}
+for(const [seg,key] of [["sideSeg","side"],["tfSeg","tf"],["hSeg","h"]]){$(seg).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  $(seg).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));S[key]=key==="h"?+b.dataset.v:b.dataset.v;if(S.k["1w"])renderSignals()})}
+$("reload").onclick=load;
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.P["1d"]){renderChart();renderHalving();renderExtreme();renderSignals()}},200)});
+addEventListener("baytheme",()=>{if(S.P["1d"])renderAll()});
+load();
+</script>
+<script src="nav.js?v=2"></script>
+</body>
+</html>
