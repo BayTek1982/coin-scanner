@@ -220,7 +220,7 @@ function renderNow(){const P=S.P["1d"],n=P.k.length-1,h=P.heat[n],p=P.c[n],t=P.k
     {kc:heatCol(h),h:"Hitze heute",v:de(h,2),s:inPhase?`${heatTxt(h)} seit ${since}`:heatTxt(h),tag:heatTxt(h),tc:heatCol(h)},
     {kc:"var(--fg)",h:COINS[S.sym],v:fmtK(p)+" $",s:"Tagesschluss / aktuell (Binance)"},
     {kc:sigC,h:"Signal-Stand",v:sig,s:sigS,small:true},
-    {kc:isMin?"var(--down)":"var(--muted)",h:"Wochen-RSI",v:de(wf.rsi,0),s:isMin?"Tiefster Wert seit 2017":`Tiefster seit 2017: ${de(minR,0)}`},
+    {kc:isMin?"var(--down)":"var(--muted)",h:"Wochen-RSI",v:de(wf.rsi,0),s:(()=>{const y=new Date(W.k[0][0]).getUTCFullYear();return isMin?`Tiefster Wert seit ${y}`:`Tiefster seit ${y}: ${de(minR,0)}`})()},
     {kc:"var(--down)",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:wf.to200==null?"Coin noch keine 200 Wochen an Binance":(()=>{const past=cycles().filter(c=>!c.running).map(c=>({c,f:weekFeat(c.bot.t)})).filter(x=>x.f&&x.f.to200!=null);return past.length?"Frühere Tiefs: "+past.map(x=>new Date(x.c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"})+" "+pct(x.f.to200,0)).join(" · "):"Wochenschluss"})()},
     {kc:"var(--blue)",h:"Volumen (Woche)",v:de(wf.vol,1)+"×",s:"gegenüber dem 20-Wochen-Schnitt"},
     {kc:"var(--blue)",h:"Tage seit BTC-Halving",v:de(dh,0),s:(()=>{const b=cycles().filter(c=>!c.running).map(c=>c.bot.d);return b.length?"Frühere Tiefs dieses Coins: Tag "+b.join(" und "):"noch kein vollständiger Zyklus"})()}];
