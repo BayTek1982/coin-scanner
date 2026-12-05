@@ -179,9 +179,10 @@ function analyze(tf){const P=S.P[tf],k=P.k,h=P.heat,n=k.length,res={};
 
 // ---------- Jetzt ----------
 function cycles(){const k=S.k["1d"],out=[];
-  HALV.forEach((h,ci)=>{const next=HALV[ci+1]||Infinity;let ti=-1;for(let i=0;i<k.length;i++){const t=k[i][0];if(t<h||t>=next)continue;if(ti<0||k[i][2]>k[ti][2])ti=i}
-    if(ti<0)return;let bi=-1;for(let i=ti;i<k.length&&k[i][0]<next;i++)if(bi<0||k[i][3]<k[bi][3])bi=i;
-    out.push({h,top:{t:k[ti][0],p:k[ti][2],d:Math.round((k[ti][0]-h)/D)},bot:{t:k[bi][0],p:k[bi][3],d:Math.round((k[bi][0]-h)/D)},running:next===Infinity})});
+  // Zyklus-Hoch: höchster Kurs in den ersten 800 Tagen nach dem Halving; Zyklus-Tief: tiefster Kurs danach bis Tag 1150
+  HALV.forEach((h,ci)=>{const next=HALV[ci+1]||Infinity,tEnd=Math.min(next,h+800*D),bEnd=Math.min(next,h+1150*D);let ti=-1;for(let i=0;i<k.length;i++){const t=k[i][0];if(t<h||t>=tEnd)continue;if(ti<0||k[i][2]>k[ti][2])ti=i}
+    if(ti<0)return;let bi=-1;for(let i=ti;i<k.length&&k[i][0]<bEnd;i++)if(bi<0||k[i][3]<k[bi][3])bi=i;
+    out.push({h,top:{t:k[ti][0],p:k[ti][2],d:Math.round((k[ti][0]-h)/D)},bot:{t:k[bi][0],p:k[bi][3],d:Math.round((k[bi][0]-h)/D)},running:next===Infinity&&Date.now()<bEnd})});
   return out}
 function weekFeat(t){const W=S.P["1w"],k=W.k;let wi=0;while(wi+1<k.length&&k[wi+1][0]<=t)wi++;
   const ma200=smaArr(W.c,200)[wi],vol=k.map(x=>x[5]),v20=smaArr(vol,20)[wi-1];
