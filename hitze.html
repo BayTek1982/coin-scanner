@@ -94,8 +94,8 @@ section.card{background:var(--panel);border:1px solid var(--line);border-radius:
   <section class="card" id="sec-chart">
     <div class="kh" style="--kc:var(--orange)">Kurs &amp; Hitze</div>
     <h2 id="chartTitle">Oben der Kurs, unten die Hitze</h2>
-    <p class="lead">Orange Flächen = Hitze ab 1,5 (überhitzt). Blaue Flächen = Hitze unter 0,75 (stark unterkühlt). Gestrichelt: die Halvings. <b>Zoomen:</b> Mausrad über dem Chart (am Handy zwei Finger), <b>verschieben:</b> ziehen, <b>zurück:</b> Doppelklick oder ⟲.</p>
-    <div class="ctrl"><div class="seg" id="zoomSeg"><button data-z="in" title="Vergrößern">＋</button><button data-z="out" title="Verkleinern">−</button><button data-z="reset" title="Ganzer Zeitraum">⟲</button><button data-z="1y">1 Jahr</button><button data-z="3y">3 Jahre</button><button data-z="all">Alles</button><button data-z="full" title="Vollbild">⛶ Vollbild</button></div><span class="msg" id="zoomMsg"></span></div>
+    <p class="lead">Orange Flächen = Hitze ab 1,5 (überhitzt). Blaue Flächen = Hitze unter 0,75 (stark unterkühlt). Gestrichelt: die Halvings. <b>Bereich vergrößern:</b> mit gedrückter Maus (oder Finger) waagerecht über den Chart ziehen. <b>Zoomen:</b> Mausrad (am Handy zwei Finger). <b>Verschieben:</b> ◀ ▶ oder Shift + Ziehen. <b>Zurück:</b> Doppelklick oder ⟲.</p>
+    <div class="ctrl"><div class="seg" id="zoomSeg"><button data-z="in" title="Vergrößern">＋</button><button data-z="out" title="Verkleinern">−</button><button data-z="reset" title="Ganzer Zeitraum">⟲</button><button data-z="left" title="Nach links verschieben">◀</button><button data-z="right" title="Nach rechts verschieben">▶</button><button data-z="1y">1 Jahr</button><button data-z="3y">3 Jahre</button><button data-z="all">Alles</button><button data-z="full" title="Vollbild">⛶ Vollbild</button></div><span class="msg" id="zoomMsg"></span></div>
     <div class="chartbox" id="chart" style="touch-action:pan-y;cursor:crosshair"></div>
     <div class="legend"><span><i style="background:rgba(245,158,11,.35)"></i>Orange-Phase</span><span><i style="background:rgba(74,102,255,.35)"></i>Dunkelblau-Phase</span><span><i style="background:none;border:1px dashed var(--muted)"></i>Halving</span><span>▲ Zyklus-Hoch · ▼ Zyklus-Tief</span></div>
     <div class="read" id="readBtc">
@@ -287,18 +287,25 @@ function zoomAt(tc,f){const rg=chartRange(),g=S.geo;let t0=g?g.t0:rg.min,t1=g?g.
     cross.innerHTML=`<line x1="${xx}" x2="${xx}" y1="${g.T}" y2="${g.T+g.H1+g.G+g.H2}" stroke="var(--muted)" stroke-dasharray="3 3"/><circle cx="${xx}" cy="${g.Y(x[4])}" r="3.5" fill="var(--fg)"/>`;
     tipShow(box,`<b>${dstr(x[0])}</b><br>Kurs ${fmtK(x[4])} $<br>Hitze <span style="color:${heatCol(v)}">●</span> ${de(v,2)} · ${heatTxt(v)}`,(xx/g.W)*r.width,(g.Y(x[4])/g.Hh)*r.height)};
   box.addEventListener("wheel",e=>{if(!S.geo)return;e.preventDefault();const {t}=tAt(e);zoomAt(t,e.deltaY<0?1/1.25:1.25);hover(e)},{passive:false});
-  box.addEventListener("pointerdown",e=>{if(!S.geo)return;ptrs.set(e.pointerId,e);if(ptrs.size===1){drag={x:e.clientX,t0:S.geo.t0,t1:S.geo.t1,moved:false}}
+  box.addEventListener("pointerdown",e=>{if(!S.geo)return;ptrs.set(e.pointerId,e);if(ptrs.size===1){const a=tAt(e);drag={x:e.clientX,vx:a.vx,ta:a.t,t0:S.geo.t0,t1:S.geo.t1,moved:false,pan:e.shiftKey};if(e.pointerType==="mouse")e.preventDefault()}
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.abs(a.clientX-b.clientX),t:tAt({clientX:(a.clientX+b.clientX)/2}).t};drag=null}hover(e)});
   box.addEventListener("pointermove",e=>{if(!S.geo)return;if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,e);
     if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.abs(a.clientX-b.clientX);if(d>10&&pinch.d>10){const f=pinch.d/d;pinch.d=d;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>zoomAt(pinch.t,f))}return}
     if(drag&&(e.buttons&1||e.pointerType==="touch")){const g=S.geo,r=box.getBoundingClientRect(),dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;
+      if(drag.moved&&!drag.pan){const b=tAt(e),x1=Math.max(g.L,Math.min(drag.vx,b.vx)),x2=Math.min(g.W-g.R,Math.max(drag.vx,b.vx)),cross=box.querySelector("#cross");drag.tb=b.t;
+        if(cross)cross.innerHTML=`<rect x="${x1}" y="${g.T}" width="${Math.max(0,x2-x1)}" height="${g.H1+g.G+g.H2}" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-opacity=".7" stroke-dasharray="4 3"/>`;
+        const ta=Math.min(drag.ta,b.t),tb=Math.max(drag.ta,b.t);tipShow(box,`${dstr(ta)} – ${dstr(tb)}`,(x1/g.W)*r.width,(g.T/g.Hh)*r.height+30);return}
       if(drag.moved){const dt=-dx/r.width*(g.W/(g.W-g.L-g.R))*(drag.t1-drag.t0),rg=chartRange();let a=drag.t0+dt,b=drag.t1+dt;if(a<rg.min){b+=rg.min-a;a=rg.min}if(b>rg.max){a-=b-rg.max;b=rg.max}
         if(S.view||b-a<rg.max-rg.min-D){S.view={t0:a,t1:b};cancelAnimationFrame(raf);raf=requestAnimationFrame(renderChart)}return}}
     hover(e)});
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null};
-  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);box.addEventListener("pointerleave",e=>{up(e);tipHide(box);const c=box.querySelector("#cross");if(c)c.innerHTML=""});
+  const up=e=>{if(drag&&drag.moved&&!drag.pan&&drag.tb!=null&&ptrs.size===1){const rg=chartRange(),a=Math.max(rg.min,Math.min(drag.ta,drag.tb)),b=Math.min(rg.max,Math.max(drag.ta,drag.tb));
+      if(b-a>=14*D){S.view={t0:a,t1:b};tipHide(box);renderChart()}else{const c=box.querySelector("#cross");if(c)c.innerHTML=""}}
+    ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null};
+  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",e=>{drag=null;up(e)});box.addEventListener("pointerleave",e=>{if(!(drag&&drag.moved))up(e);if(!drag){tipHide(box);const c=box.querySelector("#cross");if(c)c.innerHTML=""}});
+  addEventListener("pointerup",e=>{if(drag&&ptrs.has(e.pointerId))up(e)});
   box.addEventListener("dblclick",()=>{S.view=null;renderChart()});
   $("zoomSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!S.geo)return;const z=b.dataset.z,g=S.geo,rg=chartRange(),mid=(g.t0+g.t1)/2;
+    if(z==="left"||z==="right"){const sp=g.t1-g.t0,sh=sp*.35*(z==="left"?-1:1);let a=g.t0+sh,b=g.t1+sh;if(a<rg.min){b+=rg.min-a;a=rg.min}if(b>rg.max){a-=b-rg.max;b=rg.max}S.view=(b-a)>=rg.max-rg.min-D?null:{t0:a,t1:b};renderChart();return}
     if(z==="in")zoomAt(mid,1/1.6);else if(z==="out")zoomAt(mid,1.6);else if(z==="reset"||z==="all"){S.view=null;renderChart()}
     else if(z==="1y"||z==="3y"){const sp=(z==="1y"?365:1095)*D;S.view={t0:Math.max(rg.min,rg.max-sp),t1:rg.max};renderChart()}
     else if(z==="full"){const sec=$("sec-chart");if(document.fullscreenElement)document.exitFullscreen();else if(sec.requestFullscreen)sec.requestFullscreen()}});
