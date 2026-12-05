@@ -262,16 +262,16 @@ async function renderSignals(){const box=$("sig"),tf=S.tf;
   const lab=nm=>side==="short"?NAMES[nm].replace("RSI zurück","RSI fällt unter 70").replace("Kurs kreuzt","Kurs fällt unter").replace("MACD-Kreuz","MACD kreuzt nach unten"):NAMES[nm].replace("RSI zurück","RSI steigt über 30").replace("Kurs kreuzt","Kurs steigt über").replace("MACD-Kreuz","MACD kreuzt nach oben");
   const best=rows.reduce((b,o)=>(o.nn>=3&&(b==null||o.a>b.a))?o:b,null);
   $("sigTitle").textContent=best?`${side==="long"?"Long":"Short"} im ${tf.toUpperCase()}: am besten „${lab(best.nm)}“ mit ${pct(best.a)} nach ${H} Tagen`:"Was passierte nach dem Signal?";
-  const W=Math.max(320,box.clientWidth),mob=W<600,LW=mob?150:220,RW=mob?92:150,rh=mob?30:28,T=6,Hh=T+rows.length*rh+22;
-  const ext=Math.max(10,...rows.map(o=>Math.abs(o.a))),X0=LW+(W-LW-RW)*(ext>0?(Math.max(0,-Math.min(0,...rows.map(o=>o.a)))/ (ext*(rows.some(o=>o.a<0)?2:1))):0);
-  const neg=rows.some(o=>o.a<0),zero=neg?LW+(W-LW-RW)/2:LW,sc=v=>v/ext*(neg?(W-LW-RW)/2:(W-LW-RW));
+  const W=Math.max(320,box.clientWidth),mob=W<600,LW=mob?140:210,RW=mob?78:200,rh=mob?30:28,T=6,Hh=T+rows.length*rh+22,PAD=62;
+  const ext=Math.max(10,...rows.map(o=>Math.abs(o.a))),nE=Math.max(0,-Math.min(...rows.map(o=>o.a))),pE=Math.max(0,...rows.map(o=>o.a)),neg=nE>0;
+  const span=W-LW-RW-PAD*(neg?2:1),tot=neg?(nE+pE):Math.max(pE,1),zero=LW+(neg?PAD+span*nE/tot:0),sc=v=>v/tot*span;
   let o=`<line x1="${zero}" x2="${zero}" y1="${T-2}" y2="${T+rows.length*rh}" stroke="var(--muted)"/>`;
   rows.forEach((r,i)=>{const y=T+i*rh,w=sc(r.a),x=w>=0?zero:zero+w,isB=best&&r.nm===best.nm,col=r.a>=0?"var(--up)":"var(--down)";
     o+=`<g><text x="${LW-8}" y="${y+rh/2+4}" text-anchor="end" font-size="${mob?11.5:13}" fill="var(--fg)" font-weight="${isB?700:400}" font-family="Archivo">${esc(lab(r.nm))}</text>
     <rect x="${x}" y="${y+5}" width="${Math.max(1,Math.abs(w))}" height="${rh-10}" rx="3" fill="${col}" fill-opacity="${isB?1:.55}"><title>${esc(lab(r.nm))}: ${pct(r.a)} nach ${H} Tagen, ${r.hit} % im Plus, ${r.nn} Fälle</title></rect>
     <text x="${w>=0?zero+w+6:zero+w-6}" y="${y+rh/2+4}" text-anchor="${w>=0?"start":"end"}" font-size="12" fill="var(--fg)" font-family="JetBrains Mono">${pct(r.a)}</text>
-    <text x="${W-RW+8}" y="${y+rh/2+4}" font-size="${mob?10.5:12}" fill="var(--muted)" font-family="JetBrains Mono">${r.hit} % · ${r.nn}×${mob?"":" · Gegenbew. "+de(r.maeAvg,0)+" %"}</text></g>`});
-  o+=`<text x="${W-RW+8}" y="${T+rows.length*rh+16}" font-size="10.5" fill="var(--muted)" font-family="Archivo">im Plus · Fälle${mob?"":" · Ø größte Gegenbewegung (30 T)"}</text>`;
+    <text x="${W-RW+8}" y="${y+rh/2+4}" font-size="${mob?10.5:12}" fill="var(--muted)" font-family="JetBrains Mono">${r.hit} % · ${r.nn}×${mob?"":" · Rücks. "+de(r.maeAvg,0)+" %"}</text></g>`});
+  o+=`<text x="${W-RW+8}" y="${T+rows.length*rh+16}" font-size="10.5" fill="var(--muted)" font-family="Archivo">im Plus · Fälle${mob?"":" · Ø Rücksetzer (30 T)"}</text>`;
   box.innerHTML=svgEl(W,Hh,o)}
 
 // ---------- Halving-Rhythmus ----------
