@@ -202,9 +202,9 @@ function renderNow(){const P=S.P["1d"],n=P.k.length-1,h=P.heat[n],p=P.c[n],t=P.k
     {kc:"var(--fg)",h:"Bitcoin",v:de(p,0)+" $",s:"Tagesschluss / aktuell (Binance)"},
     {kc:sigC,h:"Signal-Stand",v:sig,s:sigS,small:true},
     {kc:isMin?"var(--down)":"var(--muted)",h:"Wochen-RSI",v:de(wf.rsi,0),s:isMin?"Tiefster Wert seit 2017":`Tiefster seit 2017: ${de(minR,0)}`},
-    {kc:"var(--down)",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:"Juni 2022: −15 % · Nov. 2022: −34 %"},
+    {kc:"var(--down)",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:(()=>{const c=cycles().find(c=>new Date(c.h).getUTCFullYear()===2020);const a=weekFeat(Date.UTC(2022,5,18)).to200,b=c?weekFeat(c.bot.t).to200:null;return `Juni 2022: ${pct(a,0)} · Nov. 2022: ${pct(b,0)} (Wochenschluss)`})()},
     {kc:"var(--blue)",h:"Volumen (Woche)",v:de(wf.vol,1)+"×",s:"gegenüber dem 20-Wochen-Schnitt"},
-    {kc:"var(--blue)",h:"Tage seit Halving",v:de(dh,0),s:"Frühere Tiefs: Tag 889 und 924"}];
+    {kc:"var(--blue)",h:"Tage seit Halving",v:de(dh,0),s:"Frühere Tiefs: Tag "+cycles().filter(c=>!c.running).map(c=>c.bot.d).join(" und ")}];
   $("now").innerHTML=tiles.map(x=>`<div class="tile" style="--kc:${x.kc}"><div class="kh" style="--kc:${x.kc}">${esc(x.h)}</div><div class="v"${x.small?' style="font-size:1.05rem;font-family:var(--f-body);font-weight:800"':""}>${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
   $("stand").textContent=new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 
@@ -291,10 +291,11 @@ function renderHalving(){const box=$("halv"),W=Math.max(300,box.clientWidth),cy=
 
 // ---------- Wie extrem ----------
 function renderExtreme(){const box=$("ext"),W=Math.max(300,box.clientWidth),cy=cycles();
-  const items=cy.filter(c=>!c.running).map(c=>({lab:new Date(c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"}),...weekFeat(c.bot.t)}));
+  const items=cy.filter(c=>!c.running).map(c=>({lab:new Date(c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"}),t:c.bot.t,...weekFeat(c.bot.t)}));
   const P=S.P["1d"];items.push({lab:"heute",...weekFeat(P.k.at(-1)[0]),now:true});
   // zusätzlich Juni 2022
-  const j22=weekFeat(Date.UTC(2022,5,18));items.splice(items.length-1,0,{lab:"Juni 2022",...j22});items.sort((a,b)=>a.now?1:b.now?-1:0);
+  const j22=weekFeat(Date.UTC(2022,5,18));items.push({lab:"Juni 2022",t:Date.UTC(2022,5,18),...j22});items.forEach(it=>{if(it.t==null)it.t=it.now?Infinity:Date.parse(it.when||0)});
+  items.sort((a,b)=>a.t-b.t);
   const mets=[["Wochen-RSI","rsi",v=>de(v,0),[0,60]],["Abstand 200-Wochen-Schnitt","to200",v=>pct(v,0),[-60,40]],["Hitze","heat",v=>de(v,2),[0,1.2]]];
   const L=86,R=60,rh=22,gap=34;let y=10,o="";
   for(const [name,key,f,[a,b]] of mets){o+=`<text x="0" y="${y+4}" font-size="12.5" font-weight="700" fill="var(--fg)" font-family="Archivo">${name}</text>`;y+=12;
