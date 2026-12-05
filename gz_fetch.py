@@ -54,7 +54,8 @@ def members():
 
 # ---------- Krypto-Gesamtmarkt: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D (wie in TradingView, aus CoinGecko berechnet) ----------
 # Täglich eine Kerze; der Verlauf liegt im Branch gz-data (dom_hist.json) und wird bei jedem Lauf fortgeschrieben.
-# Erster Lauf: ein Jahr Verlauf aus den 40 größten Coins (hochgerechnet auf den Gesamtmarkt), danach jeden Tag der echte Wert.
+# Wie TradingView (CRYPTOCAP:TOTAL = Summe der 125 größten Coins): heutiger Wert aus den 125 größten Coins von CoinGecko.
+# Erster Lauf: ein Jahr Verlauf aus den 40 größten Coins, hochgerechnet auf die 125 größten; danach bei jedem Lauf der echte Wert.
 CG = "https://api.coingecko.com/api/v3"
 RAW = "https://raw.githubusercontent.com/{}/gz-data/dom_hist.json"
 CX = {"TOTAL": ("Krypto-Gesamtmarkt (TOTAL)", "$"), "TOTAL2": ("Krypto ohne BTC (TOTAL2)", "$"),
@@ -82,41 +83,51 @@ def cx_vals(tot, btc, eth):
 def crypto_market():
     """Gibt {Symbol: [[t,o,h,l,c,0], ...]} für Tages- und Wochenkerzen zurück und schreibt den Verlauf nach gz_out/dom_hist.json."""
     repo = os.environ.get("GITHUB_REPOSITORY", "BayTek1982/coin-scanner")
-    hist = {}
+    hist, old, mok = {}, {}, False
     try:
         with urllib.request.urlopen(RAW.format(repo), timeout=30) as r:
-            hist = json.loads(r.read().decode("utf-8")).get("d", {})
+            raw = json.loads(r.read().decode("utf-8"))
+        # alter Verlauf (Gesamtmarkt aller Coins statt Top 125) passt nicht zu TradingView → neu aufbauen
+        old = raw.get("d", {})
+        mok = raw.get("m") == "top125"
+        hist = old if mok else {}
     except Exception as e:
         print("Noch kein Verlauf für den Krypto-Markt:", e)
-    g = jget(CG + "/global")
+    top125 = jget(CG + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=125&page=1&sparkline=false") or []
     now = None
-    if g and g.get("data"):
-        d = g["data"]
-        tot = float(d.get("total_market_cap", {}).get("usd") or 0)
-        pct = d.get("market_cap_percentage", {})
-        now = cx_vals(tot, tot * float(pct.get("btc") or 0) / 100, tot * float(pct.get("eth") or 0) / 100)
+    if len(top125) >= 100:
+        mc = {c.get("id"): float(c.get("market_cap") or 0) for c in top125}
+        now = cx_vals(sum(mc.values()), mc.get("bitcoin", 0), mc.get("ethereum", 0))
     # Erster Lauf (oder Lücke): ein Jahr Verlauf aus den größten Coins, hochgerechnet auf den Gesamtmarkt
     if now and len(hist) < 200:
         top = jget(CG + "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=40&page=1&sparkline=false") or []
-        days, part = {}, {}
-        cur_sum = sum(float(c.get("market_cap") or 0) for c in top)
+        per, part, ok = {}, {}, []
         for c in top:
             j = jget(f"{CG}/coins/{c['id']}/market_chart?vs_currency=usd&days=365&interval=daily")
             time.sleep(4)
-            if not j:
+            if not j or not j.get("market_caps"):
                 continue
+            ok.append(c)
             for t, v in j.get("market_caps", []):
                 day = datetime.fromtimestamp(t / 1000, timezone.utc).strftime("%Y-%m-%d")
-                days[day] = days.get(day, 0) + float(v or 0)
+                # je Coin und Tag nur der letzte Wert (CoinGecko liefert für heute zwei Punkte – sonst zählt der Tag doppelt)
+                per.setdefault(day, {})[c["id"]] = float(v or 0)
                 if c["id"] in ("bitcoin", "ethereum"):
                     part.setdefault(day, {})[c["id"]] = float(v or 0)
+        cur_sum = sum(float(c.get("market_cap") or 0) for c in ok)
         f = now["TOTAL"] / cur_sum if cur_sum > 0 else 1
+        days = {day: sum(v.values()) for day, v in per.items() if len(v) >= len(ok) * 0.8} if len(ok) >= 20 else {}
         for day, s in days.items():
             if day in hist or day not in part:
                 continue
             v = cx_vals(s * f, part[day].get("bitcoin", 0), part[day].get("ethereum", 0))
             if v:
                 hist[day] = {k: [x, x, x] for k, x in v.items()}
+        if len(hist) >= 200:
+            mok = True
+        elif old:
+            hist = old  # Neuaufbau gescheitert (z. B. CoinGecko-Limit): alten Verlauf behalten, nächster Lauf versucht es erneut
+            print("Krypto-Markt: Neuaufbau gescheitert, alter Verlauf bleibt")
         print("Krypto-Markt: Verlauf aufgebaut,", len(hist), "Tage")
     if now:
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -126,9 +137,15 @@ def crypto_market():
             h[k] = [max(o[0], x), min(o[1], x), x] if o else [x, x, x]
         hist[day] = h
     hist = dict(sorted(hist.items())[-800:])
+    # Ausreißer im Tageshoch/-tief (z. B. ein doppelt gezählter Abruf) auf den Schlusskurs zurücksetzen
+    for h in hist.values():
+        for k, v in h.items():
+            lim = 0.15 if k.endswith(".D") else 0.35
+            if v[2] > 0 and (v[0] > v[2] * (1 + lim) or v[1] < v[2] * (1 - lim)):
+                h[k] = [v[0] if v[0] <= v[2] * (1 + lim) else v[2], v[1] if v[1] >= v[2] * (1 - lim) else v[2], v[2]]
     os.makedirs("gz_out", exist_ok=True)
     with open("gz_out/dom_hist.json", "w", encoding="utf-8") as fh:
-        json.dump({"d": hist}, fh, separators=(",", ":"))
+        json.dump({"m": "top125" if mok else "alt", "d": hist}, fh, separators=(",", ":"))
     out = {}
     for k in CX:
         rows, prev = [], None
