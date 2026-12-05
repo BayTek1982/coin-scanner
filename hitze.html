@@ -70,6 +70,7 @@ section.card{background:var(--panel);border:1px solid var(--line);border-radius:
 .ov td b{font-family:var(--f-body)}
 .hb{display:inline-block;min-width:44px;padding:2px 8px;border-radius:999px;color:#fff;font-weight:600;text-align:center}
 #sec-chart:fullscreen{overflow:auto;border-radius:0}
+.sel{font:600 .85rem var(--f-body);background:var(--chip);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
 </style>
 </head>
 <body>
@@ -86,13 +87,13 @@ section.card{background:var(--panel);border:1px solid var(--line);border-radius:
     </div>
   </header>
 
-  <div class="ctrl" style="margin:0"><div class="seg" id="coinSeg"><button data-v="BTC" class="on">₿ BTC</button><button data-v="ETH">ETH</button><button data-v="SOL">SOL</button><button data-v="BNB">BNB</button><button data-v="XRP">XRP</button><button data-v="SUI">SUI</button></div></div>
+  <div class="ctrl" style="margin:0"><div class="seg" id="coinSeg"><button data-v="BTC" class="on">₿ BTC</button><button data-v="ETH">ETH</button><button data-v="SOL">SOL</button><button data-v="BNB">BNB</button><button data-v="XRP">XRP</button><button data-v="SUI">SUI</button></div><select id="coinSel" class="sel" aria-label="Coin wählen"><option value="BTC">Alle Top-35 Coins …</option></select></div>
   <p class="msg" id="msg">Lade Kurse von Binance …</p>
 
   <div class="tiles" id="now"></div>
 
   <section class="card" id="sec-chart">
-    <div class="kh" style="--kc:var(--orange)">Kurs &amp; Hitze</div>
+    <div class="kh" style="--kc:var(--orange)">Kurs &amp; Hitze <button class="it-b" type="button" data-it-k="chart" aria-label="Info">i</button></div>
     <h2 id="chartTitle">Oben der Kurs, unten die Hitze</h2>
     <p class="lead">Orange Flächen = Hitze ab 1,5 (überhitzt). Blaue Flächen = Hitze unter 0,75 (stark unterkühlt). Gestrichelt: die Halvings. <b>Bereich vergrößern:</b> mit gedrückter Maus (oder Finger) waagerecht über den Chart ziehen. <b>Zoomen:</b> Mausrad (am Handy zwei Finger). <b>Verschieben:</b> ◀ ▶ oder Shift + Ziehen. <b>Zurück:</b> Doppelklick oder ⟲.</p>
     <div class="ctrl"><div class="seg" id="zoomSeg"><button data-z="in" title="Vergrößern">＋</button><button data-z="out" title="Verkleinern">−</button><button data-z="reset" title="Ganzer Zeitraum">⟲</button><button data-z="left" title="Nach links verschieben">◀</button><button data-z="right" title="Nach rechts verschieben">▶</button><button data-z="1y">1 Jahr</button><button data-z="3y">3 Jahre</button><button data-z="all">Alles</button><button data-z="full" title="Vollbild">⛶ Vollbild</button></div><span class="msg" id="zoomMsg"></span></div>
@@ -106,7 +107,7 @@ section.card{background:var(--panel);border:1px solid var(--line);border-radius:
   </section>
 
   <section class="card" id="sec-signals">
-    <div class="kh" style="--kc:var(--up)">Signale</div>
+    <div class="kh" style="--kc:var(--up)">Signale <button class="it-b" type="button" data-it-k="signals" aria-label="Info">i</button></div>
     <h2 id="sigTitle">Was passierte nach dem Signal?</h2>
     <p class="lead">Jeder Balken = Durchschnittsergebnis in Trade-Richtung nach der gewählten Zeit (grün = der Trade lag richtig). Dahinter: wie oft er im Plus war und wie viele Fälle es gab.</p>
     <div class="ctrl">
@@ -120,21 +121,21 @@ section.card{background:var(--panel);border:1px solid var(--line);border-radius:
   </section>
 
   <section class="card" id="sec-all">
-    <div class="kh" style="--kc:var(--accent)">Alle Coins</div>
+    <div class="kh" style="--kc:var(--accent)">Alle Coins <button class="it-b" type="button" data-it-k="all" aria-label="Info">i</button></div>
     <h2>Übersicht: Wo steht die Hitze bei jedem Coin?</h2>
-    <p class="lead">Sortiert nach Hitze (kältester zuerst). Tippe auf eine Zeile, um den Coin oben anzuzeigen. Spalten lassen sich durch Antippen sortieren.</p>
-    <div style="overflow-x:auto"><table class="ov" id="ovTab"><thead><tr><th data-k="sym">Coin</th><th data-k="price">Kurs</th><th data-k="heat">Hitze</th><th data-k="zone">Zone</th><th data-k="days">seit</th><th data-k="rsi">Wochen-RSI</th><th data-k="to200">Abstand 200-Wochen</th><th data-k="ch30">30 Tage</th></tr></thead><tbody id="ovBody"><tr><td colspan="8" class="msg">Lade …</td></tr></tbody></table></div>
+    <p class="lead">Die 35 größten Coins, sortiert nach Hitze (kältester zuerst). Tippe auf eine Zeile, um den Coin oben anzuzeigen. Spalten lassen sich durch Antippen sortieren.</p>
+    <div style="overflow-x:auto"><table class="ov" id="ovTab"><thead><tr><th data-k="rank">Coin</th><th data-k="price">Kurs</th><th data-k="heat">Hitze</th><th data-k="zone">Zone</th><th data-k="days">seit</th><th data-k="rsi">Wochen-RSI</th><th data-k="to200">Abstand 200-Wochen</th><th data-k="ch30">30 Tage</th></tr></thead><tbody id="ovBody"><tr><td colspan="8" class="msg">Lade …</td></tr></tbody></table></div>
   </section>
 
   <div class="two">
     <section class="card" id="sec-halving">
-      <div class="kh" style="--kc:var(--blue)">Halving-Rhythmus</div>
+      <div class="kh" style="--kc:var(--blue)">Halving-Rhythmus <button class="it-b" type="button" data-it-k="halv" aria-label="Info">i</button></div>
       <h2>Hochs und Tiefs nach dem Halving</h2>
       <p class="lead">Tage seit dem letzten Halving. Die Hochs kamen erstaunlich regelmäßig, die Tiefs etwa ein Jahr später.</p>
       <div class="chartbox" id="halv"></div>
     </section>
     <section class="card" id="sec-extreme">
-      <div class="kh" style="--kc:var(--down)">Wie extrem ist es?</div>
+      <div class="kh" style="--kc:var(--down)">Wie extrem ist es? <button class="it-b" type="button" data-it-k="ext" aria-label="Info">i</button></div>
       <h2>Heute im Vergleich zu früheren Böden</h2>
       <p class="lead">Wochen-RSI, Abstand zum 200-Wochen-Schnitt und Hitze an den großen Tiefs – und heute.</p>
       <div class="chartbox" id="ext"></div>
@@ -166,7 +167,10 @@ const emaArr=(a,n)=>{const o=new Array(a.length).fill(null),k=2/(n+1);let e=null
 function rsiArr(c,n=14){const o=new Array(c.length).fill(null);let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],u=Math.max(d,0),w=Math.max(-d,0);
   if(i<=n){g+=u/n;l+=w/n;if(i===n)o[i]=100-100/(1+g/(l||1e-9))}else{g=(g*(n-1)+u)/n;l=(l*(n-1)+w)/n;o[i]=100-100/(1+g/(l||1e-9))}}return o}
 const S={k:{},P:{},R:{},side:"long",tf:"4h",h:30,sym:"BTC",cache:{},view:null};
-const COINS={BTC:"Bitcoin",ETH:"Ethereum",SOL:"Solana",BNB:"BNB",XRP:"XRP",SUI:"Sui"};
+let COINS={BTC:"Bitcoin",ETH:"Ethereum",SOL:"Solana",BNB:"BNB",XRP:"XRP",SUI:"Sui"};
+// Info-Texte (ⓘ): Bereiche und Kacheln
+const INFO={"chart": "Oben: der Kurs des Coins (logarithmische Skala, damit gleiche Prozent-Bewegungen gleich hoch aussehen). Unten: die Hitze als Balken in ihren Farben.\n\nOrange Flächen = Zeiten, in denen die Hitze mindestens 1,5 war (stark überhitzt). Blaue Flächen = Hitze unter 0,75 (stark unterkühlt). Pausen unter 7 Tagen zählen zur selben Phase.\n\nGestrichelte Linien = Bitcoin-Halvings (alle ca. 4 Jahre halbiert sich die neue Bitcoin-Menge). ▲ = höchster Kurs in den ersten 800 Tagen nach einem Halving (Zyklus-Hoch), ▼ = tiefster Kurs danach (Zyklus-Tief).\n\nHerausgezoomt zeigt die Hitze Wochenwerte, ab etwa 2 Jahren Ausschnitt Tageswerte. Unter etwa einem halben Jahr erscheinen Kerzen statt einer Linie.", "signals": "Für jede Orange- bzw. Dunkelblau-Phase wird das jeweils erste Signal genommen und geschaut, wie sich der Kurs danach entwickelt hat.\n\nSignale:\n• Zonen-Eintritt = die Hitze geht in die Zone\n• Zonen-Austritt = die Hitze verlässt die Zone wieder\n• Hitze dreht 10 % = die Hitze hat sich um 10 % von ihrem Extremwert der Phase entfernt\n• RSI (14) fällt unter 70 bzw. steigt über 30\n• MACD (12/26/9) kreuzt seine Signallinie\n• Kurs kreuzt den gleitenden Durchschnitt MA 20, 21, 50, 100 oder 200\n(Indikator-Signale zählen ab Beginn der Phase bis 60 Tage nach ihrem Ende.)\n\nBalken = durchschnittliches Ergebnis in Trade-Richtung nach 7, 30 oder 90 Tagen. Grün = der Trade lag im Schnitt richtig. Rechts: wie oft er im Plus war, wie viele Fälle es gab und der durchschnittliche Rücksetzer (größte Gegenbewegung in 30 Tagen, wichtig für den Stopp).\n\nAlles wird live aus den Binance-Kerzen des gewählten Zeitrahmens berechnet. Keine Gebühren und kein Funding eingerechnet.", "all": "Die 35 größten Coins nach Marktkapitalisierung (Rangliste von CoinGecko), ohne Stablecoins (z. B. USDT, USDC) und ohne „verpackte“ Coins (z. B. WBTC, stETH), und nur Coins mit USDT-Paar an Binance.\n\nSpalten:\n• Kurs = letzter Wochenkurs (Binance)\n• Hitze = Kurs ÷ 20-Wochen-Schnitt, mit Farbe wie im Panel\n• Zone = Orange (ab 1,5), Dunkelblau (unter 0,75) oder keine\n• seit = wie viele Tage der Coin schon in dieser Zone ist (in Wochen gerechnet)\n• Wochen-RSI = RSI über 14 Wochen (unter 30 überverkauft, über 70 überkauft)\n• Abstand 200-Wochen = Kurs gegenüber dem Schnitt der letzten 200 Wochen; „zu jung“ = noch keine 200 Wochen Daten\n• 30 Tage = Kursänderung der letzten 4 Wochen\n\nTippe auf eine Spaltenüberschrift zum Sortieren, auf eine Zeile, um den Coin oben anzuzeigen.", "halv": "Waagerecht: Tage seit dem jeweiligen Bitcoin-Halving (2016, 2020, 2024). Jede Zeile ist ein Zyklus.\n\n▲ = Zyklus-Hoch (höchster Kurs in den ersten 800 Tagen nach dem Halving), ▼ = Zyklus-Tief (tiefster Kurs danach bis Tag 1150). Die orange und blaue Fläche zeigen, in welchem Zeitfenster die bisherigen Hochs bzw. Tiefs lagen. Der rote Punkt ist heute.\n\nBei Bitcoin kamen die Hochs bisher 526 bis 548 Tage nach dem Halving, die Tiefs 889 bis 924 Tage danach. Bei anderen Coins richtet sich das Bild am Bitcoin-Halving aus, ihre Werte weichen ab. Nur wenige Zyklen: ein Hinweis, keine Regel.", "ext": "Drei Messwerte an den früheren großen Tiefs des Coins und heute, jeweils aus dem Wochenschluss:\n\n• Wochen-RSI: je tiefer, desto stärker überverkauft\n• Abstand zum 200-Wochen-Schnitt: wie weit der Kurs unter dem Durchschnitt der letzten ca. 4 Jahre liegt\n• Hitze: Kurs ÷ 20-Wochen-Schnitt\n\nRot = heute. Liegt der rote Balken ähnlich wie bei früheren Tiefs, ist die Lage ähnlich extrem. Das sagt nicht, dass der Boden erreicht ist: Bei Bitcoin fiel der Kurs 2022 nach dem ersten Extrem noch weiter."},TINFO={"heat": "Kurs ÷ Durchschnitt der letzten 20 Wochenschlüsse (19 abgeschlossene Wochen + aktueller Kurs). 1,0 = genau auf dem Schnitt.\n\nFarben: unter 0,5 eiskalt, unter 0,75 dunkelblau, unter 1,0 kalt, bis 1,25 normal, bis 1,5 warm, ab 1,5 orange, ab 1,75 sehr heiß, ab 2,0 überhitzt.\n\n„seit“ = Beginn der aktuellen Phase im Tageschart.", "price": "Letzter Kurs der Tageskerze an Binance (Paar gegen USDT, also etwa in US-Dollar). Wird bei jedem Öffnen und mit „Aktualisieren“ neu geladen.", "sig": "Was die Studie als Einstieg nahelegt:\n\nLong nach Dunkelblau: wenn die Hitze wieder über 0,75 steigt oder um 10 % von ihrem Tiefstwert der Phase dreht (z. B. von 0,60 auf 0,66). Das lief bei Bitcoin im 4H und 1H am besten.\n\nShort nach Orange: erst wenn die Hitze unter 1,5 fällt und der Tageskurs unter den MA 50 rutscht. Orange allein ist kein Short-Signal.\n\nAuswertung der Vergangenheit, keine Anlageberatung.", "rsi": "Relative-Stärke-Index über 14 Wochen, von 0 bis 100. Unter 30 = überverkauft (viel verkauft), über 70 = überkauft.\n\nDaneben steht der tiefste Wert seit Beginn der Binance-Daten dieses Coins.", "to200": "Wie weit der Wochenschluss über oder unter dem Durchschnitt der letzten 200 Wochen (ca. 4 Jahre) liegt. Bei Bitcoin lag der Kurs früher nur selten und kurz darunter.\n\nBraucht 200 Wochen Daten an Binance, bei jungen Coins gibt es den Wert deshalb noch nicht.", "vol": "Handelsvolumen dieser Woche an Binance (in USDT) im Verhältnis zum Durchschnitt der letzten 20 Wochen. 1× = normal, über 2× = ungewöhnlich hoch, oft bei Ausverkäufen (Kapitulation) oder starken Ausbrüchen.\n\nDie laufende Woche ist noch nicht fertig, ihr Wert kann also noch steigen.", "halv": "Tage seit dem letzten Bitcoin-Halving am 20.04.2024. Beim Halving halbiert sich die Menge neuer Bitcoins, das prägt bisher den 4-Jahres-Zyklus des ganzen Kryptomarkts.\n\nDarunter: an welchem Tag nach dem Halving die früheren Tiefs dieses Coins lagen."};
+document.querySelectorAll("[data-it-k]").forEach(b=>b.setAttribute("data-it",INFO[b.dataset.itK]));
 function useCoin(sym){S.sym=sym;if(!S.cache[sym])S.cache[sym]={k:{},P:{},R:{}};const c=S.cache[sym];S.k=c.k;S.P=c.P;S.R=c.R;S.view=null}
 function prep(tf){const k=S.k[tf],W=S.k["1w"],wt=W.map(x=>x[0]),wc=W.map(x=>x[4]),c=k.map(x=>x[4]),n=k.length,heat=new Array(n).fill(null);
   let wi=0;for(let i=0;i<n;i++){if(tf==="1w")wi=i;else{while(wi+1<wt.length&&wt[wi+1]<=k[i][0])wi++}
@@ -217,14 +221,14 @@ function renderNow(){const P=S.P["1d"],n=P.k.length-1,h=P.heat[n],p=P.c[n],t=P.k
   if(zone==="blue"){const tgt=Math.max(BLU,minH*1.1);sig="Wartet auf Long-Signal";sigS=`Signal bei Hitze über ${de(Math.min(BLU,minH*1.1),2)} (10 % vom Tief ${de(minH,2)}) oder über 0,75`;sigC="var(--dblue)"}
   if(zone==="ora"){sig="Wartet auf Short-Bestätigung";sigS="Erst Hitze unter 1,5, dann Tagesschluss unter MA 50";sigC="var(--orange)"}
   const tiles=[
-    {kc:heatCol(h),h:"Hitze heute",v:de(h,2),s:inPhase?`${heatTxt(h)} seit ${since}`:heatTxt(h),tag:heatTxt(h),tc:heatCol(h)},
-    {kc:"var(--fg)",h:COINS[S.sym],v:fmtK(p)+" $",s:"Tagesschluss / aktuell (Binance)"},
-    {kc:sigC,h:"Signal-Stand",v:sig,s:sigS,small:true},
-    {kc:isMin?"var(--down)":"var(--muted)",h:"Wochen-RSI",v:de(wf.rsi,0),s:(()=>{const y=new Date(W.k[0][0]).getUTCFullYear();return isMin?`Tiefster Wert seit ${y}`:`Tiefster seit ${y}: ${de(minR,0)}`})()},
-    {kc:"var(--down)",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:wf.to200==null?"Coin noch keine 200 Wochen an Binance":(()=>{const past=cycles().filter(c=>!c.running).map(c=>({c,f:weekFeat(c.bot.t)})).filter(x=>x.f&&x.f.to200!=null);return past.length?"Frühere Tiefs: "+past.map(x=>new Date(x.c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"})+" "+pct(x.f.to200,0)).join(" · "):"Wochenschluss"})()},
-    {kc:"var(--blue)",h:"Volumen (Woche)",v:de(wf.vol,1)+"×",s:"gegenüber dem 20-Wochen-Schnitt"},
-    {kc:"var(--blue)",h:"Tage seit BTC-Halving",v:de(dh,0),s:(()=>{const b=cycles().filter(c=>!c.running).map(c=>c.bot.d);return b.length?"Frühere Tiefs dieses Coins: Tag "+b.join(" und "):"noch kein vollständiger Zyklus"})()}];
-  $("now").innerHTML=tiles.map(x=>`<div class="tile" style="--kc:${x.kc}"><div class="kh" style="--kc:${x.kc}">${esc(x.h)}</div><div class="v"${x.small?' style="font-size:1.05rem;font-family:var(--f-body);font-weight:800"':""}>${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+    {kc:heatCol(h),i:"heat",h:"Hitze heute",v:de(h,2),s:inPhase?`${heatTxt(h)} seit ${since}`:heatTxt(h),tag:heatTxt(h),tc:heatCol(h)},
+    {kc:"var(--fg)",i:"price",h:COINS[S.sym]||S.sym,v:fmtK(p)+" $",s:"Tagesschluss / aktuell (Binance)"},
+    {kc:sigC,i:"sig",h:"Signal-Stand",v:sig,s:sigS,small:true},
+    {kc:isMin?"var(--down)":"var(--muted)",i:"rsi",h:"Wochen-RSI",v:de(wf.rsi,0),s:(()=>{const y=new Date(W.k[0][0]).getUTCFullYear();return isMin?`Tiefster Wert seit ${y}`:`Tiefster seit ${y}: ${de(minR,0)}`})()},
+    {kc:"var(--down)",i:"to200",h:"Abstand 200-Wochen-Schnitt",v:pct(wf.to200,0),s:wf.to200==null?"Coin noch keine 200 Wochen an Binance":(()=>{const past=cycles().filter(c=>!c.running).map(c=>({c,f:weekFeat(c.bot.t)})).filter(x=>x.f&&x.f.to200!=null);return past.length?"Frühere Tiefs: "+past.map(x=>new Date(x.c.bot.t).toLocaleDateString("de-DE",{month:"short",year:"numeric"})+" "+pct(x.f.to200,0)).join(" · "):"Wochenschluss"})()},
+    {kc:"var(--blue)",i:"vol",h:"Volumen (Woche)",v:de(wf.vol,1)+"×",s:"gegenüber dem 20-Wochen-Schnitt"},
+    {kc:"var(--blue)",i:"halv",h:"Tage seit BTC-Halving",v:de(dh,0),s:(()=>{const b=cycles().filter(c=>!c.running).map(c=>c.bot.d);return b.length?"Frühere Tiefs dieses Coins: Tag "+b.join(" und "):"noch kein vollständiger Zyklus"})()}];
+  $("now").innerHTML=tiles.map(x=>`<div class="tile" style="--kc:${x.kc}"><div class="kh" style="--kc:${x.kc}">${esc(x.h)}${x.i?` <button class="it-b" type="button" data-it="${esc(TINFO[x.i])}" aria-label="Info">i</button>`:""}</div><div class="v"${x.small?' style="font-size:1.05rem;font-family:var(--f-body);font-weight:800"':""}>${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
   $("stand").textContent=new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 
 // ---------- SVG-Helfer ----------
@@ -276,7 +280,7 @@ function renderChart(){const box=$("chart"),W=Math.max(320,box.clientWidth),mob=
   box.innerHTML=svgEl(W,Hh,o);
   S.geo={t0,t1,L,R,W,Hh,T,H1,G,H2,X,Y,fine,PDk,src};
   $("zoomMsg").textContent=S.view?`${dstr(t0)} – ${dstr(t1-D)} · ${fine?"Tages":"Wochen"}-Hitze`:"";
-  $("chartTitle").textContent=`${COINS[S.sym]}: oben der Kurs, unten die Hitze`}
+  $("chartTitle").textContent=`${COINS[S.sym]||S.sym}: oben der Kurs, unten die Hitze`}
 function zoomAt(tc,f){const rg=chartRange(),g=S.geo;let t0=g?g.t0:rg.min,t1=g?g.t1:rg.max;const span=Math.max(30*D,Math.min(rg.max-rg.min,(t1-t0)*f));
   let a=tc-(tc-t0)*(span/(t1-t0)),b=a+span;if(a<rg.min){b+=rg.min-a;a=rg.min}if(b>rg.max){a-=b-rg.max;b=rg.max}a=Math.max(rg.min,a);
   S.view=(b-a)>=rg.max-rg.min-D?null:{t0:a,t1:b};renderChart()}
@@ -313,15 +317,24 @@ function zoomAt(tc,f){const rg=chartRange(),g=S.geo;let t0=g?g.t0:rg.min,t1=g?g.
 
 // ---------- Übersicht aller Coins ----------
 const OV={rows:[],key:"heat",dir:1};
-async function loadOverview(){const rows=[];await Promise.all(Object.keys(COINS).map(async sym=>{try{
+// Top 35 nach Marktkapitalisierung (CoinGecko), ohne Stablecoins/verpackte Coins, nur mit USDT-Paar an Binance
+const SKIP=new Set(["USDT","USDC","DAI","FDUSD","USDE","TUSD","PYUSD","USDS","USD1","BUSD","USDD","FRAX","USDP","GUSD","EURC","RLUSD","USDX","USDG","USDTB","BFUSD","USDF","SUSDE","WBTC","WETH","STETH","WSTETH","WEETH","CBBTC","WBETH","RETH","METH","EZETH","LBTC","SOLVBTC","BTCB","JITOSOL","MSOL","BNSOL","CLBTC","WBNB","TBTC","XAUT","PAXG","BSC-USD","LEO","OKB","CRO","BGB","GT","KCS","HTX","WHYPE"]);
+S.list=Object.keys(COINS).map(sym=>({sym,name:COINS[sym]}));
+async function loadCoinList(){try{const [cg,tk]=await Promise.all([fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=120&page=1").then(r=>r.json()),fetch("https://data-api.binance.vision/api/v3/ticker/price").then(r=>r.json())]);
+    const bin=new Set(tk.map(x=>x.symbol)),out=[];for(const c of cg){const sym=String(c.symbol||"").toUpperCase();if(SKIP.has(sym)||/USD|^W[A-Z]+ETH|BTC$/.test(sym)&&sym!=="BTC"||!bin.has(sym+"USDT")||out.some(o=>o.sym===sym))continue;out.push({sym,name:c.name,rank:c.market_cap_rank});if(out.length>=35)break}
+    if(out.length>=10){S.list=out;out.forEach(o=>{COINS[o.sym]=o.name})}}catch(e){}
+  $("coinSel").innerHTML=`<option value="">Alle Top-${S.list.length} Coins …</option>`+S.list.map((o,i)=>`<option value="${o.sym}">${i+1}. ${o.sym} · ${esc(o.name)}</option>`).join("");$("coinSel").value=S.sym}
+async function loadOverview(){await loadCoinList();const rows=[],q=[...S.list.map(o=>o.sym)];
+  const one=async sym=>{try{
     const k=await klines("1w",sym),c=k.map(x=>x[4]),n=k.length;if(n<21)return;const rs=rsiArr(c),m200=n>=200?smaArr(c,200)[n-1]:null;
     let s=0;for(let j=n-20;j<n-1;j++)s+=c[j];const heat=c[n-1]/((s+c[n-1])/20);
     const hAt=i=>{if(i<19)return null;let q=0;for(let j=i-19;j<i;j++)q+=c[j];return c[i]/((q+c[i])/20)};
     const zone=heat<BLU?"Dunkelblau":heat>=ORA?"Orange":"–";let since=null;if(zone!=="–"){let i=n-1;while(i>0){const h=hAt(i-1);if(h==null||(zone==="Dunkelblau"?h>=BLU:h<ORA))break;i--}since=k[i][0]}
-    const k30=n>=5?c[n-5]:null;rows.push({sym,price:c[n-1],heat,zone,days:since?Math.round((Date.now()-since)/D):null,since,rsi:rs[n-1],to200:m200?(c[n-1]/m200-1)*100:null,ch30:k30?(c[n-1]/k30-1)*100:null})}catch(e){}}));
-  OV.rows=rows;renderOv()}
+    const k30=n>=5?c[n-5]:null;rows.push({sym,rank:S.list.findIndex(o=>o.sym===sym)+1,price:c[n-1],heat,zone,days:since?Math.round((Date.now()-since)/D):null,since,rsi:rs[n-1],to200:m200?(c[n-1]/m200-1)*100:null,ch30:k30?(c[n-1]/k30-1)*100:null})}catch(e){}};
+  // höchstens 6 Abfragen gleichzeitig, Tabelle füllt sich nach und nach
+  await Promise.all(Array.from({length:6},async()=>{while(q.length){await one(q.shift());OV.rows=[...rows];renderOv()}}));OV.rows=rows;renderOv()}
 function renderOv(){const k=OV.key,dir=OV.dir,rows=[...OV.rows].sort((a,b)=>{const x=a[k],y=b[k];if(x==null)return 1;if(y==null)return -1;return(typeof x==="string"?x.localeCompare(y):x-y)*dir});
-  $("ovBody").innerHTML=rows.length?rows.map(r=>`<tr data-sym="${r.sym}" class="${r.sym===S.sym?"cur":""}"><td><b>${r.sym}</b> <span class="msg">${esc(COINS[r.sym])}</span></td><td>${fmtK(r.price)} $</td><td><span class="hb" style="background:${heatCol(r.heat)};color:${r.heat>=1.25&&r.heat<1.75?"#1a1206":"#fff"}">${de(r.heat,2)}</span></td><td style="font-family:var(--f-body)">${r.zone}</td><td>${r.days!=null?r.days+" T":"–"}</td><td>${de(r.rsi,0)}</td><td style="color:${r.to200==null?"var(--muted)":r.to200<0?"var(--down)":"var(--up)"}">${r.to200==null?"zu jung":pct(r.to200,0)}</td><td style="color:${r.ch30<0?"var(--down)":"var(--up)"}">${pct(r.ch30,1)}</td></tr>`).join(""):`<tr><td colspan="8" class="msg">Binance antwortet gerade nicht.</td></tr>`;
+  $("ovBody").innerHTML=rows.length?rows.map(r=>`<tr data-sym="${r.sym}" class="${r.sym===S.sym?"cur":""}"><td><span class="msg">${r.rank||""}.</span> <b>${r.sym}</b> <span class="msg">${esc(COINS[r.sym]||"")}</span></td><td>${fmtK(r.price)} $</td><td><span class="hb" style="background:${heatCol(r.heat)};color:${r.heat>=1.25&&r.heat<1.75?"#1a1206":"#fff"}">${de(r.heat,2)}</span></td><td style="font-family:var(--f-body)">${r.zone}</td><td>${r.days!=null?r.days+" T":"–"}</td><td>${de(r.rsi,0)}</td><td style="color:${r.to200==null?"var(--muted)":r.to200<0?"var(--down)":"var(--up)"}">${r.to200==null?"zu jung":pct(r.to200,0)}</td><td style="color:${r.ch30<0?"var(--down)":"var(--up)"}">${pct(r.ch30,1)}</td></tr>`).join(""):`<tr><td colspan="8" class="msg">Binance antwortet gerade nicht.</td></tr>`;
   document.querySelectorAll("#ovTab th").forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,"")+(th.dataset.k===k?(dir>0?" ▲":" ▼"):"")})}
 function markOv(){document.querySelectorAll("#ovBody tr").forEach(tr=>tr.classList.toggle("cur",tr.dataset.sym===S.sym))}
 $("ovBody").addEventListener("click",e=>{const tr=e.target.closest("tr[data-sym]");if(!tr)return;selectCoin(tr.dataset.sym);$("sec-chart").scrollIntoView({behavior:"smooth"})});
@@ -384,8 +397,8 @@ function renderExtreme(){const box=$("ext"),W=Math.max(300,box.clientWidth),cy=c
 
 // ---------- Ablauf ----------
 function renderAll(){renderNow();renderChart();renderHalving();renderExtreme();renderSignals()}
-async function load(force){const sym=S.sym;$("msg").hidden=false;$("msg").textContent=`Lade ${COINS[sym]}-Kurse von Binance …`;$("reload").disabled=true;
-  $("coinName").textContent=COINS[sym];$("readBtc").hidden=sym!=="BTC";
+async function load(force){const sym=S.sym;$("msg").hidden=false;$("msg").textContent=`Lade ${COINS[sym]||sym}-Kurse von Binance …`;$("reload").disabled=true;
+  $("coinName").textContent=COINS[sym]||sym;$("readBtc").hidden=sym!=="BTC";
   try{if(force){S.cache[sym]=null;useCoin(sym)}if(!S.k["1d"]){S.k["1w"]=await klines("1w",sym);S.k["1d"]=await klines("1d",sym);prep("1w");prep("1d")}
     if(sym!==S.sym)return;$("msg").hidden=true;renderAll();markOv()}
   catch(e){$("msg").textContent="Binance antwortet gerade nicht. Bitte in einer Minute auf „Aktualisieren“ tippen."}
@@ -394,11 +407,13 @@ for(const [seg,key] of [["sideSeg","side"],["tfSeg","tf"],["hSeg","h"]]){$(seg).
   $(seg).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));S[key]=key==="h"?+b.dataset.v:b.dataset.v;if(S.k["1w"])renderSignals()})}
 $("reload").onclick=()=>{load(true);loadOverview()};
 $("coinSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)selectCoin(b.dataset.v)});
-function selectCoin(sym){$("coinSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v===sym));useCoin(sym);load()}
+function selectCoin(sym){if(!sym)return;$("coinSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v===sym));$("coinSel").value=S.list.some(o=>o.sym===sym)?sym:"";useCoin(sym);load()}
+$("coinSel").addEventListener("change",e=>{if(e.target.value)selectCoin(e.target.value)});
 let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.P["1d"]){renderChart();renderHalving();renderExtreme();renderSignals()}},200)});
 addEventListener("baytheme",()=>{if(S.P["1d"])renderAll()});
 useCoin("BTC");load();loadOverview();
 </script>
+<script src="info.js?v=2"></script>
 <script src="nav.js?v=2"></script>
 </body>
 </html>
