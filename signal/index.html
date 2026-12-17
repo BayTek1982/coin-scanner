@@ -154,14 +154,22 @@ a{color:var(--blue)}
 .tfs button{min-height:34px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:700 12px "JetBrains Mono",ui-monospace,monospace;padding:0 10px}
 .tfs button.an{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 #chart{width:100%;height:min(58vh,440px);min-height:300px;display:block;background:var(--chart-bg);border:1px solid var(--line);border-radius:14px;margin-top:10px;touch-action:pan-y}
+.inds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.inds .k{font:700 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted);flex:0 0 100%}
+.inds button{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:700 11.5px "JetBrains Mono",ui-monospace,monospace;padding:0 11px}
+.inds button.an{border-color:var(--blue);color:var(--blue)}
+.inds button.gr1{border-style:dashed}
+.inds button.gr1.an{background:var(--gold);color:var(--on-gold);border-color:var(--gold);border-style:solid}
 .legende{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 11px "JetBrains Mono",ui-monospace,monospace;color:var(--ink-muted);margin-top:8px}
 .legende i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
 </style>
 <section class="kachel l8" style="--akz:var(--blue)">
   <div class="kt"><div><h2 id="chTitel">Chart</h2><div class="lab" id="chLab">OKX-Perpetual</div></div><span class="platz"></span>
     <div class="tfs" id="tfs"></div></div>
-  <canvas id="chart" role="img" aria-label="Kerzenchart mit SK-Punkten, Einstieg, Stopp und Ziel"></canvas>
-  <div class="legende"><span><i style="background:var(--blue)"></i>EMA 20</span><span><i style="background:var(--gold)"></i>EMA 50</span><span><i style="background:var(--orange)"></i>Einstieg</span><span><i style="background:var(--red)"></i>Stopp / Long-Liquidationen</span><span><i style="background:var(--green)"></i>Ziel</span><span><i style="background:var(--purple)"></i>SK-Struktur</span></div>
+  <div class="inds" id="gruppenInd" aria-label="Fertige Ansichten"></div>
+  <div class="inds" id="inds" aria-label="Indikatoren ein- und ausschalten"></div>
+  <canvas id="chart" role="img" aria-label="Kerzenchart mit wählbaren Indikatoren, SK-Punkten, Einstieg, Stopp und Ziel"></canvas>
+  <div class="legende" id="legende"></div>
 </section>
 
 <style>
@@ -279,6 +287,8 @@ details.kachel summary{cursor:pointer;font:800 15px "JetBrains Mono",ui-monospac
     <li><b>Orderbuch:</b> Kauf- gegen Verkaufsaufträge im Bereich von 1 % um den Kurs, dazu der Anteil der Marktkäufe.</li>
     <li><b>Momentum:</b> EMA 20 gegen EMA 50, RSI und die letzten vier Kerzen im gewählten Zeitrahmen.</li>
   </ul>
+  <h3>Indikatoren im Chart</h3>
+  <p>Über dem Chart schaltest du fertige Ansichten um (Trend, Fibonacci, Volumen, Bänder, SK-Trade) oder jeden Indikator einzeln ein und aus. Fibonacci und Goldene Zone beziehen sich auf die größte Bewegung im sichtbaren Ausschnitt – mit ＋ und － änderst du den Ausschnitt. Die dynamische Fibonacci rechnet mit dem höchsten Hoch und tiefsten Tief der letzten 50 Kerzen und wandert mit. Die Indikatoren sind nur Anzeige; Ring und Papier-Depot rechnen unverändert.</p>
   <h3>SK-Setup</h3>
   <p>Gesucht wird deine Struktur 0 – A – B: Punkt 0 ist ein höheres Hoch (Long: tieferes Tief), B muss mindestens 50 % von 0→A zurücklaufen. Erst wenn A per Schlusskurs gebrochen ist, gibt es Einstiege. Die Einstiege E1 bis E4 liegen bei 50 / 55,9 / 61,8 / 66,7 % der Korrektur von C zurück zu B, der Stopp jeweils auf dem nächsten Level (bei E4 auf 78,6 %). Ziel 1 ist B plus 161,8 % der Strecke 0→A. Nach dem Ziel wird die Gesamtkorrektur 0→C gerechnet. Ein Kurs über Punkt 0 macht die Struktur ungültig.</p>
   <h3>Papier-Depot</h3>
@@ -338,9 +348,9 @@ dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TF={"5m":{ms:3e5,okx:"5m",piv:5,lab:"5 Min."},"15m":{ms:9e5,okx:"15m",piv:5,lab:"15 Min."},"1h":{ms:36e5,okx:"1H",piv:7,lab:"1 Std."},"4h":{ms:144e5,okx:"4H",piv:14,lab:"4 Std."},"1d":{ms:864e5,okx:"1Dutc",piv:12,lab:"1 Tag"}};
-const STD={coins:["BTC","ETH","SOL","XRP","DOGE","SUI","BNB","HYPE"],tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true};
+const STD={coins:["BTC","ETH","SOL","XRP","DOGE","SUI","BNB","HYPE"],tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true,ind:{ema:1,vol:1,sk:1,liq:1}};
 let cfg=Object.assign({},STD,LS.get("signal-cfg",{}));
-if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(!TF[cfg.tf])cfg.tf="15m";
+if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(!cfg.ind||typeof cfg.ind!=="object")cfg.ind=Object.assign({},STD.ind);if(!TF[cfg.tf])cfg.tf="15m";
 let depot=LS.get("signal-depot",null);if(!depot||!Array.isArray(depot.trades))depot=KERN.neuesDepot(cfg.start);
 depot.auto=depot.auto||{};depot.gp=depot.gp||{};
 let logb=LS.get("signal-log",[]);
@@ -550,6 +560,13 @@ $("setups").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if
 
 /* ---------- Chart ---------- */
 let zoom=null,kreuz=null;
+const IND=[["ema","EMA 21/50/200"],["bb","Bollinger"],["st","Supertrend"],["tl","Trendlinien"],["fib","Fibonacci"],["gz","Goldene Zone"],["dyn","Dyn. Fibonacci"],["vp","Volumenprofil"],["vol","Volumen"],["rsi","RSI"],["sk","SK-Struktur"],["liq","Liquidationen"]];
+const ANSICHT=[["Trend",["ema","st","tl","vol"]],["Fibonacci",["fib","gz","dyn"]],["Volumen",["vol","vp","liq"]],["Bänder",["bb","rsi","vol"]],["SK-Trade",["sk","liq","vol","ema"]],["Nur Kerzen",[]]];
+const istAnsicht=a=>IND.every(([id])=>!!cfg.ind[id]===a.includes(id));
+function indLeiste(){$("gruppenInd").innerHTML=`<span class="k">Ansicht umschalten</span>`+ANSICHT.map(([n,a],i)=>`<button class="gr1${istAnsicht(a)?" an":""}" data-a="${i}" aria-pressed="${istAnsicht(a)}">${n}</button>`).join("");
+  $("inds").innerHTML=`<span class="k">Einzeln ein und aus</span>`+IND.map(([id,n])=>`<button data-i="${id}" class="${cfg.ind[id]?"an":""}" aria-pressed="${!!cfg.ind[id]}">${cfg.ind[id]?"✓ ":""}${n}</button>`).join("")}
+$("gruppenInd").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;cfg.ind={};ANSICHT[+b.dataset.a][1].forEach(id=>cfg.ind[id]=1);saveCfg();indLeiste();chart()});
+$("inds").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const id=b.dataset.i;if(cfg.ind[id])delete cfg.ind[id];else cfg.ind[id]=1;saveCfg();indLeiste();chart()});
 function tfLeiste(){$("tfs").innerHTML=Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===cfg.tf?"an":""}" aria-pressed="${t===cfg.tf}">${t==="1d"?"1T":t.replace("m","M").replace("h","H")}</button>`).join("")+`<button data-z="1" aria-label="Weniger Kerzen zeigen">＋</button><button data-z="-1" aria-label="Mehr Kerzen zeigen">－</button>`}
 $("tfs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.z){const st=[60,100,160,240,300],i=st.indexOf(zoom||100);zoom=st[Math.max(0,Math.min(st.length-1,i-(+b.dataset.z)))];chart();return}
@@ -558,28 +575,49 @@ function chart(){const cv=$("chart"),o=D[sel]||{},k0=o.k,w=cv.clientWidth,h=cv.c
   $("chTitel").textContent=sel+" · "+TF[cfg.tf].lab;$("chLab").innerHTML=`USDT-Perpetual · Kurs <b class="mono" style="color:var(--ink)">${fp(o.px)}</b> · 24 Std. <span class="${o.ch>=0?"gr":"rt"}">${fpc(o.ch)}</span>`;$("lnTV").href="https://www.tradingview.com/chart/?symbol=OKX%3A"+sel+"USDT.P";
   const mu=css("--ink-muted"),line=css("--line"),gr=css("--green"),rt=css("--red"),ink=css("--ink"),gold=css("--gold"),blue=css("--blue"),pur=css("--purple"),ora=css("--orange"),mono=(p,b=700)=>`${b} ${p}px "JetBrains Mono",ui-monospace,monospace`;
   if(!k0||k0.length<5){x.fillStyle=mu;x.font=mono(12);x.textAlign="center";x.fillText(letzterZyklus?"Keine Kerzen für "+sel:"Lade Kerzen …",w/2,h/2);return}
-  const N=Math.min(k0.length,zoom||100),i0=k0.length-N,k=k0.slice(i0),padR=w<520?64:76,padB=20,volH=Math.round(h*0.13),pw=w-padR,ph=h-padB-volH-8,bw=pw/(N+3);
+  const N=Math.min(k0.length,zoom||100),i0=k0.length-N,k=k0.slice(i0),I=cfg.ind,padR=w<520?64:76,padB=20,volH=I.vol?Math.round(h*0.13):0,rsiH=I.rsi?Math.max(58,Math.round(h*0.17)):0,pw=w-padR,ph=h-padB-volH-rsiH-8,bw=pw/(N+3),volY=h-padB-rsiH;
   const s=o.sk,meine=depot.pos.filter(p=>p.coin===sel),ord=depot.orders.filter(p=>p.coin===sel);
   let lo=Math.min(...k.map(c=>c.l)),hi=Math.max(...k.map(c=>c.h));const sp0=hi-lo||hi*0.01;
   const rein=v=>{if(v==null||!isFinite(v))return;if(v>hi&&v<hi+sp0*1.2)hi=v;if(v<lo&&v>lo-sp0*1.2)lo=v};
-  if(s){[s.P.z,s.P.a,s.P.b,s.P.c].forEach(rein);if(s.status==="aktiv"){rein(s.ein);rein(s.sl);rein(s.tp)}}meine.concat(ord).forEach(p=>{rein(p.ein);rein(p.sl);rein(p.tp)});
+  if(s&&I.sk){[s.P.z,s.P.a,s.P.b,s.P.c].forEach(rein);if(s.status==="aktiv"){rein(s.ein);rein(s.sl);rein(s.tp)}}meine.concat(ord).forEach(p=>{rein(p.ein);rein(p.sl);rein(p.tp)});
   const sp=hi-lo;lo-=sp*0.05;hi+=sp*0.05;const Y=p=>6+(hi-p)/(hi-lo)*ph,X=i=>(i+0.5)*bw+2,vmax=Math.max(...k.map(c=>c.v))||1;
   // Gitter + Preisachse
   x.font=mono(10.5);x.textBaseline="middle";x.textAlign="left";for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle=mu;x.fillText(fp(p),pw+6,y)}
   x.textAlign="center";x.textBaseline="alphabetic";const st=Math.ceil(N/(w<520?4:7));for(let i=st;i<N;i+=st){x.fillStyle=mu;x.fillText(cfg.tf==="1d"||cfg.tf==="4h"?tag(k[i].t):zeit(k[i].t),X(i),h-5)}
   // Liquidationen am rechten Rand (Stichprobe)
-  if(o.liq&&o.liq.list.length){const B=24,bu=Array.from({length:B},()=>({L:0,S:0}));o.liq.list.forEach(q=>{if(q.p<lo||q.p>hi)return;const b=bu[Math.min(B-1,Math.floor((hi-q.p)/(hi-lo)*B))];q.lang?b.L+=q.usd:b.S+=q.usd});const mx=Math.max(...bu.map(b=>b.L+b.S));
+  if(I.liq&&o.liq&&o.liq.list.length){const B=24,bu=Array.from({length:B},()=>({L:0,S:0}));o.liq.list.forEach(q=>{if(q.p<lo||q.p>hi)return;const b=bu[Math.min(B-1,Math.floor((hi-q.p)/(hi-lo)*B))];q.lang?b.L+=q.usd:b.S+=q.usd});const mx=Math.max(...bu.map(b=>b.L+b.S));
     if(mx>0)bu.forEach((b,i)=>{const y=6+i/B*ph,bh=ph/B-1,wl=b.L/mx*pw*0.16,wsb=b.S/mx*pw*0.16;x.globalAlpha=0.55;x.fillStyle=rt;x.fillRect(pw-wl,y,wl,bh);x.fillStyle=gold;x.fillRect(pw-wl-wsb,y,wsb,bh);x.globalAlpha=1})}
   // Volumen + Kerzen
-  k.forEach((c,i)=>{const up=c.c>=c.o,col=up?gr:rt,cx=X(i),bwk=Math.max(1,bw*0.68);x.globalAlpha=0.35;x.fillStyle=col;const vh=c.v/vmax*volH;x.fillRect(cx-bwk/2,h-padB-vh,bwk,vh);x.globalAlpha=1;
+  k.forEach((c,i)=>{const up=c.c>=c.o,col=up?gr:rt,cx=X(i),bwk=Math.max(1,bw*0.68);if(volH){x.globalAlpha=0.35;x.fillStyle=col;const vh=c.v/vmax*volH;x.fillRect(cx-bwk/2,volY-vh,bwk,vh);x.globalAlpha=1}
     x.strokeStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();x.fillStyle=col;const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-bwk/2,y1,bwk,Math.max(1,y2-y1))});
   // EMA
-  const cl=k0.map(c=>c.c);[[20,blue],[50,gold]].forEach(([n,col])=>{const e=KERN.ema(cl,n);x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();for(let i=0;i<N;i++){const y=Y(e[i0+i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()});
+  // ----- wählbare Indikatoren (alles im Preisfeld, abgeschnitten am Rand) -----
+  const cl=k0.map(c=>c.c),leg=[],kurve=(arr,col,lw=1.3,dash)=>{x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(dash||[]);x.beginPath();let an=false;for(let i=0;i<N;i++){const v=arr[i0+i];if(v==null){an=false;continue}const y=Y(v);an?x.lineTo(X(i),y):x.moveTo(X(i),y);an=true}x.stroke();x.setLineDash([])};
+  const randText=(p,col,t)=>{if(p<lo||p>hi)return;x.font=mono(10,800);x.textAlign="left";x.textBaseline="middle";const tw=x.measureText(t).width+8;x.fillStyle=css("--chart-bg");x.globalAlpha=0.8;x.fillRect(3,Y(p)-7,tw,14);x.globalAlpha=1;x.fillStyle=col;x.fillText(t,7,Y(p))};
+  x.save();x.beginPath();x.rect(0,0,pw,ph+12);x.clip();
+  if(I.vp){const v=KERN.volProfil(k,32);if(v){const bh=ph/v.B*(v.hi-v.lo)/(hi-lo);v.b.forEach((q,i)=>{const p=v.lo+(i+1)/v.B*(v.hi-v.lo),y=Y(p),inVA=p>v.vaLo&&p<=v.vaHi+1e-12;x.globalAlpha=i===v.poc?0.75:inVA?0.38:0.18;x.fillStyle=i===v.poc?gold:blue;x.fillRect(0,y,q/v.max*pw*0.3,Math.max(1,bh-1))});x.globalAlpha=1;
+      x.strokeStyle=gold;x.lineWidth=1;x.setLineDash([6,4]);x.beginPath();x.moveTo(0,Y(v.pocPreis));x.lineTo(pw,Y(v.pocPreis));x.stroke();x.setLineDash([]);randText(v.pocPreis,gold,"POC "+fp(v.pocPreis));leg.push([gold,"Volumenprofil: POC = meistes Volumen, kräftig = 70 % Wertbereich"])}}
+  if(I.bb){const b=KERN.bollinger(cl,20,2);x.fillStyle=pur;x.globalAlpha=0.07;x.beginPath();let an=false;for(let i=0;i<N;i++){const v=b.up[i0+i];if(v==null)continue;an?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));an=true}for(let i=N-1;i>=0;i--){const v=b.lo[i0+i];if(v!=null)x.lineTo(X(i),Y(v))}x.closePath();x.fill();x.globalAlpha=1;kurve(b.up,pur,1.1);kurve(b.lo,pur,1.1);kurve(b.mid,pur,1,[4,4]);leg.push([pur,"Bollinger-Bänder 20 / 2"])}
+  if(I.dyn){const d=KERN.dynFib(k0,50),lv=f=>d.hh.map((hh,i)=>hh==null?null:d.ll[i]+f*(hh-d.ll[i]));kurve(d.hh,mu,1);kurve(d.ll,mu,1);kurve(lv(0.5),ink,1,[3,3]);kurve(lv(0.618),ora,1.3);kurve(lv(0.382),ora,1.3);leg.push([ora,"Dyn. Fibonacci: 38,2 / 50 / 61,8 % der letzten 50 Kerzen"])}
+  if(I.fib||I.gz){const sw=KERN.schwung(k);if(sw){const x0=X(sw.von);
+      if(I.gz){const y1=Y(sw.preis(0.618)),y2=Y(sw.preis(0.786));x.fillStyle=gold;x.globalAlpha=0.16;x.fillRect(x0,Math.min(y1,y2),pw-x0,Math.abs(y2-y1));x.globalAlpha=1;x.strokeStyle=gold;x.lineWidth=1;[y1,y2].forEach(y=>{x.beginPath();x.moveTo(x0,y);x.lineTo(pw,y);x.stroke()});x.fillStyle=gold;x.font=mono(10,800);x.textAlign="left";x.textBaseline="middle";x.fillText("GOLDENE ZONE "+fp(sw.preis(0.618))+" – "+fp(sw.preis(0.786)),x0+6,(y1+y2)/2);leg.push([gold,"Goldene Zone 61,8 – 78,6 % der letzten Bewegung"])}
+      if(I.fib){[[0,"0"],[0.236,"23,6"],[0.382,"38,2"],[0.5,"50"],[0.618,"61,8"],[0.786,"78,6"],[1,"100"]].forEach(([f,n])=>{const p=sw.preis(f),y=Y(p);x.strokeStyle=f===0||f===1?mu:blue;x.globalAlpha=f===0.5||f===0.618?1:0.7;x.lineWidth=1;x.setLineDash(f===0||f===1?[]:[5,3]);x.beginPath();x.moveTo(x0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);x.globalAlpha=1;x.fillStyle=f===0||f===1?mu:blue;x.font=mono(10,800);x.textAlign="left";x.textBaseline="alphabetic";x.fillText(n+" % · "+fp(p),x0+6,y-3)});
+        x.strokeStyle=blue;x.globalAlpha=0.5;x.setLineDash([2,3]);x.beginPath();x.moveTo(X(sw.il),Y(sw.tief));x.lineTo(X(sw.ih),Y(sw.hoch));x.stroke();x.setLineDash([]);x.globalAlpha=1;leg.push([blue,"Fibonacci-Level der letzten "+(sw.auf?"Aufwärts":"Abwärts")+"bewegung"])}}}
+  if(I.tl){const t=KERN.trendlinien(k,Math.max(3,Math.min(TF[cfg.tf].piv,8)));[[t.oben,rt,"Widerstand"],[t.unten,gr,"Unterstützung"]].forEach(([l,col,n])=>{if(!l)return;x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(X(l.p1.i),Y(l.p1.p));x.lineTo(X(N+2),Y(l.bei(N+2)));x.stroke();[l.p1,l.p2].forEach(q=>{x.beginPath();x.arc(X(q.i),Y(q.p),3,0,7);x.fillStyle=col;x.fill()})});if(t.oben||t.unten)leg.push([gr,"Trendlinien: grün Unterstützung, rot Widerstand"])}
+  if(I.st){const st=KERN.supertrend(k0,10,3);x.lineWidth=2;for(let i=1;i<N;i++){const a=st[i0+i-1],b=st[i0+i];if(!a||!b||a.dir!==b.dir)continue;x.strokeStyle=b.dir===1?gr:rt;x.beginPath();x.moveTo(X(i-1),Y(a.v));x.lineTo(X(i),Y(b.v));x.stroke()}const l=st[st.length-1];if(l)leg.push([l.dir===1?gr:rt,"Supertrend 10 / 3: zurzeit "+(l.dir===1?"aufwärts":"abwärts")])}
+  if(I.ema){[[21,blue],[50,gold],[200,ora]].forEach(([n,col])=>{if(cl.length>=n)kurve(KERN.ema(cl,n).map((v,i)=>i<n-1?null:v),col,n===200?1.8:1.3)});leg.push([blue,"EMA 21"],[gold,"EMA 50"],[ora,"EMA 200"])}
+  x.restore();
+  if(rsiH){const r=KERN.rsiReihe(cl,14),y0=h-padB-rsiH+6,hh=rsiH-10,RY=v=>y0+(100-v)/100*hh;x.fillStyle=css("--chart-bg");x.fillRect(0,y0-4,pw,rsiH);x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(0,y0-4);x.lineTo(pw,y0-4);x.stroke();
+    [[70,rt],[50,line],[30,gr]].forEach(([v,col])=>{x.strokeStyle=col;x.globalAlpha=v===50?1:0.6;x.setLineDash([4,4]);x.beginPath();x.moveTo(0,RY(v));x.lineTo(pw,RY(v));x.stroke();x.setLineDash([]);x.globalAlpha=1;x.fillStyle=mu;x.font=mono(10);x.textAlign="left";x.textBaseline="middle";x.fillText(String(v),pw+6,RY(v))});
+    x.strokeStyle=pur;x.lineWidth=1.4;x.beginPath();let an=false;for(let i=0;i<N;i++){const v=r[i0+i];if(v==null)continue;an?x.lineTo(X(i),RY(v)):x.moveTo(X(i),RY(v));an=true}x.stroke();const lr=r[r.length-1];x.fillStyle=pur;x.font=mono(10,800);x.textAlign="left";x.textBaseline="top";x.fillText("RSI 14"+(lr==null?"":" · "+nf(lr,0)),6,y0);leg.push([pur,"RSI 14 (über 70 heiß, unter 30 kalt)"])}
+  if(I.liq&&o.liq&&o.liq.list.length)leg.push([rt,"Liquidationen rechts: rot Longs, gelb Shorts"]);
+  if(I.sk&&s)leg.push([pur,"SK-Struktur"],[ora,"Einstieg"],[rt,"Stopp"],[gr,"Ziel"]);
+  $("legende").innerHTML=leg.length?leg.map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join(""):"<span>Kein Indikator gewählt – nur Kerzen.</span>";
   const marke=(p,col,text,dash,voll,unten)=>{if(p==null||p<lo||p>hi)return;const y=Y(p);x.strokeStyle=col;x.lineWidth=1.2;x.setLineDash(dash||[]);x.beginPath();x.moveTo(voll?0:pw*0.45,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);
     x.font=mono(10.5,800);const tw=x.measureText(text).width+10;x.fillStyle=css("--chart-bg");x.fillRect(pw-tw-4,unten?y+3:y-17,tw,14);x.fillStyle=col;x.textAlign="right";x.textBaseline="alphabetic";x.fillText(text,pw-9,unten?y+14:y-6);
     x.fillStyle=col;x.fillRect(pw+1,y-8,padR-2,16);x.fillStyle=css("--chart-bg");x.textAlign="left";x.textBaseline="middle";x.font=mono(10.5,800);x.fillText(fp(p),pw+6,y)};
   // SK-Struktur
-  if(s){const pk=[["0",s.idx.z,s.P.z],["A",s.idx.a,s.P.a],["B",s.idx.b,s.P.b]];if(s.idx.c!=null)pk.push(["C",s.idx.c,s.P.c]);x.strokeStyle=pur;x.lineWidth=1.8;x.beginPath();let an=false;
+  if(s&&I.sk){const pk=[["0",s.idx.z,s.P.z],["A",s.idx.a,s.P.a],["B",s.idx.b,s.P.b]];if(s.idx.c!=null)pk.push(["C",s.idx.c,s.P.c]);x.strokeStyle=pur;x.lineWidth=1.8;x.beginPath();let an=false;
     pk.forEach(([n,i,p])=>{const ii=i-i0;if(ii<0)return;an?x.lineTo(X(ii),Y(p)):x.moveTo(X(ii),Y(p));an=true});x.stroke();
     pk.forEach(([n,i,p])=>{const ii=i-i0;if(ii<0||p<lo||p>hi)return;const oben=(s.dir===-1)===(n==="0"||n==="B");x.fillStyle=pur;x.font=mono(11,800);x.textAlign="center";x.textBaseline="alphabetic";x.fillText("("+n+")",X(ii),Y(p)+(oben?-6:15))});
     if(!s.aBrk)marke(s.P.a,pur,"A – Bruch = Start",[5,4],true);
@@ -686,7 +724,7 @@ let resT=0;$("eReset").addEventListener("click",e=>{if(Date.now()-resT<4000){con
 $("eSichern").addEventListener("click",()=>{const b=new Blob([JSON.stringify({app:"signal-kompass",v:1,zeit:new Date().toISOString(),cfg,depot,log:logb},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="signal-kompass-sicherung-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("eMeld").textContent="Sicherung wurde als Datei gespeichert."});
 $("eLaden").addEventListener("click",()=>$("eDatei").click());
 $("eDatei").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="signal-kompass"||!j.depot||!Array.isArray(j.depot.trades))throw 0;
-  depot=j.depot;depot.auto=depot.auto||{};depot.gp=depot.gp||{};if(j.cfg&&Array.isArray(j.cfg.coins))cfg=Object.assign({},STD,j.cfg);if(Array.isArray(j.log))logb=j.log;saveCfg();saveDepot();LS.set("signal-log",logb);if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();tfLeiste();wsStart();zyklus(true)}
+  depot=j.depot;depot.auto=depot.auto||{};depot.gp=depot.gp||{};if(j.cfg&&Array.isArray(j.cfg.coins))cfg=Object.assign({},STD,j.cfg);if(Array.isArray(j.log))logb=j.log;saveCfg();saveDepot();LS.set("signal-log",logb);if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();tfLeiste();indLeiste();wsStart();zyklus(true)}
   catch(x){$("eMeld").textContent="Diese Datei ist keine Sicherung vom Signal-Kompass."}e.target.value=""});
 
 function quellen(){$("quellen").innerHTML=Object.entries(Q).map(([n,q])=>`<span class="${q.ok?"gr":q.f?"rt":"mu"}">${n}: ${q.ok?"✓ erreichbar":q.f?"✗ nicht erreichbar":"–"}</span>`).join("")+`<span>Kerzen und Kurse: OKX · Funding, OI: Binance/OKX</span>`}
@@ -697,7 +735,7 @@ function quellen(){$("quellen").innerHTML=Object.entries(Q).map(([n,q])=>`<span 
   $("zurueck").hidden=!von})();
 (()=>{const r=LS.get("signal-rechner",null);if(Array.isArray(r))RF.forEach((id,i)=>{if(r[i]!=null&&r[i]!=="")$(id).value=r[i]});else $("rKonto").value=komma(Math.round(KERN.stand(depot)*100)/100)})();
 cfg.coins.forEach(c=>D[c]={k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null});
-farbMenu();tfLeiste();rechnen();alles();
+farbMenu();tfLeiste();indLeiste();rechnen();alles();
 let grT=0;addEventListener("resize",()=>{clearTimeout(grT);grT=setTimeout(()=>{ringMalen();chart();depotMalen()},150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ringMalen();chart()});
 wsStart();zyklus(true);

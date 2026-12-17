@@ -159,6 +159,42 @@ const KERN = (() => {
     return { wert: d.start + real + offen, real, offen, n: t.length, gew: gew.length, ver: ver.length, quote: t.length ? gew.length / t.length * 100 : null,
       faktor: sv > 0 ? sg / sv : null, schnittR: t.length ? t.reduce((s, x) => s + x.r, 0) / t.length : null, dd, nachCoin, seite, kurve, mal: d.start > 0 ? (d.start + real + offen) / d.start : 1 }; }
 
-  return { clamp, ema, rsi, pivots, skSetup, gFunding, gOI, gLiq, gBuch, gMomentum, GRUPPEN, ring, rechner, neuesDepot, stand, offenPnl, order, schliessen, pruefe, statistik, F_EIN, F_SL };
+  // ---------- Chart-Indikatoren ----------
+  function bollinger(c, n = 20, m = 2) { const mid = [], up = [], lo = []; let su = 0, sq = 0;
+    for (let i = 0; i < c.length; i++) { su += c[i]; sq += c[i] * c[i]; if (i >= n) { su -= c[i - n]; sq -= c[i - n] * c[i - n]; }
+      if (i < n - 1) { mid.push(null); up.push(null); lo.push(null); continue; }
+      const a = su / n, sd = Math.sqrt(Math.max(0, sq / n - a * a)); mid.push(a); up.push(a + m * sd); lo.push(a - m * sd); }
+    return { mid, up, lo }; }
+  function rsiReihe(c, n = 14) { const out = c.map(() => null); if (c.length < n + 2) return out; let g = 0, l = 0;
+    for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } g /= n; l /= n; out[n] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+    for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(0, d)) / n; l = (l * (n - 1) + Math.max(0, -d)) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    return out; }
+  // Supertrend: Linie unter dem Kurs = Aufwärtstrend, Linie über dem Kurs = Abwärtstrend
+  function supertrend(k, n = 10, m = 3) { const out = []; let atr = null, fu = null, fl = null, dir = 1;
+    for (let i = 0; i < k.length; i++) { const x = k[i], pc = i ? k[i - 1].c : x.c, tr = Math.max(x.h - x.l, Math.abs(x.h - pc), Math.abs(x.l - pc));
+      atr = atr == null ? tr : (atr * (n - 1) + tr) / n; const hl = (x.h + x.l) / 2, u = hl + m * atr, d = hl - m * atr;
+      fu = fu == null || u < fu || pc > fu ? u : fu; fl = fl == null || d > fl || pc < fl ? d : fl;
+      if (dir === 1 && x.c < fl) { dir = -1; fu = u; } else if (dir === -1 && x.c > fu) { dir = 1; fl = d; }
+      out.push(i < n ? null : { v: dir === 1 ? fl : fu, dir }); }
+    return out; }
+  // Volumenprofil: Volumen je Preisstufe, wichtigste Stufe (POC) und Wertbereich mit 70 % des Volumens
+  function volProfil(k, B = 32) { if (!k.length) return null; const lo = Math.min(...k.map(x => x.l)), hi = Math.max(...k.map(x => x.h)), sp = hi - lo; if (!(sp > 0)) return null;
+    const b = new Array(B).fill(0); k.forEach(x => { const a = Math.max(0, Math.floor((x.l - lo) / sp * B)), e = Math.min(B - 1, Math.floor((x.h - lo) / sp * B)), t = x.v / (e - a + 1); for (let i = a; i <= e; i++) b[i] += t; });
+    let poc = 0; b.forEach((v, i) => { if (v > b[poc]) poc = i; }); const ges = b.reduce((s, v) => s + v, 0); let a = poc, e = poc, su = b[poc];
+    while (su < ges * 0.7 && (a > 0 || e < B - 1)) { const un = a > 0 ? b[a - 1] : -1, ob = e < B - 1 ? b[e + 1] : -1; if (ob >= un) { e++; su += b[e]; } else { a--; su += b[a]; } }
+    const pr = i => lo + (i + 0.5) / B * sp; return { b, lo, hi, B, poc, pocPreis: pr(poc), vaLo: lo + a / B * sp, vaHi: lo + (e + 1) / B * sp, max: b[poc] }; }
+  // Letzte große Bewegung im Ausschnitt: vom tiefsten Tief zum höchsten Hoch (oder umgekehrt)
+  function schwung(k) { if (k.length < 5) return null; let ih = 0, il = 0; k.forEach((x, i) => { if (x.h > k[ih].h) ih = i; if (x.l < k[il].l) il = i; });
+    if (ih === il) return null; const auf = ih > il; return { auf, ih, il, hoch: k[ih].h, tief: k[il].l, von: Math.min(ih, il),
+      preis: f => auf ? k[ih].h - f * (k[ih].h - k[il].l) : k[il].l + f * (k[ih].h - k[il].l) }; }
+  // Dynamische Fibonacci: höchstes Hoch und tiefstes Tief der letzten n Kerzen, dazwischen die Level – wandert mit
+  function dynFib(k, n = 50) { const hh = [], ll = [];
+    for (let i = 0; i < k.length; i++) { if (i < n - 1) { hh.push(null); ll.push(null); continue; } let h = -Infinity, l = Infinity; for (let j = i - n + 1; j <= i; j++) { if (k[j].h > h) h = k[j].h; if (k[j].l < l) l = k[j].l; } hh.push(h); ll.push(l); }
+    return { hh, ll }; }
+  // Trendlinien: die letzten beiden Wendepunkte oben (Widerstand) und unten (Unterstützung) verbinden
+  function trendlinien(k, L) { const pv = pivots(k, L), linie = a => { if (a.length < 2) return null; const p1 = a[a.length - 2], p2 = a[a.length - 1], m = (p2.p - p1.p) / (p2.i - p1.i); return { p1, p2, m, bei: i => p2.p + m * (i - p2.i) }; };
+    return { oben: linie(pv.ph), unten: linie(pv.pl) }; }
+
+  return { bollinger, rsiReihe, supertrend, volProfil, schwung, dynFib, trendlinien, clamp, ema, rsi, pivots, skSetup, gFunding, gOI, gLiq, gBuch, gMomentum, GRUPPEN, ring, rechner, neuesDepot, stand, offenPnl, order, schliessen, pruefe, statistik, F_EIN, F_SL };
 })();
 if (typeof module !== "undefined") module.exports = KERN;
