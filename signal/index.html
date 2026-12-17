@@ -347,7 +347,7 @@ dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
 /* ===================== Grundlagen ===================== */
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const TF={"5m":{ms:3e5,okx:"5m",piv:5,lab:"5 Min."},"15m":{ms:9e5,okx:"15m",piv:5,lab:"15 Min."},"1h":{ms:36e5,okx:"1H",piv:7,lab:"1 Std."},"4h":{ms:144e5,okx:"4H",piv:14,lab:"4 Std."},"1d":{ms:864e5,okx:"1Dutc",piv:12,lab:"1 Tag"}};
+const TF={"5m":{ms:3e5,okx:"5m",piv:3,lab:"5 Min."},"15m":{ms:9e5,okx:"15m",piv:3,lab:"15 Min."},"1h":{ms:36e5,okx:"1H",piv:7,lab:"1 Std."},"4h":{ms:144e5,okx:"4H",piv:14,lab:"4 Std."},"1d":{ms:864e5,okx:"1Dutc",piv:12,lab:"1 Tag"}};
 const STD={coins:["BTC","ETH","SOL","XRP","DOGE","SUI","BNB","HYPE"],tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true,ind:{ema:1,vol:1,sk:1,liq:1}};
 let cfg=Object.assign({},STD,LS.get("signal-cfg",{}));
 if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(!cfg.ind||typeof cfg.ind!=="object")cfg.ind=Object.assign({},STD.ind);if(!TF[cfg.tf])cfg.tf="15m";

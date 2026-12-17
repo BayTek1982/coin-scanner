@@ -1,6 +1,6 @@
 // Hintergrunddienst: hält die Seite selbst vor (Netz zuerst, sonst die letzte gespeicherte Fassung).
 // Marktdaten anderer Adressen werden nie zwischengespeichert.
-const NAME = "signal-kompass-v2";
+const NAME = "signal-kompass-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== NAME && k.startsWith("signal-kompass-")) await caches.delete(k);
