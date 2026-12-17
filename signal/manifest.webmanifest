@@ -1,0 +1,15 @@
+{
+  "name": "Bayazit Signal-Kompass",
+  "short_name": "Signal-Kompass",
+  "description": "Signal-Ring, SK-Setups, Papier-Depot und Rechner. Nur Anzeige, kein Handel.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05080d",
+  "theme_color": "#05080d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

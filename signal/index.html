@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayazit Signal-Kompass</title>
+<meta name="description" content="Signal-Kompass: Funding, Open Interest, Liquidationen, Orderbuch und Momentum als Ring, SK-Setups, Papier-Depot und Rechner. Nur Anzeige – hier wird nichts gehandelt.">
+<meta name="theme-color" content="#05080d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>
+/* Farbmodus sofort setzen, damit nichts aufblitzt (Schlüssel kompass-theme) */
+(function(){var t="dark";try{t=localStorage.getItem("kompass-theme")||"dark"}catch(e){}
+var a=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;document.documentElement.setAttribute("data-theme",a);document.documentElement.setAttribute("data-wahl",t)})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme=dark]{--bg:#05080d;--surface:#0f1620;--panel:#0b1118;--chart-bg:#020407;--line:#1b2532;--line-strong:#36465b;--ink:#dfe6ef;--ink-soft:#b9c4d2;--ink-muted:#7f8b9c;--green:#1fcf8f;--red:#f0605d;--gold:#f5c542;--blue:#4c9aff;--purple:#b388ff;--orange:#ff9f43;--on-gold:#1b1505;--on-green:#03140d;color-scheme:dark}
+[data-theme=light]{--bg:#f3f5f9;--surface:#ffffff;--panel:#eef2f7;--chart-bg:#ffffff;--line:#dde3ec;--line-strong:#b7c2d1;--ink:#131a26;--ink-soft:#3d4757;--ink-muted:#5d6879;--green:#087f5b;--red:#c62f2c;--gold:#946200;--blue:#1a66c9;--purple:#7445cc;--orange:#b45000;--on-gold:#ffffff;--on-green:#ffffff;color-scheme:light}
+[data-theme=mitternacht]{--bg:#0a1230;--surface:#111b40;--panel:#0d1636;--chart-bg:#070d24;--line:#22305e;--line-strong:#3a4c88;--ink:#e3e9ff;--ink-soft:#c2cbee;--ink-muted:#8f9cc8}
+[data-theme=grau]{--bg:#1c1d20;--surface:#26282c;--panel:#202226;--chart-bg:#17181b;--line:#36383d;--line-strong:#55585f;--ink:#e9e9ea;--ink-soft:#c9cacd;--ink-muted:#9a9ca3}
+[data-theme=schwarz]{--bg:#000000;--surface:#0f0f12;--panel:#09090b;--chart-bg:#000000;--line:#222228;--line-strong:#3d3d46;--ink:#f2f2f2;--ink-soft:#cfcfd4;--ink-muted:#8c8c94}
+[data-theme=sepia]{--bg:#f5eedf;--surface:#fbf6ea;--panel:#efe6d2;--chart-bg:#fbf6ea;--line:#ddd2bb;--line-strong:#b9ab8c;--ink:#2b2418;--ink-soft:#4a4030;--ink-muted:#6f6450;--green:#087f5b;--red:#c62f2c;--gold:#946200;--blue:#1a66c9;--purple:#7445cc;--orange:#b45000;--on-gold:#ffffff;--on-green:#ffffff;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:1500px;margin:0 auto;padding:12px 12px 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.gr{color:var(--green)}.rt{color:var(--red)}.gd{color:var(--gold)}.mu{color:var(--ink-muted)}.bl{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
+.kopf h1{font:800 22px/1.1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.03em;margin:0;text-transform:uppercase}
+.kopf .sub{font:700 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:var(--ink-muted);text-transform:uppercase}
+.kopf .platz{flex:1}
+.knopf{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font:700 12px "JetBrains Mono",ui-monospace,monospace;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.knopf:hover,.knopf:focus-visible{border-color:var(--line-strong)}
+.knopf.haupt{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.knopf.klein{min-height:32px;padding:0 10px;font-size:11px}
+.stat{font:700 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;display:inline-flex;align-items:center;gap:6px;color:var(--ink-muted)}
+.stat i{width:9px;height:9px;border-radius:50%;background:var(--ink-muted);display:inline-block}
+.stat.live{color:var(--green)}.stat.live i{background:var(--green);box-shadow:0 0 12px rgba(31,207,143,.45)}
+.stat.alt{color:var(--orange)}.stat.alt i{background:var(--orange)}
+.farbwahl{position:relative}
+.farbmenu{position:absolute;right:0;top:44px;z-index:30;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:8px;display:none;width:190px}
+.farbmenu.auf{display:block}
+.farbmenu button{display:flex;width:100%;min-height:38px;align-items:center;gap:8px;padding:0 12px;border:0;border-radius:10px;background:none;font:700 12px "JetBrains Mono",ui-monospace,monospace;text-align:left}
+.farbmenu button.an{background:var(--gold);color:var(--on-gold)}
+.hinweis{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--ink-soft);margin-bottom:10px}
+.hinweis b{color:var(--gold)}
+</style>
+<header class="kopf">
+  <a class="knopf klein" id="zurueck" href="https://start.kompassapps.de" hidden>‹ Startseite</a>
+  <div>
+    <div class="sub">Bayazit · Nur Anzeige · Spielgeld</div>
+    <h1>Signal-Kompass</h1>
+  </div>
+  <span class="platz"></span>
+  <span class="stat" id="stat"><i></i><span>LADE …</span></span>
+  <button class="knopf" id="btnNeu" title="Alle Daten neu laden">↻ Neu laden</button>
+  <div class="farbwahl">
+    <button class="knopf" id="btnFarbe" aria-haspopup="true" aria-expanded="false">◐ Farben</button>
+    <div class="farbmenu" id="farbMenu" role="menu"></div>
+  </div>
+  <button class="knopf" id="btnEin">⚙ Einstellungen</button>
+</header>
+<div class="hinweis"><b>WICHTIG:</b> Diese Seite zeigt nur Daten und rechnet mit Spielgeld. Sie hat keinen Zugang zu einer Börse und führt keine Orders aus. Keine Anlageberatung – entscheiden und handeln musst du selbst.</div>
+
+<style>
+.coins{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:thin}
+.coin{flex:0 0 auto;min-width:112px;min-height:58px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 12px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 10px}
+.coin.an{border-color:var(--gold)}
+.coin .n{font:800 14px "JetBrains Mono",ui-monospace,monospace}
+.coin .p{font:700 12px "JetBrains Mono",ui-monospace,monospace;color:var(--ink-soft)}
+.coin .s{font:800 14px "JetBrains Mono",ui-monospace,monospace;text-align:right}
+.coin .c{font:700 11px "JetBrains Mono",ui-monospace,monospace;text-align:right}
+</style>
+<nav class="coins" id="coins" aria-label="Coin wählen"></nav>
+
+<style>
+.raster{display:grid;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.kachel{grid-column:span 12;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.kachel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--akz,var(--gold))}
+.kachel h2{font:800 15px/1.2 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--akz,var(--gold));margin:0 0 2px}
+.kachel .lab{font:700 11px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px}
+.kt{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}.kt .platz{flex:1}
+@media(min-width:760px){.s6{grid-column:span 6}}
+@media(min-width:1150px){.l7{grid-column:span 7}.l5{grid-column:span 5}.l8{grid-column:span 8}.l4{grid-column:span 4}.l6{grid-column:span 6}}
+.zeile{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.zeile:last-child{border-bottom:0}
+.zeile b,.zahl{font:700 13px "JetBrains Mono",ui-monospace,monospace}
+.leer{color:var(--ink-muted);font-size:13px;padding:8px 0}
+.pille{display:inline-block;font:700 11px "JetBrains Mono",ui-monospace,monospace;border:1px solid currentColor;border-radius:6px;padding:2px 7px;white-space:nowrap}
+</style>
+<main class="raster">
+
+<style>
+.ringbox{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:620px){.ringbox{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center}}
+#ring{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:0 auto;touch-action:manipulation;cursor:pointer}
+.punkte{display:flex;align-items:baseline;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.punkte .z{font:800 34px/1 "JetBrains Mono",ui-monospace,monospace}
+.punkte .t{font-size:13px;color:var(--ink-soft)}
+.grp{margin-bottom:9px}
+.grp .o{display:flex;justify-content:space-between;font:700 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.grp .balken{height:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;position:relative;margin:4px 0 3px;overflow:hidden}
+.grp .balken::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-strong)}
+.grp .balken i{position:absolute;top:0;bottom:0;border-radius:999px}
+.grp .txt{font-size:12.5px;color:var(--ink-muted)}
+</style>
+<section class="kachel l7" style="--akz:var(--gold)">
+  <div class="kt"><div><h2>Signal-Ring</h2><div class="lab" id="ringLab">5 Gruppen · Fäden zeigen zur Mitte</div></div></div>
+  <div class="ringbox">
+    <canvas id="ring" width="440" height="440" role="img" aria-label="Signal-Ring: Coins mit Richtung und Punktzahl"></canvas>
+    <div>
+      <div class="punkte"><span class="z mono" id="pZahl">–</span><span class="t" id="pText">Punktzahl von 0 bis 100</span></div>
+      <div id="gruppen"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.sk div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.sk span{display:block;font:700 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--ink-muted);text-transform:uppercase}
+.sk b{font:800 14px "JetBrains Mono",ui-monospace,monospace}
+.lvl{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:4px 10px;font:700 12.5px "JetBrains Mono",ui-monospace,monospace;align-items:center}
+.lvl .k{color:var(--ink-muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.lvl .akt{color:var(--orange)}
+.urteil{border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:10px 12px;margin-top:10px;font-size:13.5px}
+.liste button{display:grid;grid-template-columns:54px 1fr auto;gap:8px;width:100%;min-height:42px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:6px 0;font-size:13px}
+.liste button:last-child{border-bottom:0}
+.liste .n{font:800 13px "JetBrains Mono",ui-monospace,monospace}
+</style>
+<section class="kachel l5" style="--akz:var(--purple)">
+  <h2>SK-Setup</h2><div class="lab" id="skLab">Deine Regeln · 0 – A – B – C</div>
+  <div id="setup"></div>
+  <div class="lab" style="margin:14px 0 4px">Alle Coins</div>
+  <div class="liste" id="setups"></div>
+</section>
+
+<style>
+.tfs{display:flex;gap:6px;flex-wrap:wrap}
+.tfs button{min-height:34px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:700 12px "JetBrains Mono",ui-monospace,monospace;padding:0 10px}
+.tfs button.an{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+#chart{width:100%;height:min(58vh,440px);min-height:300px;display:block;background:var(--chart-bg);border:1px solid var(--line);border-radius:14px;margin-top:10px;touch-action:pan-y}
+.legende{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 11px "JetBrains Mono",ui-monospace,monospace;color:var(--ink-muted);margin-top:8px}
+.legende i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px}
+</style>
+<section class="kachel l8" style="--akz:var(--blue)">
+  <div class="kt"><div><h2 id="chTitel">Chart</h2><div class="lab" id="chLab">OKX-Perpetual</div></div><span class="platz"></span>
+    <div class="tfs" id="tfs"></div></div>
+  <canvas id="chart" role="img" aria-label="Kerzenchart mit SK-Punkten, Einstieg, Stopp und Ziel"></canvas>
+  <div class="legende"><span><i style="background:var(--blue)"></i>EMA 20</span><span><i style="background:var(--gold)"></i>EMA 50</span><span><i style="background:var(--orange)"></i>Einstieg</span><span><i style="background:var(--red)"></i>Stopp / Long-Liquidationen</span><span><i style="background:var(--green)"></i>Ziel</span><span><i style="background:var(--purple)"></i>SK-Struktur</span></div>
+</section>
+
+<style>
+.lqbar{height:22px;border-radius:6px;overflow:hidden;display:flex;background:var(--panel);border:1px solid var(--line);margin:6px 0 2px}
+.lqbar i{display:block;height:100%}
+.mtab{display:grid;grid-template-columns:1fr auto auto auto;gap:5px 12px;font:700 12.5px "JetBrains Mono",ui-monospace,monospace;align-items:center}
+.mtab .k{color:var(--ink-muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.mtab .r{text-align:right}
+</style>
+<section class="kachel l4" style="--akz:var(--orange)">
+  <h2>Markt</h2><div class="lab" id="mLab">Öffentliche Daten</div>
+  <div id="markt"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(min-width:520px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.kpi span{display:block;font:700 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--ink-muted);text-transform:uppercase}
+.kpi b{font:800 18px/1.2 "JetBrains Mono",ui-monospace,monospace;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi.gross b{font-size:26px}
+#kurve{width:100%;height:120px;display:block;background:var(--chart-bg);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.pos{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.pos .o{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:800 13px "JetBrains Mono",ui-monospace,monospace}
+.pos .o .platz{flex:1}
+.pos .d{color:var(--ink-muted);font:700 12px "JetBrains Mono",ui-monospace,monospace;margin-top:4px}
+.cb{display:grid;grid-template-columns:54px 1fr 84px;gap:8px;align-items:center;font:700 12.5px "JetBrains Mono",ui-monospace,monospace;margin-bottom:6px}
+.cb .b{height:8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.cb .b i{display:block;height:100%;border-radius:999px}
+.cb .w{text-align:right}
+.schalter{display:inline-flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",ui-monospace,monospace;min-height:38px}
+.schalter input{width:20px;height:20px;accent-color:var(--gold)}
+</style>
+<section class="kachel l7" style="--akz:var(--green)">
+  <div class="kt"><div><h2>Papier-Depot</h2><div class="lab" id="dLab">Spielgeld · kein echtes Risiko</div></div><span class="platz"></span>
+    <label class="schalter"><input type="checkbox" id="autoAn"> Automatik</label></div>
+  <div id="depot"></div>
+</section>
+
+<style>
+.log{max-height:520px;overflow-y:auto;scrollbar-width:thin}
+.le{display:grid;grid-template-columns:44px 96px 1fr;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+.le:last-child{border-bottom:0}
+.le .t{font:700 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--ink-muted)}
+.le .y{font:800 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.le .x b{font:800 12.5px "JetBrains Mono",ui-monospace,monospace}
+</style>
+<section class="kachel l5" style="--akz:var(--blue)">
+  <div class="kt"><div><h2>Protokoll</h2><div class="lab">Jede Entscheidung mit Grund</div></div><span class="platz"></span>
+    <button class="knopf klein" id="logLeer">Leeren</button></div>
+  <div class="log" id="log"></div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:520px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.feld label{display:block;font:700 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--ink-muted);text-transform:uppercase;margin-bottom:3px}
+.feld input,.feld select{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px "JetBrains Mono",ui-monospace,monospace;padding:0 10px}
+.feld input:focus,.feld select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.erg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(min-width:520px){.erg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.warn{border:1px solid var(--red);color:var(--red);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13px}
+.gut{border:1px solid var(--green);color:var(--green);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+<section class="kachel l7" style="--akz:var(--purple)">
+  <h2>Rechner</h2><div class="lab">Positionsgröße · Risiko · Liquidationspreis (Näherung)</div>
+  <div class="form">
+    <div class="feld"><label for="rKonto">Konto ($)</label><input id="rKonto" inputmode="decimal" value="1000"></div>
+    <div class="feld"><label for="rRisiko">Risiko (%)</label><input id="rRisiko" inputmode="decimal" value="1"></div>
+    <div class="feld"><label for="rHebel">Hebel (x)</label><input id="rHebel" inputmode="decimal" value="10"></div>
+    <div class="feld"><label for="rEin">Einstieg</label><input id="rEin" inputmode="decimal"></div>
+    <div class="feld"><label for="rStop">Stopp</label><input id="rStop" inputmode="decimal"></div>
+    <div class="feld"><label for="rZiel">Ziel</label><input id="rZiel" inputmode="decimal"></div>
+  </div>
+  <div class="reihe">
+    <button class="knopf klein" id="rSetup">Aus Setup übernehmen</button>
+    <button class="knopf klein" id="rDepot">Konto = Papier-Depot</button>
+    <a class="knopf klein" href="https://hebel.kompassapps.de" target="_blank" rel="noopener">Hebelrechner ›</a>
+  </div>
+  <div id="rErg"></div>
+  <div class="reihe">
+    <button class="knopf haupt" id="rOrder">Als Papier-Trade anlegen</button>
+    <label class="schalter"><input type="checkbox" id="rMarkt"> sofort zum aktuellen Kurs</label>
+  </div>
+  <div class="leer" id="rMeld"></div>
+</section>
+
+<section class="kachel l5" style="--akz:var(--red)">
+  <h2>Echtes Depot</h2><div class="lab">Bewusst nicht auf dieser Seite</div>
+  <p style="margin:0 0 8px;color:var(--ink-soft)">Diese Seite ist öffentlich erreichbar. Börsen-Schlüssel gehören deshalb nicht hierher – auch keine mit reinen Leserechten. Deine echten Bestände siehst du in deinem Depot-Dashboard oder direkt an der Börse.</p>
+  <p style="margin:0 0 10px;color:var(--ink-soft)">Orders löst du immer selbst an der Börse aus. Der Signal-Kompass hilft nur beim Vorbereiten: Richtung prüfen, Einstieg, Stopp und Größe ausrechnen.</p>
+  <div class="reihe">
+    <a class="knopf klein" id="lnTV" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/">TradingView ›</a>
+    <a class="knopf klein" href="https://chart.kompassapps.de" target="_blank" rel="noopener">Live-Chart ›</a>
+    <a class="knopf klein" href="https://scanner.kompassapps.de" target="_blank" rel="noopener">Coin-Scanner ›</a>
+  </div>
+</section>
+
+<style>
+details.kachel summary{cursor:pointer;font:800 15px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);min-height:38px;display:flex;align-items:center}
+.hilfe h3{font:800 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.hilfe p,.hilfe li{color:var(--ink-soft);font-size:13.5px;margin:0 0 6px}
+.hilfe ul{margin:0;padding-left:18px}
+.quellen{font:700 11px "JetBrains Mono",ui-monospace,monospace;color:var(--ink-muted);margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+</style>
+<details class="kachel hilfe" style="--akz:var(--blue)">
+  <summary>So wird gerechnet</summary>
+  <h3>Signal-Ring</h3>
+  <p>Fünf Gruppen geben je einen Wert von −100 (spricht für Short) bis +100 (spricht für Long). Die Punktzahl ist der Durchschnitt dieser Werte, die Richtung ist sein Vorzeichen.</p>
+  <ul>
+    <li><b>Funding:</b> Hohes positives Funding heißt, die Long-Seite ist voll – das zählt gegen Long. Negatives Funding zählt gegen Short.</li>
+    <li><b>Open Interest:</b> Steigt das OI mit dem Kurs, kommen neue Longs. Steigt es bei fallendem Kurs, kommen neue Shorts. Verglichen werden die letzten rund 4 Stunden.</li>
+    <li><b>Liquidationen:</b> Werden vor allem Longs liquidiert, ist das Verkaufsdruck, bei Shorts Kaufdruck. Grundlage ist eine Stichprobe von OKX (höchstens die 100 letzten je Coin, letzte 4 Stunden).</li>
+    <li><b>Orderbuch:</b> Kauf- gegen Verkaufsaufträge im Bereich von 1 % um den Kurs, dazu der Anteil der Marktkäufe.</li>
+    <li><b>Momentum:</b> EMA 20 gegen EMA 50, RSI und die letzten vier Kerzen im gewählten Zeitrahmen.</li>
+  </ul>
+  <h3>SK-Setup</h3>
+  <p>Gesucht wird deine Struktur 0 – A – B: Punkt 0 ist ein höheres Hoch (Long: tieferes Tief), B muss mindestens 50 % von 0→A zurücklaufen. Erst wenn A per Schlusskurs gebrochen ist, gibt es Einstiege. Die Einstiege E1 bis E4 liegen bei 50 / 55,9 / 61,8 / 66,7 % der Korrektur von C zurück zu B, der Stopp jeweils auf dem nächsten Level (bei E4 auf 78,6 %). Ziel 1 ist B plus 161,8 % der Strecke 0→A. Nach dem Ziel wird die Gesamtkorrektur 0→C gerechnet. Ein Kurs über Punkt 0 macht die Struktur ungültig.</p>
+  <h3>Papier-Depot</h3>
+  <p>Mit eingeschalteter Automatik legt das Depot für jedes aktive Setup eine Schein-Order auf den aktuellen Einstieg – aber nur, wenn der Ring in dieselbe Richtung zeigt und die Punktzahl über deiner Schwelle liegt. Jede Order riskiert den eingestellten Anteil des Kontos. Gebühren werden abgezogen, Funding-Zahlungen nicht. Liegen Stopp und Ziel in derselben Kerze, zählt der Stopp.</p>
+  <p>Die Seite rechnet nur, solange sie offen ist. Beim nächsten Öffnen holt sie die Zwischenzeit mit Kerzen nach (5-Minuten-Kerzen bis etwa einen Tag zurück, danach gröber). Der Ring wird in dieser Zeit nicht nachgerechnet.</p>
+  <h3>Grenzen</h3>
+  <ul>
+    <li>Die Daten kommen direkt von OKX und Binance und sind einige Sekunden bis Minuten alt.</li>
+    <li>Die Punktzahl ist eine Rechenregel und keine Vorhersage. Ein gutes Ergebnis im Papier-Depot sagt nichts Sicheres über die Zukunft.</li>
+    <li>Alle Einstellungen und das Papier-Depot liegen nur auf diesem Gerät. Sichere sie in den Einstellungen als Datei.</li>
+  </ul>
+  <div class="quellen" id="quellen"></div>
+</details>
+
+</main>
+<p class="mu" style="font-size:12.5px;margin:16px 4px 0">Nur zum Üben und Vorbereiten – keine Anlageberatung. Handel mit Hebel kann das ganze eingesetzte Geld kosten.</p>
+</div>
+
+<style>
+dialog{border:1px solid var(--line-strong);border-radius:18px;background:var(--surface);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font:800 16px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+dialog .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+dialog .breit{grid-column:1/-1}
+dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
+</style>
+<dialog id="dlg">
+  <h2>Einstellungen</h2>
+  <div class="form">
+    <div class="feld breit"><label for="eCoins">Coins (Kürzel mit Komma)</label><input id="eCoins" autocapitalize="characters"><small>Es gehen alle USDT-Perpetuals von OKX, zum Beispiel BTC, ETH, SOL.</small></div>
+    <div class="feld"><label for="eSchwelle">Schwelle Punktzahl</label><input id="eSchwelle" inputmode="numeric"></div>
+    <div class="feld"><label for="eCrv">Mindest-CRV</label><input id="eCrv" inputmode="decimal"></div>
+    <div class="feld"><label for="eStart">Startgeld ($)</label><input id="eStart" inputmode="decimal"></div>
+    <div class="feld"><label for="eRisiko">Risiko je Trade (%)</label><input id="eRisiko" inputmode="decimal"></div>
+    <div class="feld"><label for="eHebel">Hebel (x)</label><input id="eHebel" inputmode="decimal"></div>
+    <div class="feld"><label for="eFee">Gebühr je Seite (%)</label><input id="eFee" inputmode="decimal"></div>
+    <div class="feld"><label for="eMax">Höchstens offene Trades</label><input id="eMax" inputmode="numeric"></div>
+    <div class="feld"><label for="eRing">Ring muss zustimmen</label><select id="eRing"><option value="1">Ja</option><option value="0">Nein, nur SK-Regeln</option></select></div>
+  </div>
+  <div class="reihe">
+    <button class="knopf haupt" id="eOk">Speichern</button>
+    <button class="knopf" id="eZu">Abbrechen</button>
+  </div>
+  <div class="reihe">
+    <button class="knopf klein" id="eSichern">Sicherung speichern</button>
+    <button class="knopf klein" id="eLaden">Sicherung laden</button>
+    <button class="knopf klein" id="eReset">Papier-Depot zurücksetzen</button>
+    <input type="file" id="eDatei" accept="application/json,.json" hidden>
+  </div>
+  <div class="leer" id="eMeld"></div>
+</dialog>
+
+<script src="kern.js"></script>
+<script>
+"use strict";
+/* ===================== Grundlagen ===================== */
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const TF={"5m":{ms:3e5,okx:"5m",piv:5,lab:"5 Min."},"15m":{ms:9e5,okx:"15m",piv:5,lab:"15 Min."},"1h":{ms:36e5,okx:"1H",piv:7,lab:"1 Std."},"4h":{ms:144e5,okx:"4H",piv:14,lab:"4 Std."},"1d":{ms:864e5,okx:"1Dutc",piv:12,lab:"1 Tag"}};
+const STD={coins:["BTC","ETH","SOL","XRP","DOGE","SUI","BNB","HYPE"],tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true};
+let cfg=Object.assign({},STD,LS.get("signal-cfg",{}));
+if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(!TF[cfg.tf])cfg.tf="15m";
+let depot=LS.get("signal-depot",null);if(!depot||!Array.isArray(depot.trades))depot=KERN.neuesDepot(cfg.start);
+depot.auto=depot.auto||{};depot.gp=depot.gp||{};
+let logb=LS.get("signal-log",[]);
+let sel=LS.get("signal-sel",cfg.coins[0]);if(!cfg.coins.includes(sel))sel=cfg.coins[0];
+const D={};                       // Daten je Coin
+const M={fg:null,termine:null};   // Markt allgemein
+const Q={OKX:{ok:0,f:0},Binance:{ok:0,f:0},Stimmung:{ok:0,f:0},Termine:{ok:0,f:0}};
+let letzterZyklus=0,zyklusNr=0,laeuft=false,wsAuf=false;
+const saveDepot=()=>LS.set("signal-depot",depot),saveCfg=()=>LS.set("signal-cfg",cfg);
+
+/* ---------- Zahlen ---------- */
+const nf=(v,d=2)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fp=v=>v==null||!isFinite(v)?"–":nf(v,v>=1000?1:v>=100?2:v>=1?3:v>=0.01?5:7);
+const fpc=(v,d=2)=>v==null||!isFinite(v)?"–":(v>=0?"+":"−")+nf(Math.abs(v),d)+" %";
+const fd=v=>v==null||!isFinite(v)?"–":(v<0?"−":"")+nf(Math.abs(v),2)+" $";
+const fds=v=>v==null||!isFinite(v)?"–":(v>=0?"+":"−")+nf(Math.abs(v),2)+" $";
+const fgr=v=>v==null||!isFinite(v)?"–":v>=1e9?nf(v/1e9,2)+" Mrd. $":v>=1e6?nf(v/1e6,1)+" Mio. $":v>=1e3?nf(v/1e3,0)+" Tsd. $":nf(v,0)+" $";
+const zeit=t=>new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+const tag=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+const num=s=>{const v=parseFloat(String(s).trim().replace(/\s/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(v)?v:NaN};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dirT=d=>d===1?"LONG":d===-1?"SHORT":"NEUTRAL",dirK=d=>d===1?"gr":d===-1?"rt":"mu",pf=d=>d===1?"▲":d===-1?"▼":"●";
+
+/* ===================== Daten holen ===================== */
+async function gj(u,quelle,ms=12000,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(u,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(Q[quelle]){Q[quelle].ok++;Q[quelle].t=Date.now()}return j}
+  catch(e){if(Q[quelle])Q[quelle].f++;throw e}finally{clearTimeout(t)}}
+const OKX="https://www.okx.com/api/v5",BIN="https://fapi.binance.com";
+const oId=c=>c+"-USDT-SWAP",B1000={PEPE:1,SHIB:1,BONK:1,FLOKI:1,LUNC:1,XEC:1,SATS:1,RATS:1,CAT:1},bId=c=>(B1000[c]?"1000":"")+c+"USDT";
+const okxD=async(p,ms)=>{const j=await gj(OKX+p,"OKX",ms);if(j.code!=="0"||!Array.isArray(j.data))throw new Error("OKX "+j.code);return j.data};
+async function pool(items,fn,n){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const it=items[i++];try{await fn(it)}catch(e){}}}))}
+
+async function ldTicker(){
+  try{const d=await okxD("/market/tickers?instType=SWAP",15000);const m={};d.forEach(x=>m[x.instId]=x);
+    cfg.coins.forEach(c=>{const x=m[oId(c)];if(!x)return;const o=D[c],p=+x.last,op=+x.open24h;o.px=p;o.ch=op>0?(p/op-1)*100:null;o.hi=+x.high24h;o.lo=+x.low24h;o.vol=+x.volCcy24h*p;o.da=true});return}
+  catch(e){}
+  const d=await gj(BIN+"/fapi/v1/ticker/24hr","Binance",15000);const m={};d.forEach(x=>m[x.symbol]=x);
+  cfg.coins.forEach(c=>{const x=m[bId(c)];if(!x)return;const o=D[c],f=B1000[c]?1000:1;o.px=+x.lastPrice/f;o.ch=+x.priceChangePercent;o.hi=+x.highPrice/f;o.lo=+x.lowPrice/f;o.vol=+x.quoteVolume;o.da=true})}
+async function ldKerzen(c,tf,limit=300){
+  try{const d=await okxD(`/market/candles?instId=${oId(c)}&bar=${TF[tf].okx}&limit=${Math.min(300,limit)}`);
+    const k=d.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[6]||+r[5]})).filter(x=>x.c>0).sort((a,b)=>a.t-b.t);if(k.length>20)return k}catch(e){}
+  const f=B1000[c]?1000:1,j=await gj(`${BIN}/fapi/v1/klines?symbol=${bId(c)}&interval=${tf}&limit=${limit}`,"Binance");
+  return j.map(r=>({t:+r[0],o:+r[1]/f,h:+r[2]/f,l:+r[3]/f,c:+r[4]/f,v:+r[5]*f}))}
+async function ldFunding(){let m=null;
+  try{const d=await gj(BIN+"/fapi/v1/premiumIndex","Binance",15000);m={};d.forEach(x=>m[x.symbol]=x)}catch(e){}
+  await pool(cfg.coins,async c=>{const o=D[c],x=m&&m[bId(c)];
+    if(x&&x.lastFundingRate!==""&&x.lastFundingRate!=null){o.fund=+x.lastFundingRate;o.fundH=o.fundH||8;o.fundQ="Binance";if(o.fundOkx)return}
+    try{const d=await okxD("/public/funding-rate?instId="+oId(c));const y=d[0];if(y){o.fund=+y.fundingRate;const h=(+y.nextFundingTime-+y.fundingTime)/36e5;o.fundH=h>0&&h<=24?h:8;o.fundQ="OKX";o.fundOkx=true}}catch(e){}},4)}
+async function ldOI(c){const o=D[c];
+  try{const j=await gj(`${BIN}/futures/data/openInterestHist?symbol=${bId(c)}&period=15m&limit=17`,"Binance");
+    if(Array.isArray(j)&&j.length>4){const a=+j[0].sumOpenInterest,b=+j[j.length-1].sumOpenInterest;if(a>0){o.oiPct=(b/a-1)*100;o.oiUsd=+j[j.length-1].sumOpenInterestValue;o.oiQ="Binance";return}}}catch(e){}
+  try{const d=await okxD(`/rubik/stat/contracts/open-interest-volume?ccy=${c}&period=5m`);
+    if(d.length>10){const neu=+d[0][1],alt=+d[Math.min(d.length-1,48)][1];if(alt>0){o.oiPct=(neu/alt-1)*100;o.oiUsd=neu;o.oiQ="OKX";return}}}catch(e){}
+  o.oiPct=null}
+async function ldBuch(c){const o=D[c],sum=(rows,lo,hi)=>rows.reduce((s,r)=>{const p=+r[0];return p>=lo&&p<=hi?s+p*+r[1]:s},0);
+  try{const d=await okxD(`/market/books?instId=${oId(c)}&sz=400`);const b=d[0];if(b&&b.bids.length&&b.asks.length){const mid=(+b.bids[0][0]+ +b.asks[0][0])/2;o.buch={bid:sum(b.bids,mid*0.99,mid),ask:sum(b.asks,mid,mid*1.01)};return}}catch(e){}
+  try{const b=await gj(`${BIN}/fapi/v1/depth?symbol=${bId(c)}&limit=500`,"Binance");const mid=(+b.bids[0][0]+ +b.asks[0][0])/2;o.buch={bid:sum(b.bids,mid*0.99,mid),ask:sum(b.asks,mid,mid*1.01)}}catch(e){o.buch=null}}
+async function ldTaker(c){const o=D[c];
+  try{const j=await gj(`${BIN}/futures/data/takerlongshortRatio?symbol=${bId(c)}&period=5m&limit=12`,"Binance");let b=0,s=0;j.forEach(x=>{b+=+x.buyVol;s+=+x.sellVol});if(b+s>0){o.taker=b/(b+s)*100;return}}catch(e){}
+  try{const d=await okxD(`/market/trades?instId=${oId(c)}&limit=500`);let b=0,s=0;d.forEach(x=>{x.side==="buy"?b+=+x.sz:s+=+x.sz});o.taker=b+s>0?b/(b+s)*100:null}catch(e){o.taker=null}}
+let CT=LS.get("signal-ctval",{t:0,m:{BTC:0.01,ETH:0.1}});
+async function ldCtVal(){if(Date.now()-CT.t<864e5&&cfg.coins.every(c=>CT.m[c]))return;
+  try{const d=await okxD("/public/instruments?instType=SWAP",20000);d.forEach(x=>{const m=/^([A-Z0-9]+)-USDT-SWAP$/.exec(x.instId);if(m)CT.m[m[1]]=+x.ctVal*(+x.ctMult||1)});CT.t=Date.now();LS.set("signal-ctval",CT)}catch(e){}}
+async function ldLiq(c){const o=D[c];
+  try{const d=await okxD(`/public/liquidation-orders?instType=SWAP&uly=${c}-USDT&state=filled&limit=100`);
+    const ab=Date.now()-4*36e5,ct=CT.m[c]||null,list=[];let L=0,S=0;
+    d.flatMap(x=>x.details||[]).forEach(x=>{if(+x.ts<ab)return;const usd=+x.sz*(ct||1)*+x.bkPx;if(!(usd>0))return;const lang=x.posSide==="long"||(x.posSide!=="short"&&x.side==="sell");lang?L+=usd:S+=usd;list.push({p:+x.bkPx,usd,lang,t:+x.ts})});
+    o.liq={L,S,n:list.length,list,usdOk:!!ct}}catch(e){o.liq=null}}
+async function ldStimmung(){
+  try{const j=await gj("https://api.alternative.me/fng/?limit=1","Stimmung");const v=+j.data[0].value;if(isFinite(v)){M.fg={v,q:"Krypto (alternative.me)"};return}}catch(e){}
+  try{const j=await gj("https://scanner.kompassapps.de/data/morgenroutine.json","Stimmung");if(j.fg&&isFinite(+j.fg.wert))M.fg={v:+j.fg.wert,q:"Aktienmarkt (CNN)"};M.termine=termine(j)}catch(e){}}
+function termine(j){const jetzt=Date.now();return(j.kalender||[]).filter(x=>x.wichtig&&Date.parse(x.zeit)>jetzt-36e5).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit)).slice(0,3)}
+async function ldTermine(){if(M.termine)return;try{const j=await gj("https://scanner.kompassapps.de/data/morgenroutine.json","Termine",15000);M.termine=termine(j);if(!M.fg&&j.fg)M.fg={v:+j.fg.wert,q:"Aktienmarkt (CNN)"}}catch(e){}}
+
+/* ---------- Live-Kurse (OKX) ---------- */
+let ws=null,wsT=null,wsPing=null;
+function wsStart(){try{if(ws){ws.onclose=null;ws.close()}}catch(e){}clearInterval(wsPing);
+  try{ws=new WebSocket("wss://ws.okx.com:8443/ws/v5/public")}catch(e){wsAuf=false;return}
+  ws.onopen=()=>{wsAuf=true;ws.send(JSON.stringify({op:"subscribe",args:cfg.coins.map(c=>({channel:"tickers",instId:oId(c)}))}));wsPing=setInterval(()=>{try{ws.send("ping")}catch(e){}},25000);kopf()};
+  ws.onmessage=e=>{if(e.data==="pong")return;let j;try{j=JSON.parse(e.data)}catch(x){return}(j.data||[]).forEach(d=>{const c=(d.instId||"").split("-")[0];if(D[c]&&+d.last>0)aufKurs(c,+d.last,+d.ts||Date.now())})};
+  ws.onclose=()=>{wsAuf=false;clearInterval(wsPing);kopf();clearTimeout(wsT);wsT=setTimeout(wsStart,8000)};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+let malT=0,sparT=0;
+function aufKurs(c,px,t){const o=D[c];o.px=px;o.pxT=t;const k=o.k;
+  if(k&&k.length){const ms=TF[cfg.tf].ms,l=k[k.length-1];if(t>=l.t+ms){const nt=l.t+Math.floor((t-l.t)/ms)*ms;k.push({t:nt,o:px,h:px,l:px,c:px,v:0});if(k.length>320)k.shift()}else{l.c=px;if(px>l.h)l.h=px;if(px<l.l)l.l=px}}
+  const ev=KERN.pruefe(depot,c,{t,h:px,l:px},cfg);depot.gp[c]=t;if(ev.length){ereignisse(ev);saveDepot();alles()}
+  if(Date.now()-sparT>15000){sparT=Date.now();saveDepot()}
+  if(Date.now()-malT>1000){malT=Date.now();coinsLeiste();depotMalen();if(c===sel)chart()}}
+
+/* ===================== Auswertung ===================== */
+function auswerten(c){const o=D[c],k=o.k;if(!k||k.length<30){o.g={};o.ring={dir:0,punkte:0,einig:0,n:0};o.sk=null;return}
+  const n=Math.max(1,Math.round(4*36e5/TF[cfg.tf].ms)),alt=k[Math.max(0,k.length-1-n)].c,kursPct=(k[k.length-1].c/alt-1)*100;
+  o.g={funding:KERN.gFunding(o.fund,o.fundH||8),oi:KERN.gOI(o.oiPct,kursPct),liq:o.liq?KERN.gLiq(o.liq.L,o.liq.S,o.liq.n):null,buch:KERN.gBuch(o.buch?o.buch.bid:0,o.buch?o.buch.ask:0,o.taker==null?null:o.taker),mom:KERN.gMomentum(k)};
+  o.ring=KERN.ring(o.g);try{o.sk=KERN.skSetup(k,TF[cfg.tf].piv)}catch(e){o.sk=null}}
+function logge(typ,c,dir,text,wert){logb.unshift({t:Date.now(),typ,c,dir,text,wert:wert==null?null:wert});if(logb.length>250)logb.length=250;LS.set("signal-log",logb)}
+function ereignisse(ev){ev.forEach(e=>{
+  if(e.typ==="ein")logge("EINSTIEG",e.p.coin,e.p.dir,"Order ausgelöst bei "+fp(e.p.ein)+" · Stopp "+fp(e.p.sl)+(e.p.tp!=null?" · Ziel "+fp(e.p.tp):""));
+  else logge(e.typ==="ziel"?"ZIEL":"STOPP",e.t.coin,e.t.dir,(e.typ==="ziel"?"Ziel erreicht bei ":"Stopp ausgelöst bei ")+fp(e.t.aus),e.t.pnl)})}
+function storno(c,grund,behalte){const weg=depot.orders.filter(x=>x.coin===c&&!x.hand&&x.id!==behalte);if(!weg.length)return;
+  depot.orders=depot.orders.filter(x=>!weg.includes(x));weg.forEach(x=>logge("STORNO",c,x.dir,"Order bei "+fp(x.ein)+" gelöscht – "+grund))}
+// Entscheidung der Automatik für einen Coin (einmal je Runde)
+function entscheide(c){if(!cfg.auto)return;const o=D[c],s=o.sk,r=o.ring,m=depot.auto[c]=depot.auto[c]||{};
+  const einmal=(k,fn)=>{if(m.letzt!==k){m.letzt=k;fn()}};
+  if(!s){storno(c,"Struktur aufgelöst");einmal("keins",()=>{});return}
+  const art=s.dir===1?"Long":"Short";
+  if(s.status==="warten"){storno(c,"neue Struktur");einmal(s.id+"|w",()=>logge("WARTEN",c,s.dir,"SK-"+art+" erkannt (B bei "+Math.round(s.bPct*100)+" %) – warten auf Bruch von A bei "+fp(s.P.a)));return}
+  if(s.status==="durch"){storno(c,"alle Einstiege durch");einmal(s.id+"|d",()=>logge("VORBEI",c,s.dir,"Alle Einstiege getestet und Stopp von E4 erreicht"));return}
+  const e=s.lv[s.akt],key=s.id+"|E"+e.n+"|"+cfg.tf;storno(c,"Struktur hat sich geändert",key);
+  if(depot.pos.some(x=>x.coin===c)||depot.orders.some(x=>x.coin===c&&x.id===key))return;
+  m.fertig=m.fertig||[];if(m.fertig.includes(key))return;
+  if(s.laeuft4){einmal(key+"|v",()=>logge("VERPASST",c,s.dir,"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen"));return}
+  if(s.crv==null||s.crv<cfg.crv){einmal(key+"|c",()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": Chance/Risiko "+(s.crv==null?"–":nf(s.crv,1))+" unter "+nf(cfg.crv,1)));return}
+  if(cfg.ringPflicht){
+    if(r.dir!==s.dir){einmal(key+"|r"+r.dir,()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": Ring zeigt "+(r.dir?"die Gegenrichtung":"keine Richtung")+" ("+r.punkte+" Punkte)"));return}
+    if(r.punkte<cfg.schwelle){einmal(key+"|p",()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": "+r.punkte+" Punkte, Schwelle ist "+cfg.schwelle));return}}
+  if(depot.pos.length+depot.orders.length>=cfg.maxPos){einmal(key+"|m",()=>logge("AUSLASSEN",c,s.dir,"Schon "+cfg.maxPos+" Trades offen"));return}
+  const x=KERN.order(depot,{coin:c,dir:s.dir,ein:e.ep,sl:e.sl,tp:s.tp,id:key,zeit:Date.now(),punkte:r.punkte,tf:cfg.tf,grund:"SK "+s.zone+" E"+e.n+" · "+TF[cfg.tf].lab},cfg);
+  if(!x){einmal(key+"|g",()=>logge("AUSLASSEN",c,s.dir,"Kein freies Spielgeld für die Margin"));return}
+  m.fertig.push(key);if(m.fertig.length>30)m.fertig.shift();m.letzt=key+"|o";
+  logge("ORDER",c,s.dir,art+"-Limit E"+e.n+" bei "+fp(e.ep)+" · Stopp "+fp(e.sl)+" · Ziel "+fp(s.tp)+" · Ring "+r.punkte+" · CRV "+nf(s.crv,1))}
+// Zeit nachholen, in der die Seite zu war
+async function nachholen(c){const offen=depot.orders.some(x=>x.coin===c)||depot.pos.some(x=>x.coin===c);if(!offen)return;
+  const seit=depot.gp[c]||Math.min(...depot.orders.concat(depot.pos).filter(x=>x.coin===c).map(x=>x.tEin||x.zeit)),luecke=Date.now()-seit;if(luecke<3*6e4)return;
+  const tf=luecke<24*36e5?"5m":luecke<12*864e5?"1h":"4h";let k;try{k=await ldKerzen(c,tf,300)}catch(e){return}
+  const ev=[];k.forEach(x=>{if(x.t<seit||x.t+TF[tf].ms>Date.now())return;ev.push(...KERN.pruefe(depot,c,x,cfg))});depot.gp[c]=Date.now();if(ev.length)ereignisse(ev)}
+
+/* ===================== Ablauf ===================== */
+async function zyklus(alles_){if(laeuft)return;laeuft=true;zyklusNr++;const langsam=alles_||zyklusNr%2===1;$("btnNeu").disabled=true;
+  try{cfg.coins.forEach(c=>D[c]=D[c]||{k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null});
+    await Promise.allSettled([ldTicker(),ldFunding(),langsam?ldCtVal():0]);
+    await pool(cfg.coins,async c=>{const o=D[c];
+      const auf=[ldKerzen(c,cfg.tf).then(k=>{if(k&&k.length)o.k=k}).catch(()=>{}),ldBuch(c)];
+      if(langsam)auf.push(ldOI(c),ldTaker(c),ldLiq(c));await Promise.allSettled(auf);
+      if(o.k&&o.k.length&&!wsAuf)o.px=o.px||o.k[o.k.length-1].c;
+      await nachholen(c);auswerten(c);entscheide(c)},3);
+    if(alles_||zyklusNr%30===0){M.termine=null;await Promise.allSettled([ldStimmung(),ldTermine()])}
+    if(!M.termine)ldTermine().then(markt);
+    letzterZyklus=Date.now();saveDepot()}
+  finally{laeuft=false;$("btnNeu").disabled=false;alles()}}
+function alles(){kopf();coinsLeiste();ringMalen();gruppen();setup();setups();chart();markt();depotMalen();logMalen();quellen()}
+setInterval(()=>{if(!document.hidden&&Date.now()-letzterZyklus>58000)zyklus()},5000);
+setInterval(()=>{if(!wsAuf&&!document.hidden)ldTicker().then(()=>{cfg.coins.forEach(c=>{const o=D[c];if(o&&o.px)aufKurs(c,o.px,Date.now())})}).catch(()=>{})},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-letzterZyklus>58000)zyklus()});
+
+/* ===================== Anzeige ===================== */
+function kopf(){const s=$("stat"),alt=Date.now()-letzterZyklus,ok=cfg.coins.some(c=>D[c]&&D[c].k);
+  s.className="stat"+(ok&&alt<12e4?(wsAuf?" live":" alt"):"");
+  s.lastElementChild.textContent=!letzterZyklus?"LADE …":!ok?"KEINE DATEN":wsAuf&&alt<12e4?"LIVE · "+zeit(letzterZyklus):"STAND "+zeit(letzterZyklus)}
+function coinsLeiste(){const el=$("coins");
+  el.innerHTML=cfg.coins.map(c=>{const o=D[c]||{},r=o.ring||{};return`<button class="coin${c===sel?" an":""}" data-c="${c}" aria-pressed="${c===sel}"><span class="n">${c}</span><span class="s ${dirK(r.dir)}">${r.n?pf(r.dir)+" "+r.punkte:"–"}</span><span class="p">${fp(o.px)}</span><span class="c ${o.ch>=0?"gr":"rt"}">${fpc(o.ch)}</span></button>`}).join("")}
+$("coins").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)waehle(b.dataset.c)});
+function waehle(c){sel=c;LS.set("signal-sel",c);zoom=null;alles()}
+
+/* ---------- Signal-Ring ---------- */
+const GF={funding:"--gold",oi:"--orange",liq:"--red",buch:"--blue",mom:"--purple"};
+let ringGeo=[];
+function ringMalen(){const cv=$("ring"),w=cv.clientWidth||440,dpr=Math.min(2,devicePixelRatio||1);cv.width=cv.height=w*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);
+  const cx=w/2,cy=w/2,R=w*0.385,r0=w*0.16,n=cfg.coins.length,ink=css("--ink"),mu=css("--ink-muted"),line=css("--line"),gr=css("--green"),rt=css("--red"),panel=css("--panel"),gold=css("--gold");
+  const mono=(px,b=800)=>`${b} ${px}px "JetBrains Mono",ui-monospace,monospace`;
+  // Kompass-Skala
+  x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.beginPath();x.arc(cx,cy,R*0.72,0,7);x.setLineDash([2,5]);x.stroke();x.setLineDash([]);
+  for(let i=0;i<60;i++){const a=i/60*Math.PI*2,l=i%5?4:8;x.beginPath();x.moveTo(cx+Math.cos(a)*(R*0.72-l),cy+Math.sin(a)*(R*0.72-l));x.lineTo(cx+Math.cos(a)*R*0.72,cy+Math.sin(a)*R*0.72);x.strokeStyle=line;x.stroke()}
+  ringGeo=[];let best=null;
+  cfg.coins.forEach((c,i)=>{const o=D[c]||{},rg=o.ring||{dir:0,punkte:0,n:0},a=-Math.PI/2+i/n*Math.PI*2,px=cx+Math.cos(a)*R,py=cy+Math.sin(a)*R;ringGeo.push({c,x:px,y:py});
+    if(rg.n&&rg.dir&&(!best||rg.punkte>best.p))best={c,p:rg.punkte,dir:rg.dir,a};
+    // Fäden: je Gruppe ein Faden vom Coin zur Mitte, Farbe = Richtung, Stärke = Gewicht
+    KERN.GRUPPEN.forEach(([id],gi)=>{const g=o.g&&o.g[id];if(!g)return;const st=Math.abs(g.v);if(st<0.04)return;
+      const off=(gi-2)*0.085,ex=cx+Math.cos(a+off*1.6)*r0,ey=cy+Math.sin(a+off*1.6)*r0,mx=cx+Math.cos(a+off*3)*R*0.62,my=cy+Math.sin(a+off*3)*R*0.62;
+      x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.strokeStyle=g.v>0?gr:rt;x.globalAlpha=(c===sel?0.35:0.14)+st*(c===sel?0.65:0.4);x.lineWidth=(c===sel?1.2:0.8)+st*2.2;x.stroke();x.globalAlpha=1});
+    const col=rg.dir===1?gr:rg.dir===-1?rt:mu,rad=Math.max(21,w*0.072);
+    x.beginPath();x.arc(px,py,rad,0,7);x.fillStyle=panel;x.fill();x.lineWidth=c===sel?3:1.5;x.strokeStyle=c===sel?gold:col;x.stroke();
+    x.fillStyle=ink;x.font=mono(Math.max(9,rad*0.42));x.textAlign="center";x.textBaseline="middle";x.fillText(c.length>5?c.slice(0,5):c,px,py-rad*0.24);
+    x.fillStyle=col;x.font=mono(Math.max(9,rad*0.4));x.fillText(rg.n?pf(rg.dir)+" "+rg.punkte:"–",px,py+rad*0.36)});
+  // Mitte: Kompassnadel zeigt auf das stärkste Signal
+  x.beginPath();x.arc(cx,cy,r0,0,7);x.fillStyle=css("--chart-bg");x.fill();x.strokeStyle=best?(best.dir===1?gr:rt):line;x.lineWidth=2;x.stroke();
+  if(best){const a=best.a;x.save();x.translate(cx,cy);x.rotate(a);x.beginPath();x.moveTo(r0+10,0);x.lineTo(r0-2,-6);x.lineTo(r0-2,6);x.closePath();x.fillStyle=best.dir===1?gr:rt;x.fill();x.restore();
+    x.fillStyle=best.dir===1?gr:rt;x.font=mono(Math.max(10,w*0.028));x.textAlign="center";x.textBaseline="middle";x.fillText(dirT(best.dir),cx,cy-r0*0.42);
+    x.fillStyle=ink;x.font=mono(Math.max(13,w*0.045));x.fillText(best.c,cx,cy);x.fillStyle=mu;x.font=mono(Math.max(9,w*0.026),700);x.fillText(best.p+" PUNKTE",cx,cy+r0*0.44)}
+  else{x.fillStyle=mu;x.font=mono(Math.max(10,w*0.028),700);x.textAlign="center";x.textBaseline="middle";x.fillText(letzterZyklus?"KEIN SIGNAL":"LADE …",cx,cy)}}
+$("ring").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let b=null,bd=1e9;ringGeo.forEach(g=>{const d=Math.hypot(g.x-px,g.y-py);if(d<bd){bd=d;b=g}});if(b&&bd<60)waehle(b.c)});
+function gruppen(){const o=D[sel]||{},r=o.ring||{n:0};
+  $("ringLab").textContent=cfg.coins.length+" Coins · 5 Gruppen · gewählt: "+sel;
+  $("pZahl").textContent=r.n?r.punkte:"–";$("pZahl").className="z mono "+dirK(r.dir);
+  $("pText").innerHTML=r.n?`<b class="${dirK(r.dir)}">${pf(r.dir)} ${dirT(r.dir)}</b> · ${r.dir?r.einig+" von "+r.n+" Gruppen einig":"keine klare Richtung"}<br>Schwelle: ${cfg.schwelle} Punkte`:"Noch keine Daten";
+  $("gruppen").innerHTML=KERN.GRUPPEN.map(([id,name])=>{const g=o.g&&o.g[id];if(!g)return`<div class="grp"><div class="o"><span>${name}</span><span class="mu">keine Daten</span></div><div class="balken"></div></div>`;
+    const p=Math.round(g.v*100),b=Math.abs(g.v)*50;return`<div class="grp"><div class="o"><span style="color:var(${GF[id]})">${name}</span><span class="${p>0?"gr":p<0?"rt":"mu"}">${p>0?"+":p<0?"−":""}${Math.abs(p)}</span></div><div class="balken"><i style="${g.v>=0?"left:50%":"right:50%"};width:${b}%;background:var(${g.v>=0?"--green":"--red"})"></i></div><div class="txt">${esc(g.t)}</div></div>`}).join("")}
+
+/* ---------- SK-Setup ---------- */
+function urteil(c){const o=D[c]||{},s=o.sk,r=o.ring||{};if(!s||s.status!=="aktiv")return null;
+  if(s.laeuft4)return{k:"mu",t:"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen."};
+  if(s.crv!=null&&s.crv<cfg.crv)return{k:"mu",t:"Chance/Risiko "+nf(s.crv,1)+" liegt unter deinem Mindestwert "+nf(cfg.crv,1)+"."};
+  if(r.dir!==s.dir)return{k:"rt",t:"Ring "+(r.dir?"zeigt die Gegenrichtung":"zeigt keine Richtung")+" ("+r.punkte+" Punkte) – Setup wird ausgelassen."};
+  if(r.punkte<cfg.schwelle)return{k:"gd",t:"Ring stimmt zu, aber nur "+r.punkte+" Punkte (Schwelle "+cfg.schwelle+")."};
+  return{k:"gr",t:"Ring stimmt zu: "+r.punkte+" Punkte, "+r.einig+" von "+r.n+" Gruppen einig."}}
+function setup(){const o=D[sel]||{},s=o.sk,el=$("setup");$("skLab").textContent=sel+" · "+TF[cfg.tf].lab+" · Pivot "+TF[cfg.tf].piv;
+  if(!s){el.innerHTML=`<div class="leer">${o.k?"Keine gültige SK-Struktur im Zeitrahmen "+TF[cfg.tf].lab+".":"Noch keine Kerzen geladen."}</div>`;return}
+  const k=dirK(s.dir);let h=`<div><span class="pille ${k}">${pf(s.dir)} SK-${s.dir===1?"LONG":"SHORT"}</span> <span style="font-size:13.5px;color:var(--ink-soft)">${esc(s.text)}</span></div>
+  <div class="sk"><div><span>Punkt 0</span><b>${fp(s.P.z)}</b></div><div><span>Punkt A</span><b>${fp(s.P.a)}</b></div><div><span>Punkt B (${Math.round(s.bPct*100)} %)</span><b>${fp(s.P.b)}</b></div><div><span>Punkt C</span><b>${s.P.c==null?"–":fp(s.P.c)}</b></div>
+  <div><span>Ziel 1 (161,8 %)</span><b class="gr">${fp(s.tp1)}${s.goal?" ✓":""}</b></div><div><span>Ziel 2 (200 %)</span><b class="gr">${fp(s.tp2)}</b></div></div>`;
+  if(s.lv){h+=`<div class="lvl"><span class="k">Level ${s.zone}</span><span class="k">Einstieg</span><span class="k">Stopp</span><span class="k">Stand</span>`+s.lv.map((e,i)=>{const a=i===s.akt;return`<span class="${a?"akt":""}">${a?"▶ ":""}E${e.n} ${nf(e.f*100,1)} %</span><span class="${a?"akt":""}">${fp(e.ep)}</span><span class="rt">${fp(e.sl)}</span><span class="${e.gestoppt?"mu":a?"akt":"mu"}">${e.gestoppt?"✕ Stopp":a&&s.laeuft4?"läuft":e.getestet?"✓ getestet":a?"aktuell":"offen"}</span>`}).join("")+`</div>`;
+    if(s.status==="aktiv")h+=`<div class="zeile" style="margin-top:8px"><span>Ziel für diesen Einstieg</span><b class="gr">${fp(s.tp)}</b></div><div class="zeile"><span>Chance/Risiko (CRV)</span><b>${s.crv==null?"–":nf(s.crv,1)}</b></div>`}
+  const u=urteil(sel);if(u)h+=`<div class="urteil ${u.k}">${esc(u.t)}</div>`;el.innerHTML=h}
+function setups(){$("setups").innerHTML=cfg.coins.map(c=>{const o=D[c]||{},s=o.sk,r=o.ring||{};
+  const t=!s?`<span class="mu">keine Struktur</span>`:`<span class="${dirK(s.dir)}">${pf(s.dir)} ${s.dir===1?"Long":"Short"}</span> · ${s.status==="warten"?"wartet auf A "+fp(s.P.a):s.status==="durch"?"alle Level durch":"E"+s.lv[s.akt].n+" bei "+fp(s.ein)}`;
+  const u=urteil(c);return`<button data-c="${c}"><span class="n">${c}</span><span>${t}</span><span class="pille ${u?u.k:"mu"}">${r.n?pf(r.dir)+" "+r.punkte:"–"}</span></button>`}).join("")}
+$("setups").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){waehle(b.dataset.c);$("chart").scrollIntoView({behavior:"smooth",block:"center"})}});
+
+/* ---------- Chart ---------- */
+let zoom=null,kreuz=null;
+function tfLeiste(){$("tfs").innerHTML=Object.keys(TF).map(t=>`<button data-t="${t}" class="${t===cfg.tf?"an":""}" aria-pressed="${t===cfg.tf}">${t==="1d"?"1T":t.replace("m","M").replace("h","H")}</button>`).join("")+`<button data-z="1" aria-label="Weniger Kerzen zeigen">＋</button><button data-z="-1" aria-label="Mehr Kerzen zeigen">－</button>`}
+$("tfs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.z){const st=[60,100,160,240,300],i=st.indexOf(zoom||100);zoom=st[Math.max(0,Math.min(st.length-1,i-(+b.dataset.z)))];chart();return}
+  if(b.dataset.t===cfg.tf)return;cfg.tf=b.dataset.t;saveCfg();tfLeiste();cfg.coins.forEach(c=>{if(D[c]){D[c].k=null;D[c].sk=null}});alles();zyklus(true)});
+function chart(){const cv=$("chart"),o=D[sel]||{},k0=o.k,w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!w||!h)return;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  $("chTitel").textContent=sel+" · "+TF[cfg.tf].lab;$("chLab").innerHTML=`USDT-Perpetual · Kurs <b class="mono" style="color:var(--ink)">${fp(o.px)}</b> · 24 Std. <span class="${o.ch>=0?"gr":"rt"}">${fpc(o.ch)}</span>`;$("lnTV").href="https://www.tradingview.com/chart/?symbol=OKX%3A"+sel+"USDT.P";
+  const mu=css("--ink-muted"),line=css("--line"),gr=css("--green"),rt=css("--red"),ink=css("--ink"),gold=css("--gold"),blue=css("--blue"),pur=css("--purple"),ora=css("--orange"),mono=(p,b=700)=>`${b} ${p}px "JetBrains Mono",ui-monospace,monospace`;
+  if(!k0||k0.length<5){x.fillStyle=mu;x.font=mono(12);x.textAlign="center";x.fillText(letzterZyklus?"Keine Kerzen für "+sel:"Lade Kerzen …",w/2,h/2);return}
+  const N=Math.min(k0.length,zoom||100),i0=k0.length-N,k=k0.slice(i0),padR=w<520?64:76,padB=20,volH=Math.round(h*0.13),pw=w-padR,ph=h-padB-volH-8,bw=pw/(N+3);
+  const s=o.sk,meine=depot.pos.filter(p=>p.coin===sel),ord=depot.orders.filter(p=>p.coin===sel);
+  let lo=Math.min(...k.map(c=>c.l)),hi=Math.max(...k.map(c=>c.h));const sp0=hi-lo||hi*0.01;
+  const rein=v=>{if(v==null||!isFinite(v))return;if(v>hi&&v<hi+sp0*1.2)hi=v;if(v<lo&&v>lo-sp0*1.2)lo=v};
+  if(s){[s.P.z,s.P.a,s.P.b,s.P.c].forEach(rein);if(s.status==="aktiv"){rein(s.ein);rein(s.sl);rein(s.tp)}}meine.concat(ord).forEach(p=>{rein(p.ein);rein(p.sl);rein(p.tp)});
+  const sp=hi-lo;lo-=sp*0.05;hi+=sp*0.05;const Y=p=>6+(hi-p)/(hi-lo)*ph,X=i=>(i+0.5)*bw+2,vmax=Math.max(...k.map(c=>c.v))||1;
+  // Gitter + Preisachse
+  x.font=mono(10.5);x.textBaseline="middle";x.textAlign="left";for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle=mu;x.fillText(fp(p),pw+6,y)}
+  x.textAlign="center";x.textBaseline="alphabetic";const st=Math.ceil(N/(w<520?4:7));for(let i=st;i<N;i+=st){x.fillStyle=mu;x.fillText(cfg.tf==="1d"||cfg.tf==="4h"?tag(k[i].t):zeit(k[i].t),X(i),h-5)}
+  // Liquidationen am rechten Rand (Stichprobe)
+  if(o.liq&&o.liq.list.length){const B=24,bu=Array.from({length:B},()=>({L:0,S:0}));o.liq.list.forEach(q=>{if(q.p<lo||q.p>hi)return;const b=bu[Math.min(B-1,Math.floor((hi-q.p)/(hi-lo)*B))];q.lang?b.L+=q.usd:b.S+=q.usd});const mx=Math.max(...bu.map(b=>b.L+b.S));
+    if(mx>0)bu.forEach((b,i)=>{const y=6+i/B*ph,bh=ph/B-1,wl=b.L/mx*pw*0.16,wsb=b.S/mx*pw*0.16;x.globalAlpha=0.55;x.fillStyle=rt;x.fillRect(pw-wl,y,wl,bh);x.fillStyle=gold;x.fillRect(pw-wl-wsb,y,wsb,bh);x.globalAlpha=1})}
+  // Volumen + Kerzen
+  k.forEach((c,i)=>{const up=c.c>=c.o,col=up?gr:rt,cx=X(i),bwk=Math.max(1,bw*0.68);x.globalAlpha=0.35;x.fillStyle=col;const vh=c.v/vmax*volH;x.fillRect(cx-bwk/2,h-padB-vh,bwk,vh);x.globalAlpha=1;
+    x.strokeStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();x.fillStyle=col;const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));x.fillRect(cx-bwk/2,y1,bwk,Math.max(1,y2-y1))});
+  // EMA
+  const cl=k0.map(c=>c.c);[[20,blue],[50,gold]].forEach(([n,col])=>{const e=KERN.ema(cl,n);x.strokeStyle=col;x.lineWidth=1.3;x.beginPath();for(let i=0;i<N;i++){const y=Y(e[i0+i]);i?x.lineTo(X(i),y):x.moveTo(X(i),y)}x.stroke()});
+  const marke=(p,col,text,dash,voll,unten)=>{if(p==null||p<lo||p>hi)return;const y=Y(p);x.strokeStyle=col;x.lineWidth=1.2;x.setLineDash(dash||[]);x.beginPath();x.moveTo(voll?0:pw*0.45,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);
+    x.font=mono(10.5,800);const tw=x.measureText(text).width+10;x.fillStyle=css("--chart-bg");x.fillRect(pw-tw-4,unten?y+3:y-17,tw,14);x.fillStyle=col;x.textAlign="right";x.textBaseline="alphabetic";x.fillText(text,pw-9,unten?y+14:y-6);
+    x.fillStyle=col;x.fillRect(pw+1,y-8,padR-2,16);x.fillStyle=css("--chart-bg");x.textAlign="left";x.textBaseline="middle";x.font=mono(10.5,800);x.fillText(fp(p),pw+6,y)};
+  // SK-Struktur
+  if(s){const pk=[["0",s.idx.z,s.P.z],["A",s.idx.a,s.P.a],["B",s.idx.b,s.P.b]];if(s.idx.c!=null)pk.push(["C",s.idx.c,s.P.c]);x.strokeStyle=pur;x.lineWidth=1.8;x.beginPath();let an=false;
+    pk.forEach(([n,i,p])=>{const ii=i-i0;if(ii<0)return;an?x.lineTo(X(ii),Y(p)):x.moveTo(X(ii),Y(p));an=true});x.stroke();
+    pk.forEach(([n,i,p])=>{const ii=i-i0;if(ii<0||p<lo||p>hi)return;const oben=(s.dir===-1)===(n==="0"||n==="B");x.fillStyle=pur;x.font=mono(11,800);x.textAlign="center";x.textBaseline="alphabetic";x.fillText("("+n+")",X(ii),Y(p)+(oben?-6:15))});
+    if(!s.aBrk)marke(s.P.a,pur,"A – Bruch = Start",[5,4],true);
+    if(s.status==="aktiv"){marke(s.tp,gr,"Ziel");marke(s.sl,rt,"Stopp E"+s.lv[s.akt].n,null,false,s.dir===1);marke(s.ein,ora,"Einstieg E"+s.lv[s.akt].n,null,false,s.dir===-1)}}
+  ord.forEach(p=>marke(p.ein,ora,"Papier-Order "+(p.dir===1?"Long":"Short"),[3,3],true));
+  meine.forEach(p=>{marke(p.tp,gr,"Papier-Ziel",[2,3],true);marke(p.sl,rt,"Papier-Stopp",[2,3],true);marke(p.ein,ink,"Papier-"+(p.dir===1?"Long":"Short"),null,true)});
+  // aktueller Kurs
+  const lp=k[N-1].c,yl=Y(lp);x.strokeStyle=mu;x.setLineDash([1,3]);x.beginPath();x.moveTo(0,yl);x.lineTo(pw,yl);x.stroke();x.setLineDash([]);x.fillStyle=ink;x.fillRect(pw+1,yl-8,padR-2,16);x.fillStyle=css("--chart-bg");x.font=mono(10.5,800);x.textAlign="left";x.textBaseline="middle";x.fillText(fp(lp),pw+6,yl);
+  // Fadenkreuz
+  if(kreuz&&kreuz.x<pw){const i=Math.max(0,Math.min(N-1,Math.round((kreuz.x-2)/bw-0.5))),c=k[i];x.strokeStyle=mu;x.lineWidth=1;x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),h-padB);x.moveTo(0,kreuz.y);x.lineTo(pw,kreuz.y);x.stroke();
+    const p=hi-(kreuz.y-6)/ph*(hi-lo);x.fillStyle=mu;x.fillRect(pw+1,kreuz.y-8,padR-2,16);x.fillStyle=css("--chart-bg");x.font=mono(10.5,800);x.textAlign="left";x.textBaseline="middle";x.fillText(fp(p),pw+6,kreuz.y);
+    const t=`${tag(c.t)} ${zeit(c.t)}  E ${fp(c.o)}  H ${fp(c.h)}  T ${fp(c.l)}  S ${fp(c.c)}`;x.font=mono(w<520?9.5:11,700);x.textAlign="left";x.textBaseline="top";const tw=x.measureText(t).width;x.fillStyle=css("--chart-bg");x.globalAlpha=0.85;x.fillRect(4,4,tw+10,17);x.globalAlpha=1;x.fillStyle=ink;x.fillText(t,9,7)}}
+(()=>{const cv=$("chart"),set=e=>{const r=cv.getBoundingClientRect();kreuz={x:e.clientX-r.left,y:e.clientY-r.top};chart()};cv.addEventListener("pointermove",set);cv.addEventListener("pointerdown",set);cv.addEventListener("pointerleave",()=>{kreuz=null;chart()})})();
+
+/* ---------- Markt ---------- */
+function markt(){const b=D.BTC||D[cfg.coins[0]]||{},bn=D.BTC?"BTC":cfg.coins[0];let L=0,S=0,n=0,usd=true;cfg.coins.forEach(c=>{const q=D[c]&&D[c].liq;if(q){L+=q.L;S+=q.S;n+=q.n;if(!q.usdOk)usd=false}});
+  const fg=M.fg,fgT=!fg?"":fg.v<25?"extreme Angst":fg.v<45?"Angst":fg.v<=55?"neutral":fg.v<=75?"Gier":"extreme Gier",fgK=!fg?"mu":fg.v<45?"rt":fg.v<=55?"mu":"gr";
+  $("mLab").textContent="OKX · Binance · Stand "+(letzterZyklus?zeit(letzterZyklus):"–");
+  let h=`<div class="zeile"><span>${bn} Spanne 24 Std.</span><b>${fp(b.lo)} – ${fp(b.hi)}</b></div>
+  <div class="zeile"><span>Stimmung${fg?" · "+esc(fg.q):""}</span><b class="${fgK}">${fg?Math.round(fg.v)+" · "+fgT:"–"}</b></div>
+  <div style="padding:8px 0 4px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>Liquidationen 4 Std.</span><b class="zahl">${n?(usd?fgr(L+S):n+" Stück"):"–"}</b></div>
+  <div class="lqbar" role="img" aria-label="Anteil Long- und Short-Liquidationen">${L+S>0?`<i style="width:${L/(L+S)*100}%;background:var(--red)"></i><i style="width:${S/(L+S)*100}%;background:var(--gold)"></i>`:""}</div>
+  <div class="mu" style="font-size:12px">${L+S>0?`<span class="rt">Longs ${Math.round(L/(L+S)*100)} %</span> · <span class="gd">Shorts ${Math.round(S/(L+S)*100)} %</span> · Stichprobe OKX, ${n} Stück`:"Keine Liquidationen in der Stichprobe"}</div></div>
+  <div class="mtab" style="margin-top:10px"><span class="k">Coin</span><span class="k r">Kurs</span><span class="k r">24 Std.</span><span class="k r">Funding</span>`+
+  cfg.coins.map(c=>{const o=D[c]||{};return`<span>${c}</span><span class="r">${fp(o.px)}</span><span class="r ${o.ch>=0?"gr":"rt"}">${fpc(o.ch,1)}</span><span class="r ${o.fund>0?"gr":o.fund<0?"rt":"mu"}">${o.fund==null?"–":fpc(o.fund*100,4)}</span>`}).join("")+`</div>`;
+  if(M.termine&&M.termine.length)h+=`<div class="lab" style="margin:14px 0 2px">Nächste Termine</div>`+M.termine.map(t=>`<div class="zeile"><span>${esc(t.titel||"")}${t.land?" · "+esc(t.land):""}</span><b>${tag(Date.parse(t.zeit))} ${zeit(Date.parse(t.zeit))}</b></div>`).join("");
+  $("markt").innerHTML=h}
+
+/* ---------- Papier-Depot ---------- */
+function kurse(){const m={};cfg.coins.forEach(c=>{if(D[c]&&D[c].px)m[c]=D[c].px});depot.pos.forEach(p=>{if(!m[p.coin])m[p.coin]=p.ein});return m}
+function depotMalen(){const ku=kurse(),s=KERN.statistik(depot,ku),el=$("depot");$("autoAn").checked=!!cfg.auto;
+  $("dLab").textContent="Spielgeld · Start "+fd(depot.start)+" · Risiko "+nf(cfg.risikoPct,1)+" % je Trade · Hebel "+nf(cfg.hebel,0)+"x";
+  let h=`<div class="kpis"><div class="kpi gross" style="grid-column:span 2"><span>Kontowert</span><b class="${s.wert>=depot.start?"gr":"rt"}">${fd(s.wert)}</b></div>
+  <div class="kpi"><span>Seit Start</span><b class="${s.mal>=1?"gr":"rt"}">${fpc((s.mal-1)*100,1)}</b></div><div class="kpi"><span>Offen</span><b class="${s.offen>=0?"gr":"rt"}">${fds(s.offen)}</b></div>
+  <div class="kpi"><span>Trades</span><b>${s.n} <small class="mu" style="font-size:12px">${s.gew}G/${s.ver}V</small></b></div><div class="kpi"><span>Trefferquote</span><b>${s.quote==null?"–":nf(s.quote,0)+" %"}</b></div>
+  <div class="kpi"><span>Profit-Faktor</span><b>${s.faktor==null?"–":nf(s.faktor,2)}</b></div><div class="kpi"><span>Max. Rückgang</span><b>${nf(s.dd,1)} %</b></div></div>
+  <canvas id="kurve" role="img" aria-label="Verlauf des Kontowerts"></canvas>`;
+  if(depot.pos.length)h+=`<div class="lab" style="margin:4px 0 6px">Offene Positionen</div>`+depot.pos.map(p=>{const px=ku[p.coin],pl=KERN.offenPnl(p,px);return`<div class="pos"><div class="o"><span class="${dirK(p.dir)}">${pf(p.dir)} ${p.coin} ${p.dir===1?"LONG":"SHORT"}</span><span class="mu">${nf(p.hebel,0)}x</span><span class="platz"></span><span class="${pl>=0?"gr":"rt"}">${fds(pl)}</span><button class="knopf klein" data-zu="${p.nr}">Schließen</button></div><div class="d">Einstieg ${fp(p.ein)} · Kurs ${fp(px)} · Stopp ${fp(p.sl)} · Ziel ${p.tp==null?"–":fp(p.tp)} · Wert ${fd(p.stueck*p.ein)} · Margin ${fd(p.margin)}${p.grund?" · "+esc(p.grund):""}</div></div>`}).join("");
+  if(depot.orders.length)h+=`<div class="lab" style="margin:4px 0 6px">Wartende Orders</div>`+depot.orders.map(p=>`<div class="pos"><div class="o"><span class="${dirK(p.dir)}">${pf(p.dir)} ${p.coin} ${p.dir===1?"LONG":"SHORT"}</span><span class="mu">Limit ${fp(p.ein)}</span><span class="platz"></span><button class="knopf klein" data-weg="${p.nr}">Löschen</button></div><div class="d">Stopp ${fp(p.sl)} · Ziel ${p.tp==null?"–":fp(p.tp)} · Risiko ${fd(p.risiko)} · Kurs jetzt ${fp(ku[p.coin])}${p.grund?" · "+esc(p.grund):""}</div></div>`).join("");
+  if(!depot.pos.length&&!depot.orders.length)h+=`<div class="leer">Keine offene Position und keine wartende Order. ${cfg.auto?"Die Automatik legt eine Order an, sobald ein Setup und der Ring zusammenpassen.":"Die Automatik ist aus – lege Trades im Rechner an."}</div>`;
+  const co=Object.entries(s.nachCoin).sort((a,b)=>b[1].pnl-a[1].pnl),mx=Math.max(1,...co.map(x=>Math.abs(x[1].pnl)));
+  if(co.length)h+=`<div class="kpis" style="margin-top:10px"><div class="kpi" style="grid-column:span 2"><span>Longs · ${s.seite.long.n}</span><b class="${s.seite.long.pnl>=0?"gr":"rt"}">${fds(s.seite.long.pnl)}</b></div><div class="kpi" style="grid-column:span 2"><span>Shorts · ${s.seite.short.n}</span><b class="${s.seite.short.pnl>=0?"gr":"rt"}">${fds(s.seite.short.pnl)}</b></div></div>
+  <div class="lab" style="margin:4px 0 6px">Ergebnis je Coin</div>`+co.map(([c,v])=>`<div class="cb"><span>${c} <small class="mu">${v.n}</small></span><span class="b"><i style="width:${Math.abs(v.pnl)/mx*100}%;background:var(${v.pnl>=0?"--green":"--red"})"></i></span><span class="w ${v.pnl>=0?"gr":"rt"}">${fds(v.pnl)}</span></div>`).join("");
+  if(s.n)h+=`<div class="lab" style="margin:12px 0 2px">Letzte Trades</div>`+depot.trades.slice(-12).reverse().map(t=>`<div class="zeile"><span><b class="${dirK(t.dir)}">${pf(t.dir)} ${t.coin}</b> · ${esc(t.art)} · ${fp(t.ein)} → ${fp(t.aus)} <span class="mu">· ${tag(t.tAus)} ${zeit(t.tAus)}</span></span><b class="${t.pnl>=0?"gr":"rt"}">${fds(t.pnl)}</b></div>`).join("");
+  el.innerHTML=h;kurveMalen(s)}
+function kurveMalen(s){const cv=$("kurve");if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
+  const pts=s.kurve.map(p=>p.v).concat([s.wert]),lo0=Math.min(...pts,depot.start),hi0=Math.max(...pts,depot.start),pad=(hi0-lo0)*0.15||depot.start*0.01,lo=lo0-pad,hi=hi0+pad,sp=hi-lo,Y=v=>8+(hi-v)/sp*(h-16),X=i=>8+i/Math.max(1,pts.length-1)*(w-16),mu=css("--ink-muted");
+  x.strokeStyle=css("--line-strong");x.setLineDash([3,4]);x.beginPath();x.moveTo(0,Y(depot.start));x.lineTo(w,Y(depot.start));x.stroke();x.setLineDash([]);
+  x.font='700 10.5px "JetBrains Mono",ui-monospace,monospace';x.fillStyle=mu;x.textBaseline=Y(depot.start)<24?"top":"bottom";x.fillText("START "+nf(depot.start,0)+" $",8,Y(depot.start)+(Y(depot.start)<24?4:-3));
+  if(pts.length<2){return}const col=s.wert>=depot.start?css("--green"):css("--red");x.strokeStyle=col;x.lineWidth=2;x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.beginPath();x.arc(X(pts.length-1),Y(s.wert),3.5,0,7);x.fillStyle=col;x.fill()}
+$("depot").addEventListener("click",e=>{const zu=e.target.closest("[data-zu]"),weg=e.target.closest("[data-weg]");
+  if(zu){const p=depot.pos.find(x=>x.nr===+zu.dataset.zu),px=p&&kurse()[p.coin];if(p&&px){const t=KERN.schliessen(depot,p,px,Date.now(),"Von Hand",cfg);logge("GESCHLOSSEN",t.coin,t.dir,"Von Hand geschlossen bei "+fp(px),t.pnl);saveDepot();alles()}}
+  if(weg){const p=depot.orders.find(x=>x.nr===+weg.dataset.weg);if(p){depot.orders=depot.orders.filter(x=>x!==p);logge("STORNO",p.coin,p.dir,"Order bei "+fp(p.ein)+" von Hand gelöscht");saveDepot();alles()}}});
+$("autoAn").addEventListener("change",e=>{cfg.auto=e.target.checked;saveCfg();logge("AUTOMATIK",sel,0,cfg.auto?"Automatik eingeschaltet":"Automatik ausgeschaltet");if(cfg.auto)cfg.coins.forEach(c=>{if(D[c]&&D[c].k)entscheide(c)});saveDepot();alles()});
+
+/* ---------- Protokoll ---------- */
+const LF={ORDER:"bl",EINSTIEG:"gd",ZIEL:"gr",STOPP:"rt",AUSLASSEN:"mu",VERPASST:"mu",WARTEN:"mu",STORNO:"mu",VORBEI:"mu",GESCHLOSSEN:"gd",AUTOMATIK:"mu",HAND:"bl"};
+function logMalen(){$("log").innerHTML=logb.length?logb.slice(0,80).map(e=>`<div class="le"><span class="t">${zeit(e.t)}</span><span class="y ${LF[e.typ]||"mu"}">${e.typ}</span><span class="x"><b class="${dirK(e.dir)}">${e.dir?pf(e.dir)+" ":""}${esc(e.c||"")}</b> ${esc(e.text)}${e.wert!=null?` <b class="${e.wert>=0?"gr":"rt"}">${fds(e.wert)}</b>`:""} <span class="mu">· ${tag(e.t)}</span></span></div>`).join(""):`<div class="leer">Noch keine Einträge. Hier steht jede Entscheidung der Automatik mit Begründung.</div>`}
+let leerT=0;$("logLeer").addEventListener("click",e=>{if(Date.now()-leerT<4000){logb=[];LS.set("signal-log",logb);e.target.textContent="Leeren";logMalen()}else{leerT=Date.now();e.target.textContent="Wirklich leeren?";setTimeout(()=>e.target.textContent="Leeren",4000)}});
+
+/* ---------- Rechner ---------- */
+const RF=["rKonto","rRisiko","rHebel","rEin","rStop","rZiel"];
+function rechnen(){const v={konto:num($("rKonto").value),risikoPct:num($("rRisiko").value),hebel:num($("rHebel").value),ein:num($("rEin").value),stop:num($("rStop").value),ziel:num($("rZiel").value),fee:cfg.fee/100};
+  LS.set("signal-rechner",RF.map(id=>$(id).value));const r=KERN.rechner(v),el=$("rErg");
+  if(!r){el.innerHTML=`<div class="leer">Trage Konto, Einstieg und Stopp ein. Liegt der Stopp unter dem Einstieg, ist es ein Long – sonst ein Short.</div>`;return null}
+  el.innerHTML=`<div class="erg"><div class="kpi"><span>Richtung</span><b class="${dirK(r.dir)}">${pf(r.dir)} ${dirT(r.dir)}</b></div><div class="kpi"><span>Stück (${esc(sel)})</span><b>${nf(r.stueck,r.stueck>=100?1:4)}</b></div><div class="kpi"><span>Positionswert</span><b>${fd(r.wert)}</b></div>
+  <div class="kpi"><span>Margin</span><b>${fd(r.margin)}</b></div><div class="kpi"><span>Verlust am Stopp</span><b class="rt">${fd(-r.risiko)}</b></div><div class="kpi"><span>Gewinn am Ziel</span><b class="gr">${r.gewinn==null?"–":fds(r.gewinn)}</b></div>
+  <div class="kpi"><span>CRV</span><b>${r.crv==null?"–":nf(r.crv,2)}</b></div><div class="kpi"><span>Liquidation ca.</span><b>${fp(r.liq)}</b></div><div class="kpi"><span>Gebühren ca.</span><b>${fd(r.gebuehr)}</b></div></div>`+
+  (r.stopVorLiq?`<div class="gut">Der Stopp (${nf(r.distPct,2)} % entfernt) greift vor der Liquidation. Höchster Hebel dafür: etwa ${nf(Math.floor(r.maxHebel),0)}x.</div>`:`<div class="warn">Achtung: Bei ${nf(v.hebel,0)}x liegt die Liquidation (${fp(r.liq)}) vor deinem Stopp. Nimm höchstens etwa ${nf(Math.max(1,Math.floor(r.maxHebel)),0)}x.</div>`)+
+  (r.marginZuHoch?`<div class="warn">Die Margin ist größer als das Konto – so groß kann die Position nicht werden.</div>`:"");return{r,v}}
+RF.forEach(id=>$(id).addEventListener("input",rechnen));
+$("rSetup").addEventListener("click",()=>{const s=D[sel]&&D[sel].sk;if(!s||s.status!=="aktiv"){$("rMeld").textContent="Für "+sel+" gibt es gerade keinen aktiven Einstieg.";return}
+  const sch=v=>String(+v.toPrecision(8)).replace(".",",");$("rEin").value=sch(s.ein);$("rStop").value=sch(s.sl);$("rZiel").value=sch(s.tp);$("rMeld").textContent="Werte von "+sel+" E"+s.lv[s.akt].n+" übernommen.";rechnen()});
+$("rDepot").addEventListener("click",()=>{$("rKonto").value=String(Math.round(KERN.stand(depot)*100)/100).replace(".",",");$("rRisiko").value=String(cfg.risikoPct).replace(".",",");$("rHebel").value=String(cfg.hebel).replace(".",",");rechnen()});
+$("rOrder").addEventListener("click",()=>{const x=rechnen(),m=$("rMeld");if(!x){m.textContent="Bitte zuerst Einstieg und Stopp eintragen.";return}
+  const px=D[sel]&&D[sel].px,markt_=$("rMarkt").checked;if(markt_&&!px){m.textContent="Noch kein Kurs für "+sel+" da.";return}
+  const ein=markt_?px:x.v.ein;if(markt_&&(x.r.dir===1?x.v.stop>=px:x.v.stop<=px)){m.textContent="Der Stopp liegt auf der falschen Seite des aktuellen Kurses.";return}
+  const o=KERN.order(depot,{coin:sel,dir:x.r.dir,ein,sl:x.v.stop,tp:isFinite(x.v.ziel)&&Math.sign(x.v.ziel-ein)===x.r.dir?x.v.ziel:null,zeit:Date.now(),markt:markt_,hand:true,grund:"Von Hand"},{risikoPct:x.v.risikoPct||cfg.risikoPct,hebel:x.v.hebel||cfg.hebel});
+  if(!o){m.textContent="Dafür reicht das freie Spielgeld nicht.";return}
+  logge("HAND",sel,x.r.dir,(markt_?"Papier-Trade sofort eröffnet bei ":"Papier-Order angelegt bei ")+fp(ein)+" · Stopp "+fp(x.v.stop)+(o.tp!=null?" · Ziel "+fp(o.tp):""));saveDepot();m.textContent="Angelegt – siehe Papier-Depot.";alles()});
+
+/* ---------- Farben ---------- */
+const FARBEN=[["auto","◐ Auto"],["light","☀ Hell"],["dark","☾ Dunkel"],["mitternacht","✦ Mitternacht"],["grau","▣ Grau"],["schwarz","● Schwarz"],["sepia","❖ Sepia"]];
+function farbe(t){try{localStorage.setItem("kompass-theme",t)}catch(e){}const a=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t;const h=document.documentElement;h.setAttribute("data-theme",a);h.setAttribute("data-wahl",t);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=css("--bg");farbMenu();alles()}
+function farbMenu(){const w=document.documentElement.getAttribute("data-wahl")||"dark";$("farbMenu").innerHTML=FARBEN.map(([id,n])=>`<button role="menuitemradio" aria-checked="${id===w}" class="${id===w?"an":""}" data-f="${id}">${n}</button>`).join("")}
+$("btnFarbe").addEventListener("click",e=>{e.stopPropagation();const auf=$("farbMenu").classList.toggle("auf");$("btnFarbe").setAttribute("aria-expanded",auf)});
+$("farbMenu").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){farbe(b.dataset.f);$("farbMenu").classList.remove("auf")}});
+document.addEventListener("click",e=>{if(!e.target.closest(".farbwahl"))$("farbMenu").classList.remove("auf")});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((document.documentElement.getAttribute("data-wahl")||"")==="auto")farbe("auto")});
+
+/* ---------- Einstellungen ---------- */
+const dlg=$("dlg"),komma=v=>String(v).replace(".",",");
+$("btnEin").addEventListener("click",()=>{$("eCoins").value=cfg.coins.join(", ");$("eSchwelle").value=cfg.schwelle;$("eCrv").value=komma(cfg.crv);$("eStart").value=komma(depot.start);$("eRisiko").value=komma(cfg.risikoPct);$("eHebel").value=komma(cfg.hebel);$("eFee").value=komma(cfg.fee);$("eMax").value=cfg.maxPos;$("eRing").value=cfg.ringPflicht?"1":"0";$("eMeld").textContent="";dlg.showModal()});
+$("eZu").addEventListener("click",()=>dlg.close());
+$("eOk").addEventListener("click",()=>{const cs=[...new Set($("eCoins").value.toUpperCase().split(/[\s,;]+/).map(s=>s.replace(/[^A-Z0-9]/g,"").replace(/USDT$/,"")).filter(Boolean))].slice(0,12);
+  if(!cs.length){$("eMeld").textContent="Bitte mindestens einen Coin eintragen.";return}
+  const z=(id,min,max,alt)=>{const v=num($(id).value);return isFinite(v)?Math.max(min,Math.min(max,v)):alt};
+  const neuC=cs.join()!==cfg.coins.join();cfg.coins=cs;cfg.schwelle=Math.round(z("eSchwelle",0,100,cfg.schwelle));cfg.crv=z("eCrv",0,50,cfg.crv);cfg.risikoPct=z("eRisiko",0.05,20,cfg.risikoPct);cfg.hebel=z("eHebel",1,125,cfg.hebel);cfg.fee=z("eFee",0,1,cfg.fee);cfg.maxPos=Math.round(z("eMax",1,20,cfg.maxPos));cfg.ringPflicht=$("eRing").value==="1";
+  const st=z("eStart",10,1e9,depot.start);if(st!==depot.start){if(depot.trades.length||depot.pos.length||depot.orders.length){$("eMeld").textContent="Das Startgeld lässt sich nur bei leerem Papier-Depot ändern. Setze es vorher zurück.";return}depot.start=st;cfg.start=st}
+  saveCfg();saveDepot();if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();if(neuC){wsStart();zyklus(true)}else alles()});
+let resT=0;$("eReset").addEventListener("click",e=>{if(Date.now()-resT<4000){const st=num($("eStart").value);depot=KERN.neuesDepot(isFinite(st)&&st>=10?st:depot.start);depot.auto={};depot.gp={};cfg.start=depot.start;saveCfg();saveDepot();logge("AUTOMATIK",sel,0,"Papier-Depot zurückgesetzt auf "+fd(depot.start));e.target.textContent="Papier-Depot zurücksetzen";$("eMeld").textContent="Papier-Depot ist zurückgesetzt.";alles()}else{resT=Date.now();e.target.textContent="Wirklich? Nochmal tippen";setTimeout(()=>e.target.textContent="Papier-Depot zurücksetzen",4000)}});
+$("eSichern").addEventListener("click",()=>{const b=new Blob([JSON.stringify({app:"signal-kompass",v:1,zeit:new Date().toISOString(),cfg,depot,log:logb},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="signal-kompass-sicherung-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$("eMeld").textContent="Sicherung wurde als Datei gespeichert."});
+$("eLaden").addEventListener("click",()=>$("eDatei").click());
+$("eDatei").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="signal-kompass"||!j.depot||!Array.isArray(j.depot.trades))throw 0;
+  depot=j.depot;depot.auto=depot.auto||{};depot.gp=depot.gp||{};if(j.cfg&&Array.isArray(j.cfg.coins))cfg=Object.assign({},STD,j.cfg);if(Array.isArray(j.log))logb=j.log;saveCfg();saveDepot();LS.set("signal-log",logb);if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();tfLeiste();wsStart();zyklus(true)}
+  catch(x){$("eMeld").textContent="Diese Datei ist keine Sicherung vom Signal-Kompass."}e.target.value=""});
+
+function quellen(){$("quellen").innerHTML=Object.entries(Q).map(([n,q])=>`<span class="${q.ok?"gr":q.f?"rt":"mu"}">${n}: ${q.ok?"✓ erreichbar":q.f?"✗ nicht erreichbar":"–"}</span>`).join("")+`<span>Kerzen und Kurse: OKX · Funding, OI: Binance/OKX</span>`}
+
+/* ===================== Start ===================== */
+(()=>{let von=false;try{von=sessionStorage.getItem("von-start")==="1"}catch(e){}
+  if(/^https:\/\/start\.kompassapps\.de/.test(document.referrer)||/[?&]von=start/.test(location.search)){von=true;try{sessionStorage.setItem("von-start","1")}catch(e){}}
+  $("zurueck").hidden=!von})();
+(()=>{const r=LS.get("signal-rechner",null);if(Array.isArray(r))RF.forEach((id,i)=>{if(r[i]!=null&&r[i]!=="")$(id).value=r[i]});else $("rKonto").value=komma(Math.round(KERN.stand(depot)*100)/100)})();
+cfg.coins.forEach(c=>D[c]={k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null});
+farbMenu();tfLeiste();rechnen();alles();
+let grT=0;addEventListener("resize",()=>{clearTimeout(grT);grT=setTimeout(()=>{ringMalen();chart();depotMalen()},150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ringMalen();chart()});
+wsStart();zyklus(true);
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
