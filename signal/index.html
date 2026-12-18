@@ -121,7 +121,7 @@ a{color:var(--blue)}
 .grp .txt{font-size:12.5px;color:var(--ink-muted)}
 </style>
 <section class="kachel l7" style="--akz:var(--gold)">
-  <div class="kt"><div><h2>Signal-Ring <button class="ib" data-info="ring" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="ringLab">5 Gruppen · Fäden zeigen zur Mitte</div></div></div>
+  <div class="kt"><div><h2>Signal-Ring <button class="ib" data-info="ring" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="ringLab">6 Gruppen · Fäden zeigen zur Mitte</div></div></div>
   <div class="ringbox">
     <canvas id="ring" width="440" height="440" role="img" aria-label="Signal-Ring: Coins mit Richtung und Punktzahl"></canvas>
     <div>
@@ -145,10 +145,32 @@ a{color:var(--blue)}
 .liste .n{font:800 13px "JetBrains Mono",ui-monospace,monospace}
 </style>
 <section class="kachel l5" style="--akz:var(--purple)">
-  <h2>SK-Setup <button class="ib" data-info="sk" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="skLab">Deine Regeln · 0 – A – B – C</div>
+  <h2>Setups <button class="ib" data-info="strategien" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="skLab">Strategie wählen</div>
+  <div class="tfs" id="strats" style="margin-bottom:10px"></div>
   <div id="setup"></div>
   <div class="lab" style="margin:14px 0 4px">Alle Coins <button class="ib" data-info="alle" aria-label="Erklärung dazu">i</button></div>
   <div class="liste" id="setups"></div>
+</section>
+
+<style>
+.flbox{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:700px){.flbox{grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);align-items:start}}
+#fluss{width:100%;max-width:400px;aspect-ratio:1.15;display:block;margin:0 auto}
+.flsatz{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;font-size:14.5px;margin-bottom:10px}
+.fltab{display:grid;grid-template-columns:54px auto auto 1fr;gap:6px 12px;font:700 12.5px "JetBrains Mono",ui-monospace,monospace;align-items:center}
+.fltab .k{color:var(--ink-muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.fltab .r{text-align:right}
+.fltab .bb{height:8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden}
+.fltab .bb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-strong)}
+.fltab .bb i{position:absolute;top:0;bottom:0;border-radius:999px}
+</style>
+<section class="kachel" style="--akz:var(--green)">
+  <div class="kt"><div><h2>Kapitalfluss <button class="ib" data-info="fluss" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="flLab">Wohin bewegt sich das Geld?</div></div><span class="platz"></span>
+    <div class="tfs" id="flFenster"><button data-w="d1">24 Std.</button><button data-w="d7">7 Tage</button></div></div>
+  <div class="flbox">
+    <canvas id="fluss" role="img" aria-label="Kapitalfluss zwischen Bitcoin, Altcoins und Stablecoins"></canvas>
+    <div id="flussX"></div>
+  </div>
 </section>
 
 <style>
@@ -163,7 +185,7 @@ a{color:var(--blue)}
   <div class="kt"><div><h2><span id="chTitel">Chart</span> <button class="ib" data-info="chart" aria-label="Erklärung dazu">i</button></h2><div class="lab" id="chLab">OKX-Perpetual</div></div><span class="platz"></span>
     <div class="tfs" id="tfs"></div><button class="ib" data-info="zeitrahmen" aria-label="Erklärung dazu">i</button></div>
   <canvas id="chart" role="img" aria-label="Kerzenchart mit SK-Punkten, Einstieg, Stopp und Ziel"></canvas>
-  <div class="legende"><span><i style="background:var(--purple)"></i>SK-Struktur 0 – A – B – C</span><span><i style="background:var(--orange)"></i>Einstieg</span><span><i style="background:var(--red)"></i>Stopp</span><span><i style="background:var(--green)"></i>Ziel</span><span><i style="background:var(--blue)"></i>EMA 20</span><span><i style="background:var(--gold)"></i>EMA 50</span><span><i style="background:var(--red)"></i>rechts: Long-Liquidationen</span><span><i style="background:var(--gold)"></i>rechts: Short-Liquidationen</span></div>
+  <div class="legende"><span><i style="background:var(--purple)"></i>Struktur der gewählten Strategie</span><span><i style="background:var(--orange)"></i>Einstieg</span><span><i style="background:var(--red)"></i>Stopp</span><span><i style="background:var(--green)"></i>Ziel</span><span><i style="background:var(--blue)"></i>EMA 20</span><span><i style="background:var(--gold)"></i>EMA 50</span><span><i style="background:var(--red)"></i>rechts: Long-Liquidationen</span><span><i style="background:var(--gold)"></i>rechts: Short-Liquidationen</span></div>
   <div class="reihe"><a class="knopf klein" id="lnLive" target="_blank" rel="noopener" href="https://chart.kompassapps.de/">Im Live-Chart öffnen ›</a><span class="mu" style="font-size:12.5px;align-self:center">Zum Zeichnen, Verschieben und für deine Indikatoren.</span></div>
 </section>
 
@@ -274,16 +296,21 @@ details.kachel summary{cursor:pointer;font:800 15px "JetBrains Mono",ui-monospac
 <details class="kachel hilfe" style="--akz:var(--blue)">
   <summary>So wird gerechnet</summary>
   <h3>Signal-Ring</h3>
-  <p>Fünf Gruppen geben je einen Wert von −100 (spricht für Short) bis +100 (spricht für Long). Die Punktzahl ist der Durchschnitt dieser Werte, die Richtung ist sein Vorzeichen.</p>
+  <p>Sechs Gruppen geben je einen Wert von −100 (spricht für Short) bis +100 (spricht für Long). Die Punktzahl ist der Durchschnitt dieser Werte, die Richtung ist sein Vorzeichen.</p>
   <ul>
     <li><b>Funding:</b> Hohes positives Funding heißt, die Long-Seite ist voll – das zählt gegen Long. Negatives Funding zählt gegen Short.</li>
     <li><b>Open Interest:</b> Steigt das OI mit dem Kurs, kommen neue Longs. Steigt es bei fallendem Kurs, kommen neue Shorts. Verglichen werden die letzten rund 4 Stunden.</li>
     <li><b>Liquidationen:</b> Werden vor allem Longs liquidiert, ist das Verkaufsdruck, bei Shorts Kaufdruck. Grundlage ist eine Stichprobe von OKX (höchstens die 100 letzten je Coin, letzte 4 Stunden).</li>
     <li><b>Orderbuch:</b> Kauf- gegen Verkaufsaufträge im Bereich von 1 % um den Kurs, dazu der Anteil der Marktkäufe.</li>
     <li><b>Momentum:</b> EMA 20 gegen EMA 50, RSI und die letzten vier Kerzen im gewählten Zeitrahmen.</li>
+    <li><b>Höherer Zeitrahmen:</b> Trend auf 4 Stunden und auf Tagesbasis.</li>
   </ul>
   <h3>SK-Setup</h3>
   <p>Gesucht wird deine Struktur 0 – A – B: Punkt 0 ist ein höheres Hoch (Long: tieferes Tief), B muss mindestens 50 % von 0→A zurücklaufen. Erst wenn A per Schlusskurs gebrochen ist, gibt es Einstiege. Die Einstiege E1 bis E4 liegen bei 50 / 55,9 / 61,8 / 66,7 % der Korrektur von C zurück zu B, der Stopp jeweils auf dem nächsten Level (bei E4 auf 78,6 %). Ziel 1 ist B plus 161,8 % der Strecke 0→A. Nach dem Ziel wird die Gesamtkorrektur 0→C gerechnet. Ein Kurs über Punkt 0 macht die Struktur ungültig.</p>
+  <h3>Weitere Strategien</h3>
+  <p><b>Goldene Zone:</b> Einstieg bei 61,8 % Rücklauf der letzten Bewegung, Stopp am Start, Ziel am Ende der Bewegung. <b>Liquiditäts-Sweep:</b> Eine Kerze holt ein altes Hoch oder Tief ab und schließt zurück – Einstieg am Schlusskurs, Stopp am Extrem der Kerze, Ziel am nächsten Wendepunkt. <b>Volumenprofil:</b> Der Kurs kehrt von außen in den Wertbereich zurück – Ziel ist der POC. Jede Strategie wird im Papier-Depot getrennt ausgewertet.</p>
+  <h3>Kapitalfluss</h3>
+  <p>Verglichen wird, wie stark jeder Coin gegen Bitcoin läuft (24 Stunden oder 7 Tage), dazu der Bitcoin-Anteil, der Stablecoin-Anteil und die Stablecoin-Menge. Das sind Ableitungen aus Kursen und Marktanteilen, keine gemessenen Geldströme.</p>
   <h3>Papier-Depot</h3>
   <p>Mit eingeschalteter Automatik legt das Depot für jedes aktive Setup eine Schein-Order auf den aktuellen Einstieg – aber nur, wenn der Ring in dieselbe Richtung zeigt und die Punktzahl über deiner Schwelle liegt. Jede Order riskiert den eingestellten Anteil des Kontos. Gebühren werden abgezogen, Funding-Zahlungen nicht. Liegen Stopp und Ziel in derselben Kerze, zählt der Stopp.</p>
   <p>Die Seite rechnet nur, solange sie offen ist. Beim nächsten Öffnen holt sie die Zwischenzeit mit Kerzen nach (5-Minuten-Kerzen bis etwa einen Tag zurück, danach gröber). Der Ring wird in dieser Zeit nicht nachgerechnet.</p>
@@ -314,7 +341,7 @@ dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
 <dialog id="dlg">
   <h2>Einstellungen</h2>
   <div class="form">
-    <div class="feld breit"><label for="eCoins">Coins (Kürzel mit Komma)</label><input id="eCoins" autocapitalize="characters"><small>Es gehen alle USDT-Perpetuals von OKX, zum Beispiel BTC, ETH, SOL.</small></div>
+    <div class="feld breit"><label for="eCoins">Coins (Kürzel mit Komma)</label><input id="eCoins" autocapitalize="characters"><small>Es gehen alle USDT-Perpetuals von OKX. BTC muss für den Kapitalfluss dabei sein.</small></div>
     <div class="feld"><label for="eSchwelle">Schwelle Punktzahl</label><input id="eSchwelle" inputmode="numeric"></div>
     <div class="feld"><label for="eCrv">Mindest-CRV</label><input id="eCrv" inputmode="decimal"></div>
     <div class="feld"><label for="eStart">Startgeld ($)</label><input id="eStart" inputmode="decimal"></div>
@@ -322,6 +349,7 @@ dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
     <div class="feld"><label for="eHebel">Hebel (x)</label><input id="eHebel" inputmode="decimal"></div>
     <div class="feld"><label for="eFee">Gebühr je Seite (%)</label><input id="eFee" inputmode="decimal"></div>
     <div class="feld"><label for="eMax">Höchstens offene Trades</label><input id="eMax" inputmode="numeric"></div>
+    <div class="feld breit"><label for="eStrat">Strategien der Automatik</label><div id="eStrat" style="display:flex;flex-wrap:wrap;gap:4px 16px"></div></div>
     <div class="feld"><label for="eRing">Ring muss zustimmen</label><select id="eRing"><option value="1">Ja</option><option value="0">Nein, nur SK-Regeln</option></select></div>
   </div>
   <div class="reihe">
@@ -349,16 +377,20 @@ dialog small{color:var(--ink-muted);display:block;margin-top:3px;font-size:12px}
 const $=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TF={"5m":{ms:3e5,okx:"5m",piv:3,lab:"5 Min."},"15m":{ms:9e5,okx:"15m",piv:3,lab:"15 Min."},"1h":{ms:36e5,okx:"1H",piv:7,lab:"1 Std."},"4h":{ms:144e5,okx:"4H",piv:14,lab:"4 Std."},"1d":{ms:864e5,okx:"1Dutc",piv:12,lab:"1 Tag"}};
-const STD={coins:["BTC","ETH","SOL","XRP","DOGE","SUI","BNB","HYPE"],tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true,ind:{ema:1,vol:1,sk:1,liq:1}};
+const ALT8="BTC,ETH,SOL,XRP,DOGE,SUI,BNB,HYPE",SN={sk:"SK-System",gz:"Goldene Zone",sw:"Liquiditäts-Sweep",vp:"Volumenprofil"},SKZ={sk:"SK",gz:"GZ",sw:"SWEEP",vp:"VP",hand:"HAND"};
+const STD={coins:["BTC","ETH","SOL","BNB","XRP"],strat:{sk:1,gz:1,sw:1,vp:1},tf:"15m",schwelle:35,crv:1.5,start:1000,risikoPct:1,hebel:10,fee:0.05,maxPos:3,ringPflicht:true,auto:true,ind:{ema:1,vol:1,sk:1,liq:1}};
 let cfg=Object.assign({},STD,LS.get("signal-cfg",{}));
-if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(!cfg.ind||typeof cfg.ind!=="object")cfg.ind=Object.assign({},STD.ind);if(!TF[cfg.tf])cfg.tf="15m";
+if(!Array.isArray(cfg.coins)||!cfg.coins.length)cfg.coins=STD.coins.slice();if(cfg.coins.join()===ALT8)cfg.coins=STD.coins.slice();if(!cfg.strat||typeof cfg.strat!=="object")cfg.strat=Object.assign({},STD.strat);if(!TF[cfg.tf])cfg.tf="15m";
 let depot=LS.get("signal-depot",null);if(!depot||!Array.isArray(depot.trades))depot=KERN.neuesDepot(cfg.start);
 depot.auto=depot.auto||{};depot.gp=depot.gp||{};
 let logb=LS.get("signal-log",[]);
 let sel=LS.get("signal-sel",cfg.coins[0]);if(!cfg.coins.includes(sel))sel=cfg.coins[0];
+let selS=LS.get("signal-strat","sk");if(!SN[selS])selS="sk";
+const sAkt=(c,st)=>{const o=D[c];return o&&o.st?o.st[st||selS]:null},sOf=x=>x.strat||(x.hand?"hand":"sk");
 const D={};                       // Daten je Coin
 const M={fg:null,termine:null};   // Markt allgemein
-const Q={OKX:{ok:0,f:0},Binance:{ok:0,f:0},Stimmung:{ok:0,f:0},Termine:{ok:0,f:0}};
+const Q={OKX:{ok:0,f:0},Binance:{ok:0,f:0},Stimmung:{ok:0,f:0},Termine:{ok:0,f:0},Marktanteile:{ok:0,f:0},Stablecoins:{ok:0,f:0}};
+const F={g:null,stable:null,snap:LS.get("signal-dom",[]),fenster:LS.get("signal-fenster","d1"),t:0};
 let letzterZyklus=0,zyklusNr=0,laeuft=false,wsAuf=false;
 const saveDepot=()=>LS.set("signal-depot",depot),saveCfg=()=>LS.set("signal-cfg",cfg);
 
@@ -427,6 +459,14 @@ async function ldStimmung(){
 function termine(j){const jetzt=Date.now();return(j.kalender||[]).filter(x=>x.wichtig&&Date.parse(x.zeit)>jetzt-36e5).sort((a,b)=>Date.parse(a.zeit)-Date.parse(b.zeit)).slice(0,3)}
 async function ldTermine(){if(M.termine)return;try{const j=await gj("https://scanner.kompassapps.de/data/morgenroutine.json","Termine",15000);M.termine=termine(j);if(!M.fg&&j.fg)M.fg={v:+j.fg.wert,q:"Aktienmarkt (CNN)"}}catch(e){}}
 
+async function ldHTF(c){const o=D[c];await Promise.allSettled([ldKerzen(c,"4h",100).then(k=>{if(k&&k.length>20)o.k4=k}),ldKerzen(c,"1d",60).then(k=>{if(k&&k.length>20)o.k1=k})])}
+async function ldFluss(){F.t=Date.now();
+  try{const j=await gj("https://api.coingecko.com/api/v3/global","Marktanteile",15000),d=j.data,p=d.market_cap_percentage;
+    F.g={btc:+p.btc,eth:+p.eth,stable:(+p.usdt||0)+(+p.usdc||0),ges:+d.total_market_cap.usd,ges24:+d.market_cap_change_percentage_24h_usd};
+    const l=F.snap[F.snap.length-1];if(!l||Date.now()-l.t>36e5){F.snap.push({t:Date.now(),btc:F.g.btc,stable:F.g.stable});F.snap=F.snap.filter(x=>Date.now()-x.t<9*864e5);LS.set("signal-dom",F.snap)}}catch(e){}
+  try{const a=await gj("https://stablecoins.llama.fi/stablecoincharts/all","Stablecoins",30000),v=x=>(x.totalCirculatingUSD||{}).peggedUSD||0;
+    if(Array.isArray(a)&&a.length>8){const n=v(a[a.length-1]),d1=v(a[a.length-2]),d7=v(a[a.length-8]);F.stable={jetzt:n,d1:d1?(n/d1-1)*100:null,d7:d7?(n/d7-1)*100:null}}}catch(e){}}
+
 /* ---------- Live-Kurse (OKX) ---------- */
 let ws=null,wsT=null,wsPing=null;
 function wsStart(){try{if(ws){ws.onclose=null;ws.close()}}catch(e){}clearInterval(wsPing);
@@ -442,36 +482,42 @@ function aufKurs(c,px,t){const o=D[c];o.px=px;o.pxT=t;const k=o.k;
   if(Date.now()-malT>1000&&!druck){malT=Date.now();coinsLeiste();depotMalen();if(c===sel)chart()}}
 
 /* ===================== Auswertung ===================== */
-function auswerten(c){const o=D[c],k=o.k;if(!k||k.length<30){o.g={};o.ring={dir:0,punkte:0,einig:0,n:0};o.sk=null;return}
+function auswerten(c){const o=D[c],k=o.k;if(!k||k.length<30){o.g={};o.ring={dir:0,punkte:0,einig:0,n:0};o.sk=null;o.st={};return}
   const n=Math.max(1,Math.round(4*36e5/TF[cfg.tf].ms)),alt=k[Math.max(0,k.length-1-n)].c,kursPct=(k[k.length-1].c/alt-1)*100;
-  o.g={funding:KERN.gFunding(o.fund,o.fundH||8),oi:KERN.gOI(o.oiPct,kursPct),liq:o.liq?KERN.gLiq(o.liq.L,o.liq.S,o.liq.n):null,buch:KERN.gBuch(o.buch?o.buch.bid:0,o.buch?o.buch.ask:0,o.taker==null?null:o.taker),mom:KERN.gMomentum(k)};
-  o.ring=KERN.ring(o.g);try{o.sk=KERN.skSetup(k,TF[cfg.tf].piv)}catch(e){o.sk=null}}
+  o.g={funding:KERN.gFunding(o.fund,o.fundH||8),oi:KERN.gOI(o.oiPct,kursPct),liq:o.liq?KERN.gLiq(o.liq.L,o.liq.S,o.liq.n):null,buch:KERN.gBuch(o.buch?o.buch.bid:0,o.buch?o.buch.ask:0,o.taker==null?null:o.taker),mom:KERN.gMomentum(k),htf:KERN.gHTF(o.k4,o.k1)};
+  o.ring=KERN.ring(o.g);const L=TF[cfg.tf].piv,ver=f=>{try{return f()}catch(e){return null}};
+  o.sk=ver(()=>KERN.skSetup(k,L));o.st={sk:o.sk,gz:ver(()=>KERN.stGZ(k,L)),sw:ver(()=>KERN.stSweep(k,L)),vp:ver(()=>KERN.stVP(k))};
+  if(o.k4&&o.k4.length>43){const c4=o.k4,n4=c4.length;o.perf={d1:(c4[n4-1].c/c4[n4-7].c-1)*100,d7:(c4[n4-1].c/c4[n4-43].c-1)*100}}}
 function logge(typ,c,dir,text,wert){logb.unshift({t:Date.now(),typ,c,dir,text,wert:wert==null?null:wert});if(logb.length>250)logb.length=250;LS.set("signal-log",logb)}
 function ereignisse(ev){ev.forEach(e=>{
-  if(e.typ==="ein")logge("EINSTIEG",e.p.coin,e.p.dir,"Order ausgelöst bei "+fp(e.p.ein)+" · Stopp "+fp(e.p.sl)+(e.p.tp!=null?" · Ziel "+fp(e.p.tp):""));
-  else logge(e.typ==="ziel"?"ZIEL":"STOPP",e.t.coin,e.t.dir,(e.typ==="ziel"?"Ziel erreicht bei ":"Stopp ausgelöst bei ")+fp(e.t.aus),e.t.pnl)})}
-function storno(c,grund,behalte){const weg=depot.orders.filter(x=>x.coin===c&&!x.hand&&x.id!==behalte);if(!weg.length)return;
-  depot.orders=depot.orders.filter(x=>!weg.includes(x));weg.forEach(x=>logge("STORNO",c,x.dir,"Order bei "+fp(x.ein)+" gelöscht – "+grund))}
-// Entscheidung der Automatik für einen Coin (einmal je Runde)
-function entscheide(c){if(!cfg.auto)return;const o=D[c],s=o.sk,r=o.ring,m=depot.auto[c]=depot.auto[c]||{};
+  if(e.typ==="ein")logge("EINSTIEG",e.p.coin,e.p.dir,SKZ[sOf(e.p)]+": Order ausgelöst bei "+fp(e.p.ein)+" · Stopp "+fp(e.p.sl)+(e.p.tp!=null?" · Ziel "+fp(e.p.tp):""));
+  else logge(e.typ==="ziel"?"ZIEL":"STOPP",e.t.coin,e.t.dir,SKZ[sOf(e.t)]+": "+(e.typ==="ziel"?"Ziel erreicht bei ":"Stopp ausgelöst bei ")+fp(e.t.aus),e.t.pnl)})}
+function storno(c,st,grund,behalte){const weg=depot.orders.filter(x=>x.coin===c&&!x.hand&&sOf(x)===st&&x.id!==behalte);if(!weg.length)return;
+  depot.orders=depot.orders.filter(x=>!weg.includes(x));weg.forEach(x=>logge("STORNO",c,x.dir,SKZ[st]+": Order bei "+fp(x.ein)+" gelöscht – "+grund))}
+// Entscheidung der Automatik für einen Coin und eine Strategie (einmal je Runde)
+function entscheide(c){if(!cfg.auto)return;Object.keys(SN).forEach(st=>{if(cfg.strat[st])entscheideS(c,st);else storno(c,st,"Strategie ist ausgeschaltet")})}
+function entscheideS(c,st){const o=D[c],s=o.st?o.st[st]:null,r=o.ring,mk=c+"|"+st,m=depot.auto[mk]=depot.auto[mk]||{},V=SKZ[st]+": ";
   const einmal=(k,fn)=>{if(m.letzt!==k){m.letzt=k;fn()}};
-  if(!s){storno(c,"Struktur aufgelöst");einmal("keins",()=>{});return}
-  const art=s.dir===1?"Long":"Short";
-  if(s.status==="warten"){storno(c,"neue Struktur");einmal(s.id+"|w",()=>logge("WARTEN",c,s.dir,"SK-"+art+" erkannt (B bei "+Math.round(s.bPct*100)+" %) – warten auf Bruch von A bei "+fp(s.P.a)));return}
-  if(s.status==="durch"){storno(c,"alle Einstiege durch");einmal(s.id+"|d",()=>logge("VORBEI",c,s.dir,"Alle Einstiege getestet und Stopp von E4 erreicht"));return}
-  const e=s.lv[s.akt],key=s.id+"|E"+e.n+"|"+cfg.tf;storno(c,"Struktur hat sich geändert",key);
-  if(depot.pos.some(x=>x.coin===c)||depot.orders.some(x=>x.coin===c&&x.id===key))return;
+  if(!s||!s.dir){storno(c,st,"Setup aufgelöst");m.letzt="keins";return}
+  const art=s.dir===1?"Long":"Short";let ein=s.ein,sl=s.sl,tp=s.tp,key=s.id+"|"+cfg.tf,was=SN[st],kurz="";
+  if(st==="sk"){
+    if(s.status==="warten"){storno(c,st,"neue Struktur");einmal(s.id+"|w",()=>logge("WARTEN",c,s.dir,V+art+" erkannt (B bei "+Math.round(s.bPct*100)+" %) – warten auf Bruch von A bei "+fp(s.P.a)));return}
+    if(s.status==="durch"){storno(c,st,"alle Einstiege durch");einmal(s.id+"|d",()=>logge("VORBEI",c,s.dir,V+"Alle Einstiege getestet und Stopp von E4 erreicht"));return}
+    const e=s.lv[s.akt];ein=e.ep;sl=e.sl;key=s.id+"|E"+e.n+"|"+cfg.tf;kurz="E"+e.n+" ";was="SK "+s.zone+" E"+e.n}
+  else if(s.status!=="aktiv"){storno(c,st,"Einstieg ist nicht mehr offen");return}
+  storno(c,st,"Setup hat sich geändert",key);
+  if(depot.pos.some(x=>x.coin===c&&sOf(x)===st)||depot.orders.some(x=>x.coin===c&&x.id===key))return;
   m.fertig=m.fertig||[];if(m.fertig.includes(key))return;
-  if(s.laeuft4){einmal(key+"|v",()=>logge("VERPASST",c,s.dir,"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen"));return}
-  if(s.crv==null||s.crv<cfg.crv){einmal(key+"|c",()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": Chance/Risiko "+(s.crv==null?"–":nf(s.crv,1))+" unter "+nf(cfg.crv,1)));return}
+  if(st==="sk"&&s.laeuft4){einmal(key+"|v",()=>logge("VERPASST",c,s.dir,V+"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen"));return}
+  if(s.crv==null||s.crv<cfg.crv){einmal(key+"|c",()=>logge("AUSLASSEN",c,s.dir,V+kurz+"bei "+fp(ein)+": Chance/Risiko "+(s.crv==null?"–":nf(s.crv,1))+" unter "+nf(cfg.crv,1)));return}
   if(cfg.ringPflicht){
-    if(r.dir!==s.dir){einmal(key+"|r"+r.dir,()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": Ring zeigt "+(r.dir?"die Gegenrichtung":"keine Richtung")+" ("+r.punkte+" Punkte)"));return}
-    if(r.punkte<cfg.schwelle){einmal(key+"|p",()=>logge("AUSLASSEN",c,s.dir,"E"+e.n+" bei "+fp(e.ep)+": "+r.punkte+" Punkte, Schwelle ist "+cfg.schwelle));return}}
-  if(depot.pos.length+depot.orders.length>=cfg.maxPos){einmal(key+"|m",()=>logge("AUSLASSEN",c,s.dir,"Schon "+cfg.maxPos+" Trades offen"));return}
-  const x=KERN.order(depot,{coin:c,dir:s.dir,ein:e.ep,sl:e.sl,tp:s.tp,id:key,zeit:Date.now(),punkte:r.punkte,tf:cfg.tf,grund:"SK "+s.zone+" E"+e.n+" · "+TF[cfg.tf].lab},cfg);
-  if(!x){einmal(key+"|g",()=>logge("AUSLASSEN",c,s.dir,"Kein freies Spielgeld für die Margin"));return}
+    if(r.dir!==s.dir){einmal(key+"|r"+r.dir,()=>logge("AUSLASSEN",c,s.dir,V+kurz+"bei "+fp(ein)+": Ring zeigt "+(r.dir?"die Gegenrichtung":"keine Richtung")+" ("+r.punkte+" Punkte)"));return}
+    if(r.punkte<cfg.schwelle){einmal(key+"|p",()=>logge("AUSLASSEN",c,s.dir,V+kurz+"bei "+fp(ein)+": "+r.punkte+" Punkte, Schwelle ist "+cfg.schwelle));return}}
+  if(depot.pos.concat(depot.orders).filter(x=>sOf(x)===st).length>=cfg.maxPos){einmal(key+"|m",()=>logge("AUSLASSEN",c,s.dir,V+"Schon "+cfg.maxPos+" Trades dieser Strategie offen"));return}
+  const x=KERN.order(depot,{coin:c,dir:s.dir,ein,sl,tp,id:key,zeit:Date.now(),punkte:r.punkte,tf:cfg.tf,strat:st,grund:was+" · "+TF[cfg.tf].lab},cfg);
+  if(!x){einmal(key+"|g",()=>logge("AUSLASSEN",c,s.dir,V+"Kein freies Spielgeld für die Margin"));return}
   m.fertig.push(key);if(m.fertig.length>30)m.fertig.shift();m.letzt=key+"|o";
-  logge("ORDER",c,s.dir,art+"-Limit E"+e.n+" bei "+fp(e.ep)+" · Stopp "+fp(e.sl)+" · Ziel "+fp(s.tp)+" · Ring "+r.punkte+" · CRV "+nf(s.crv,1))}
+  logge("ORDER",c,s.dir,V+art+"-Limit "+kurz+"bei "+fp(ein)+" · Stopp "+fp(sl)+" · Ziel "+fp(tp)+" · Ring "+r.punkte+" · CRV "+nf(s.crv,1))}
 // Zeit nachholen, in der die Seite zu war
 async function nachholen(c){const offen=depot.orders.some(x=>x.coin===c)||depot.pos.some(x=>x.coin===c);if(!offen)return;
   const seit=depot.gp[c]||Math.min(...depot.orders.concat(depot.pos).filter(x=>x.coin===c).map(x=>x.tEin||x.zeit)),luecke=Date.now()-seit;if(luecke<3*6e4)return;
@@ -480,18 +526,18 @@ async function nachholen(c){const offen=depot.orders.some(x=>x.coin===c)||depot.
 
 /* ===================== Ablauf ===================== */
 async function zyklus(alles_){if(laeuft)return;laeuft=true;zyklusNr++;const langsam=alles_||zyklusNr%2===1;$("btnNeu").disabled=true;
-  try{cfg.coins.forEach(c=>D[c]=D[c]||{k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null});
-    await Promise.allSettled([ldTicker(),ldFunding(),langsam?ldCtVal():0]);
+  try{cfg.coins.forEach(c=>D[c]=D[c]||{k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null,st:{}});const htf=alles_||zyklusNr%5===1;
+    await Promise.allSettled([ldTicker(),ldFunding(),langsam?ldCtVal():0,Date.now()-F.t>6e5?ldFluss():0]);
     await pool(cfg.coins,async c=>{const o=D[c];
       const auf=[ldKerzen(c,cfg.tf).then(k=>{if(k&&k.length)o.k=k}).catch(()=>{}),ldBuch(c)];
-      if(langsam)auf.push(ldOI(c),ldTaker(c),ldLiq(c));await Promise.allSettled(auf);
+      if(langsam)auf.push(ldOI(c),ldTaker(c),ldLiq(c));if(htf||!o.k4)auf.push(ldHTF(c));await Promise.allSettled(auf);
       if(o.k&&o.k.length&&!wsAuf)o.px=o.px||o.k[o.k.length-1].c;
       await nachholen(c);auswerten(c);entscheide(c)},3);
     if(alles_||zyklusNr%30===0){M.termine=null;await Promise.allSettled([ldStimmung(),ldTermine()])}
     if(!M.termine)ldTermine().then(markt);
     letzterZyklus=Date.now();saveDepot()}
   finally{laeuft=false;$("btnNeu").disabled=false;alles()}}
-function alles(){kopf();coinsLeiste();ringMalen();gruppen();setup();setups();chart();markt();depotMalen();logMalen();quellen()}
+function alles(){kopf();coinsLeiste();ringMalen();gruppen();stratLeiste();setup();setups();flussMalen();chart();markt();depotMalen();logMalen();quellen()}
 setInterval(()=>{if(!document.hidden&&Date.now()-letzterZyklus>58000)zyklus()},5000);
 setInterval(()=>{if(!wsAuf&&!document.hidden)ldTicker().then(()=>{cfg.coins.forEach(c=>{const o=D[c];if(o&&o.px)aufKurs(c,o.px,Date.now())})}).catch(()=>{})},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-letzterZyklus>58000)zyklus()});
@@ -506,7 +552,7 @@ $("coins").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(
 function waehle(c){sel=c;LS.set("signal-sel",c);zoom=null;alles()}
 
 /* ---------- Signal-Ring ---------- */
-const GF={funding:"--gold",oi:"--orange",liq:"--red",buch:"--blue",mom:"--purple"};
+const GF={funding:"--gold",oi:"--orange",liq:"--red",buch:"--blue",mom:"--purple",htf:"--green"};
 let ringGeo=[];
 function ringMalen(){const cv=$("ring"),w=cv.clientWidth||440,dpr=Math.min(2,devicePixelRatio||1);cv.width=cv.height=w*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,w);
   const cx=w/2,cy=w/2,R=w*0.385,r0=w*0.16,n=cfg.coins.length,ink=css("--ink"),mu=css("--ink-muted"),line=css("--line"),gr=css("--green"),rt=css("--red"),panel=css("--panel"),gold=css("--gold");
@@ -519,7 +565,7 @@ function ringMalen(){const cv=$("ring"),w=cv.clientWidth||440,dpr=Math.min(2,dev
     if(rg.n&&rg.dir&&(!best||rg.punkte>best.p))best={c,p:rg.punkte,dir:rg.dir,a};
     // Fäden: je Gruppe ein Faden vom Coin zur Mitte, Farbe = Richtung, Stärke = Gewicht
     KERN.GRUPPEN.forEach(([id],gi)=>{const g=o.g&&o.g[id];if(!g)return;const st=Math.abs(g.v);if(st<0.04)return;
-      const off=(gi-2)*0.085,ex=cx+Math.cos(a+off*1.6)*r0,ey=cy+Math.sin(a+off*1.6)*r0,mx=cx+Math.cos(a+off*3)*R*0.62,my=cy+Math.sin(a+off*3)*R*0.62;
+      const off=(gi-(KERN.GRUPPEN.length-1)/2)*0.07,ex=cx+Math.cos(a+off*1.6)*r0,ey=cy+Math.sin(a+off*1.6)*r0,mx=cx+Math.cos(a+off*3)*R*0.62,my=cy+Math.sin(a+off*3)*R*0.62;
       x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(mx,my,ex,ey);x.strokeStyle=g.v>0?gr:rt;x.globalAlpha=(c===sel?0.35:0.14)+st*(c===sel?0.65:0.4);x.lineWidth=(c===sel?1.2:0.8)+st*2.2;x.stroke();x.globalAlpha=1});
     const col=rg.dir===1?gr:rg.dir===-1?rt:mu,rad=Math.max(21,w*0.072);
     x.beginPath();x.arc(px,py,rad,0,7);x.fillStyle=panel;x.fill();x.lineWidth=c===sel?3:1.5;x.strokeStyle=c===sel?gold:col;x.stroke();
@@ -533,29 +579,41 @@ function ringMalen(){const cv=$("ring"),w=cv.clientWidth||440,dpr=Math.min(2,dev
   else{x.fillStyle=mu;x.font=mono(Math.max(10,w*0.028),700);x.textAlign="center";x.textBaseline="middle";x.fillText(letzterZyklus?"KEIN SIGNAL":"LADE …",cx,cy)}}
 $("ring").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let b=null,bd=1e9;ringGeo.forEach(g=>{const d=Math.hypot(g.x-px,g.y-py);if(d<bd){bd=d;b=g}});if(b&&bd<60)waehle(b.c)});
 function gruppen(){const o=D[sel]||{},r=o.ring||{n:0};
-  $("ringLab").textContent=cfg.coins.length+" Coins · 5 Gruppen · gewählt: "+sel;
+  $("ringLab").textContent=cfg.coins.length+" Coins · "+KERN.GRUPPEN.length+" Gruppen · gewählt: "+sel;
   $("pZahl").textContent=r.n?r.punkte:"–";$("pZahl").className="z mono "+dirK(r.dir);
   $("pText").innerHTML=r.n?`<b class="${dirK(r.dir)}">${pf(r.dir)} ${dirT(r.dir)}</b> · ${r.dir?r.einig+" von "+r.n+" Gruppen einig":"keine klare Richtung"}<br>Schwelle: ${cfg.schwelle} Punkte`:"Noch keine Daten";
   $("gruppen").innerHTML=KERN.GRUPPEN.map(([id,name])=>{const g=o.g&&o.g[id];if(!g)return`<div class="grp"><div class="o"><span>${name} ${ib(id)}</span><span class="mu">keine Daten</span></div><div class="balken"></div></div>`;
     const p=Math.round(g.v*100),b=Math.abs(g.v)*50;return`<div class="grp"><div class="o"><span style="color:var(${GF[id]})">${name} ${ib(id)}</span><span class="${p>0?"gr":p<0?"rt":"mu"}">${p>0?"+":p<0?"−":""}${Math.abs(p)}</span></div><div class="balken"><i style="${g.v>=0?"left:50%":"right:50%"};width:${b}%;background:var(${g.v>=0?"--green":"--red"})"></i></div><div class="txt">${esc(g.t)}</div></div>`}).join("")}
 
 /* ---------- SK-Setup ---------- */
-function urteil(c){const o=D[c]||{},s=o.sk,r=o.ring||{};if(!s||s.status!=="aktiv")return null;
-  if(s.laeuft4)return{k:"mu",t:"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen."};
+function urteil(c,st){st=st||selS;const o=D[c]||{},s=sAkt(c,st),r=o.ring||{};if(!s||!s.dir)return null;
+  if(s.status==="laeuft")return{k:"mu",t:"Der Kurs ist schon in der Zone – Einstieg nicht mehr offen."};if(s.status!=="aktiv")return null;
+  if(st==="sk"&&s.laeuft4)return{k:"mu",t:"Einstieg E4 ist schon gelaufen – nicht hinterherlaufen."};
   if(s.crv!=null&&s.crv<cfg.crv)return{k:"mu",t:"Chance/Risiko "+nf(s.crv,1)+" liegt unter deinem Mindestwert "+nf(cfg.crv,1)+"."};
   if(r.dir!==s.dir)return{k:"rt",t:"Ring "+(r.dir?"zeigt die Gegenrichtung":"zeigt keine Richtung")+" ("+r.punkte+" Punkte) – Setup wird ausgelassen."};
   if(r.punkte<cfg.schwelle)return{k:"gd",t:"Ring stimmt zu, aber nur "+r.punkte+" Punkte (Schwelle "+cfg.schwelle+")."};
   return{k:"gr",t:"Ring stimmt zu: "+r.punkte+" Punkte, "+r.einig+" von "+r.n+" Gruppen einig."}}
-function setup(){const o=D[sel]||{},s=o.sk,el=$("setup");$("skLab").textContent=sel+" · "+TF[cfg.tf].lab+" · Pivot "+TF[cfg.tf].piv;
-  if(!s){el.innerHTML=`<div class="leer">${o.k?"Keine gültige SK-Struktur im Zeitrahmen "+TF[cfg.tf].lab+".":"Noch keine Kerzen geladen."}</div>`;return}
-  const k=dirK(s.dir);let h=`<div><span class="pille ${k}">${pf(s.dir)} SK-${s.dir===1?"LONG":"SHORT"}</span> <span style="font-size:13.5px;color:var(--ink-soft)">${esc(s.text)}</span></div>
+function stratLeiste(){$("strats").innerHTML=Object.keys(SN).map(st=>{const s=sAkt(sel,st),da=s&&s.dir&&s.status==="aktiv";return`<button data-s="${st}" class="${st===selS?"an":""}" aria-pressed="${st===selS}">${SN[st]}${da?" ●":""}</button>`}).join("")+ib(selS)}
+$("strats").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;selS=b.dataset.s;LS.set("signal-strat",selS);stratLeiste();setup();setups();chart()});
+function setup(){const o=D[sel]||{},s=sAkt(sel),el=$("setup");$("skLab").textContent=sel+" · "+TF[cfg.tf].lab+" · "+SN[selS]+(cfg.strat[selS]?"":" (Automatik aus)");
+  if(!s){el.innerHTML=`<div class="leer">${o.k?"Kein Setup für "+SN[selS]+" im Zeitrahmen "+TF[cfg.tf].lab+".":"Noch keine Kerzen geladen."}</div>`;return}
+  const k=dirK(s.dir);let h="";
+  if(selS==="sk"){h=`<div><span class="pille ${k}">${pf(s.dir)} SK-${s.dir===1?"LONG":"SHORT"}</span> <span style="font-size:13.5px;color:var(--ink-soft)">${esc(s.text)}</span></div>
   <div class="sk"><div><span>Punkt 0 ${ib("punkt0")}</span><b>${fp(s.P.z)}</b></div><div><span>Punkt A</span><b>${fp(s.P.a)}</b></div><div><span>Punkt B (${Math.round(s.bPct*100)} %)</span><b>${fp(s.P.b)}</b></div><div><span>Punkt C</span><b>${s.P.c==null?"–":fp(s.P.c)}</b></div>
   <div><span>Ziel 1 (161,8 %) ${ib("ziel")}</span><b class="gr">${fp(s.tp1)}${s.goal?" ✓":""}</b></div><div><span>Ziel 2 (200 %)</span><b class="gr">${fp(s.tp2)}</b></div></div>`;
   if(s.lv){h+=`<div class="lvl"><span class="k">Level ${s.zone} ${ib("level")}</span><span class="k">Einstieg</span><span class="k">Stopp</span><span class="k">Stand</span>`+s.lv.map((e,i)=>{const a=i===s.akt;return`<span class="${a?"akt":""}">${a?"▶ ":""}E${e.n} ${nf(e.f*100,1)} %</span><span class="${a?"akt":""}">${fp(e.ep)}</span><span class="rt">${fp(e.sl)}</span><span class="${e.gestoppt?"mu":a?"akt":"mu"}">${e.gestoppt?"✕ Stopp":a&&s.laeuft4?"läuft":e.getestet?"✓ getestet":a?"aktuell":"offen"}</span>`}).join("")+`</div>`;
-    if(s.status==="aktiv")h+=`<div class="zeile" style="margin-top:8px"><span>Ziel für diesen Einstieg</span><b class="gr">${fp(s.tp)}</b></div><div class="zeile"><span>Chance/Risiko (CRV) ${ib("crv")}</span><b>${s.crv==null?"–":nf(s.crv,1)}</b></div>`}
+    if(s.status==="aktiv")h+=`<div class="zeile" style="margin-top:8px"><span>Ziel für diesen Einstieg</span><b class="gr">${fp(s.tp)}</b></div><div class="zeile"><span>Chance/Risiko (CRV) ${ib("crv")}</span><b>${s.crv==null?"–":nf(s.crv,1)}</b></div>`}}
+  else{h=`<div>${s.dir?`<span class="pille ${k}">${pf(s.dir)} ${s.dir===1?"LONG":"SHORT"}</span> `:""}<span style="font-size:13.5px;color:var(--ink-soft)">${esc(s.text)}</span></div><div class="sk">`;
+    if(selS==="gz")h+=`<div><span>Hoch der Bewegung</span><b>${fp(s.P.hoch)}</b></div><div><span>Tief der Bewegung</span><b>${fp(s.P.tief)}</b></div><div><span>Zone 61,8 %</span><b class="gd">${fp(s.P.z1)}</b></div><div><span>Zone 78,6 %</span><b class="gd">${fp(s.P.z2)}</b></div>`;
+    if(selS==="sw")h+=`<div style="grid-column:1/-1"><span>Abgeholtes ${s.dir===1?"Tief":"Hoch"}</span><b>${fp(s.P.level)}</b></div>`;
+    if(selS==="vp")h+=`<div><span>POC (meistes Volumen)</span><b class="gd">${fp(s.P.poc)}</b></div><div><span>Kurs jetzt</span><b>${fp(o.px)}</b></div><div><span>Wertbereich oben (VAH)</span><b>${fp(s.P.vaHi)}</b></div><div><span>Wertbereich unten (VAL)</span><b>${fp(s.P.vaLo)}</b></div>`;
+    if(s.dir)h+=`<div><span>Einstieg</span><b class="akt" style="color:var(--orange)">${fp(s.ein)}</b></div><div><span>Stopp</span><b class="rt">${fp(s.sl)}</b></div><div><span>Ziel</span><b class="gr">${fp(s.tp)}</b></div><div><span>CRV ${ib("crv")}</span><b>${s.crv==null?"–":nf(s.crv,1)}</b></div>`;
+    h+=`</div>`}
   const u=urteil(sel);if(u)h+=`<div class="urteil ${u.k}">${esc(u.t)}</div>`;el.innerHTML=h}
-function setups(){$("setups").innerHTML=cfg.coins.map(c=>{const o=D[c]||{},s=o.sk,r=o.ring||{};
-  const t=!s?`<span class="mu">keine Struktur</span>`:`<span class="${dirK(s.dir)}">${pf(s.dir)} ${s.dir===1?"Long":"Short"}</span> · ${s.status==="warten"?"wartet auf A "+fp(s.P.a):s.status==="durch"?"alle Level durch":"E"+s.lv[s.akt].n+" bei "+fp(s.ein)}`;
+function setups(){$("setups").innerHTML=cfg.coins.map(c=>{const o=D[c]||{},s=sAkt(c),r=o.ring||{};let t=`<span class="mu">kein Setup</span>`;
+  if(s&&selS==="sk")t=`<span class="${dirK(s.dir)}">${pf(s.dir)} ${s.dir===1?"Long":"Short"}</span> · ${s.status==="warten"?"wartet auf A "+fp(s.P.a):s.status==="durch"?"alle Level durch":"E"+s.lv[s.akt].n+" bei "+fp(s.ein)}`;
+  else if(s&&s.dir)t=`<span class="${dirK(s.dir)}">${pf(s.dir)} ${s.dir===1?"Long":"Short"}</span> · ${s.status==="aktiv"?"Einstieg "+fp(s.ein):"schon in der Zone"}`;
+  else if(s)t=`<span class="mu">${esc(s.text)}</span>`;
   const u=urteil(c);return`<button data-c="${c}"><span class="n">${c}</span><span>${t}</span><span class="pille ${u?u.k:"mu"}">${r.n?pf(r.dir)+" "+r.punkte:"–"}</span></button>`}).join("")}
 $("setups").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){waehle(b.dataset.c);$("chart").scrollIntoView({behavior:"smooth",block:"center"})}});
 
@@ -566,14 +624,14 @@ $("tfs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.z){const st=[60,100,160,240,300],i=st.indexOf(zoom||100);zoom=st[Math.max(0,Math.min(st.length-1,i-(+b.dataset.z)))];chart();return}
   if(b.dataset.t===cfg.tf)return;cfg.tf=b.dataset.t;saveCfg();tfLeiste();cfg.coins.forEach(c=>{if(D[c]){D[c].k=null;D[c].sk=null}});alles();zyklus(true)});
 function chart(){const cv=$("chart"),o=D[sel]||{},k0=o.k,w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!w||!h)return;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
-  $("chTitel").textContent=sel+" · "+TF[cfg.tf].lab;$("chLab").innerHTML=`USDT-Perpetual · Kurs <b class="mono" style="color:var(--ink)">${fp(o.px)}</b> · 24 Std. <span class="${o.ch>=0?"gr":"rt"}">${fpc(o.ch)}</span>`;$("lnTV").href="https://www.tradingview.com/chart/?symbol=OKX%3A"+sel+"USDT.P";$("lnLive").href="https://chart.kompassapps.de/#m=k&s="+encodeURIComponent(sel)+"&tf="+cfg.tf;$("lnLive2").href=$("lnLive").href;
+  $("chTitel").textContent=sel+" · "+TF[cfg.tf].lab+" · "+SN[selS];$("chLab").innerHTML=`USDT-Perpetual · Kurs <b class="mono" style="color:var(--ink)">${fp(o.px)}</b> · 24 Std. <span class="${o.ch>=0?"gr":"rt"}">${fpc(o.ch)}</span>`;$("lnTV").href="https://www.tradingview.com/chart/?symbol=OKX%3A"+sel+"USDT.P";$("lnLive").href="https://chart.kompassapps.de/#m=k&s="+encodeURIComponent(sel)+"&tf="+cfg.tf;$("lnLive2").href=$("lnLive").href;
   const mu=css("--ink-muted"),line=css("--line"),gr=css("--green"),rt=css("--red"),ink=css("--ink"),gold=css("--gold"),blue=css("--blue"),pur=css("--purple"),ora=css("--orange"),mono=(p,b=700)=>`${b} ${p}px "JetBrains Mono",ui-monospace,monospace`;
   if(!k0||k0.length<5){x.fillStyle=mu;x.font=mono(12);x.textAlign="center";x.fillText(letzterZyklus?"Keine Kerzen für "+sel:"Lade Kerzen …",w/2,h/2);return}
   const N=Math.min(k0.length,zoom||100),i0=k0.length-N,k=k0.slice(i0),I={vol:1,sk:1,liq:1},padR=w<520?64:76,padB=20,volH=I.vol?Math.round(h*0.13):0,rsiH=I.rsi?Math.max(58,Math.round(h*0.17)):0,pw=w-padR,ph=h-padB-volH-rsiH-8,bw=pw/(N+3),volY=h-padB-rsiH;
-  const s=o.sk,meine=depot.pos.filter(p=>p.coin===sel),ord=depot.orders.filter(p=>p.coin===sel);
+  const s=selS==="sk"?o.sk:null,g=selS==="sk"?null:sAkt(sel),meine=depot.pos.filter(p=>p.coin===sel),ord=depot.orders.filter(p=>p.coin===sel);
   let lo=Math.min(...k.map(c=>c.l)),hi=Math.max(...k.map(c=>c.h));const sp0=hi-lo||hi*0.01;
   const rein=v=>{if(v==null||!isFinite(v))return;if(v>hi&&v<hi+sp0*1.2)hi=v;if(v<lo&&v>lo-sp0*1.2)lo=v};
-  if(s&&I.sk){[s.P.z,s.P.a,s.P.b,s.P.c].forEach(rein);if(s.status==="aktiv"){rein(s.ein);rein(s.sl);rein(s.tp)}}meine.concat(ord).forEach(p=>{rein(p.ein);rein(p.sl);rein(p.tp)});
+  if(s&&I.sk){[s.P.z,s.P.a,s.P.b,s.P.c].forEach(rein);if(s.status==="aktiv"){rein(s.ein);rein(s.sl);rein(s.tp)}}if(g){if(g.dir){rein(g.ein);rein(g.sl);rein(g.tp)}if(g.P)Object.values(g.P).forEach(rein)}meine.concat(ord).forEach(p=>{rein(p.ein);rein(p.sl);rein(p.tp)});
   const sp=hi-lo;lo-=sp*0.05;hi+=sp*0.05;const Y=p=>6+(hi-p)/(hi-lo)*ph,X=i=>(i+0.5)*bw+2,vmax=Math.max(...k.map(c=>c.v))||1;
   // Gitter + Preisachse
   x.font=mono(10.5);x.textBaseline="middle";x.textAlign="left";for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,y=Y(p);x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle=mu;x.fillText(fp(p),pw+6,y)}
@@ -595,6 +653,11 @@ function chart(){const cv=$("chart"),o=D[sel]||{},k0=o.k,w=cv.clientWidth,h=cv.c
     pk.forEach(([n,i,p])=>{const ii=i-i0;if(ii<0||p<lo||p>hi)return;const oben=(s.dir===-1)===(n==="0"||n==="B");x.fillStyle=pur;x.font=mono(11,800);x.textAlign="center";x.textBaseline="alphabetic";x.fillText("("+n+")",X(ii),Y(p)+(oben?-6:15))});
     if(!s.aBrk)marke(s.P.a,pur,"A – Bruch = Start",[5,4],true);
     if(s.status==="aktiv"){marke(s.tp,gr,"Ziel");marke(s.sl,rt,"Stopp E"+s.lv[s.akt].n,null,false,s.dir===1);marke(s.ein,ora,"Einstieg E"+s.lv[s.akt].n,null,false,s.dir===-1)}}
+  if(g){const dx=i=>X(Math.max(0,i-i0));
+    if(selS==="gz"){const y1=Y(g.P.z1),y2=Y(g.P.z2),x0=dx(Math.min(g.idx.h,g.idx.t));x.fillStyle=gold;x.globalAlpha=0.16;x.fillRect(x0,Math.min(y1,y2),pw-x0,Math.abs(y2-y1));x.globalAlpha=1;x.strokeStyle=pur;x.lineWidth=1.8;x.beginPath();x.moveTo(dx(g.idx.t),Y(g.P.tief));x.lineTo(dx(g.idx.h),Y(g.P.hoch));x.stroke();x.fillStyle=gold;x.font=mono(10.5,800);x.textAlign="left";x.textBaseline="middle";x.fillText("GOLDENE ZONE",x0+6,(y1+y2)/2)}
+    if(selS==="sw"){const y=Y(g.P.level);x.strokeStyle=pur;x.lineWidth=1.4;x.setLineDash([5,4]);x.beginPath();x.moveTo(dx(g.idx.l),y);x.lineTo(dx(g.idx.s)+bw,y);x.stroke();x.setLineDash([]);x.fillStyle=pur;x.font=mono(10.5,800);x.textAlign="left";x.textBaseline="alphabetic";x.fillText("abgeholt",dx(g.idx.l)+4,y+(g.dir===1?14:-6))}
+    if(selS==="vp"){marke(g.P.vaHi,blue,"Wertbereich oben",[5,4],true);marke(g.P.vaLo,blue,"Wertbereich unten",[5,4],true,true);marke(g.P.poc,gold,"POC",[2,3],true)}
+    if(g.dir){marke(g.tp,gr,"Ziel",null,false,selS==="vp");marke(g.sl,rt,"Stopp",null,false,g.dir===1);marke(g.ein,ora,"Einstieg",null,false,g.dir===-1)}}
   ord.forEach(p=>marke(p.ein,ora,"Papier-Order "+(p.dir===1?"Long":"Short"),[3,3],true));
   meine.forEach(p=>{marke(p.tp,gr,"Papier-Ziel",[2,3],true);marke(p.sl,rt,"Papier-Stopp",[2,3],true);marke(p.ein,ink,"Papier-"+(p.dir===1?"Long":"Short"),null,true)});
   // aktueller Kurs
@@ -604,6 +667,44 @@ function chart(){const cv=$("chart"),o=D[sel]||{},k0=o.k,w=cv.clientWidth,h=cv.c
     const p=hi-(kreuz.y-6)/ph*(hi-lo);x.fillStyle=mu;x.fillRect(pw+1,kreuz.y-8,padR-2,16);x.fillStyle=css("--chart-bg");x.font=mono(10.5,800);x.textAlign="left";x.textBaseline="middle";x.fillText(fp(p),pw+6,kreuz.y);
     const t=`${tag(c.t)} ${zeit(c.t)}  E ${fp(c.o)}  H ${fp(c.h)}  T ${fp(c.l)}  S ${fp(c.c)}`;x.font=mono(w<520?9.5:11,700);x.textAlign="left";x.textBaseline="top";const tw=x.measureText(t).width;x.fillStyle=css("--chart-bg");x.globalAlpha=0.85;x.fillRect(4,4,tw+10,17);x.globalAlpha=1;x.fillStyle=ink;x.fillText(t,9,7)}}
 (()=>{const cv=$("chart"),set=e=>{const r=cv.getBoundingClientRect();kreuz={x:e.clientX-r.left,y:e.clientY-r.top};chart()};cv.addEventListener("pointermove",set);cv.addEventListener("pointerdown",set);cv.addEventListener("pointerleave",()=>{kreuz=null;chart()})})();
+
+/* ---------- Kapitalfluss ---------- */
+function flussDaten(){const w=F.fenster,btc=D.BTC&&D.BTC.perf?D.BTC.perf[w]:null,alts=cfg.coins.filter(c=>c!=="BTC"&&D[c]&&D[c].perf).map(c=>({c,p:D[c].perf[w],rel:btc==null?null:D[c].perf[w]-btc,d1:D[c].perf.d1,d7:D[c].perf.d7}));
+  const s=w==="d1"?0.5:1.5,ok=btc!=null&&alts.length>0,avg=ok?alts.reduce((a,x)=>a+x.rel,0)/alts.length:null,st=F.stable?F.stable[w]:null,sth=w==="d1"?0.05:0.3;
+  let fall="",satz="Noch keine Daten für den Kapitalfluss.",raus=false;
+  if(ok){if(avg>s){fall="alt";satz=btc>=0?"Geld wandert von Bitcoin weiter in Altcoins – der Markt ist risikofreudig.":"Bitcoin fällt, Altcoins halten sich besser – Geld wandert eher in Altcoins als ganz hinaus."}
+    else if(avg<-s){fall="btc";raus=btc<0;satz=btc>=0?"Geld sammelt sich in Bitcoin – Altcoins bleiben zurück.":"Altcoins verlieren stärker als Bitcoin – Geld geht aus dem Risiko, Richtung Bitcoin und Stablecoins."}
+    else{fall="gleich";raus=btc<-s;satz=btc>s?"Der ganze Markt steigt gleichmäßig – keine klare Umschichtung zwischen den Coins.":btc<-s?"Der ganze Markt fällt gleichmäßig – Geld geht eher in Stablecoins oder ganz hinaus.":"Kaum Bewegung – keine klare Umschichtung."}}
+  const satz2=st==null?"":st>sth?"Die Stablecoin-Menge wächst ("+fpc(st,2)+"): Es kommt neues Geld in den Kryptomarkt.":st<-sth?"Die Stablecoin-Menge schrumpft ("+fpc(st,2)+"): Geld verlässt den Kryptomarkt.":"Die Stablecoin-Menge ist fast unverändert ("+fpc(st,2)+").";
+  let dDom=null;const ziel=Date.now()-(w==="d1"?864e5:7*864e5),alt=F.snap.filter(x=>Math.abs(x.t-ziel)<(w==="d1"?6:24)*36e5).sort((a,b)=>Math.abs(a.t-ziel)-Math.abs(b.t-ziel))[0];if(alt&&F.g)dDom={btc:F.g.btc-alt.btc,stable:F.g.stable-alt.stable};
+  return{w,btc,alts,s,ok,avg,st,sth,fall,satz,satz2,raus,neu:st!=null&&st>sth,dDom}}
+function flussMalen(){const f=flussDaten(),lab=f.w==="d1"?"24 Std.":"7 Tage";document.querySelectorAll("#flFenster button").forEach(b=>{b.className=b.dataset.w===f.w?"an":"";b.setAttribute("aria-pressed",b.dataset.w===f.w)});
+  $("flLab").textContent="Zeitraum "+lab+" · abgeleitet aus Kursen und Marktanteilen";
+  const g=F.g,pp=v=>v==null?"":" ("+(v>=0?"+":"−")+nf(Math.abs(v),2)+" Punkte)";
+  let h=`<div class="flsatz"><b>${esc(f.satz)}</b>${f.satz2?"<br><span style='color:var(--ink-soft)'>"+esc(f.satz2)+"</span>":""}</div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><span>Bitcoin-Anteil ${ib("dominanz")}</span><b>${g?nf(g.btc,1)+" %":"–"}</b><small class="mu" style="font-size:11.5px">${f.dDom?pp(f.dDom.btc).trim():"Vergleich folgt"}</small></div>
+  <div class="kpi"><span>Stablecoin-Anteil ${ib("stableAnteil")}</span><b>${g?nf(g.stable,1)+" %":"–"}</b><small class="mu" style="font-size:11.5px">${f.dDom?pp(f.dDom.stable).trim():"Vergleich folgt"}</small></div>
+  <div class="kpi"><span>Stablecoin-Menge ${ib("stableMenge")}</span><b>${F.stable?nf(F.stable.jetzt/1e9,0)+" Mrd. $":"–"}</b><small class="${f.st>0?"gr":f.st<0?"rt":"mu"}" style="font-size:11.5px">${f.st==null?"":fpc(f.st,2)+" in "+lab}</small></div>
+  <div class="kpi"><span>Gesamtmarkt 24 Std.</span><b class="${g&&g.ges24>=0?"gr":"rt"}">${g?fpc(g.ges24,1):"–"}</b><small class="mu" style="font-size:11.5px">${g?fgr(g.ges):""}</small></div></div>
+  <div class="fltab"><span class="k">Coin</span><span class="k r">24 Std.</span><span class="k r">7 Tage</span><span class="k">Stärke gegen BTC (${lab}) ${ib("relStaerke")}</span>`;
+  const mx=Math.max(f.s*2,...f.alts.map(a=>Math.abs(a.rel||0)));const zl=(c,d1,d7,rel)=>`<span>${c}</span><span class="r ${d1>=0?"gr":"rt"}">${fpc(d1,1)}</span><span class="r ${d7>=0?"gr":"rt"}">${fpc(d7,1)}</span>`+(rel==null?`<span class="mu">Maßstab</span>`:`<span style="display:grid;grid-template-columns:1fr 62px;gap:8px;align-items:center"><span class="bb"><i style="${rel>=0?"left:50%":"right:50%"};width:${Math.min(50,Math.abs(rel)/mx*50)}%;background:var(${rel>=0?"--green":"--red"})"></i></span><span class="r ${rel>=0?"gr":"rt"}">${(rel>=0?"+":"−")+nf(Math.abs(rel),1)}</span></span>`);
+  if(D.BTC&&D.BTC.perf)h+=zl("BTC",D.BTC.perf.d1,D.BTC.perf.d7,null);f.alts.slice().sort((a,b)=>b.rel-a.rel).forEach(a=>h+=zl(a.c,a.d1,a.d7,a.rel));
+  h+=`</div>`+(cfg.coins.includes("BTC")?"":`<div class="leer">Für den Kapitalfluss muss BTC in der Coin-Liste stehen.</div>`);$("flussX").innerHTML=h;
+  // Bild: Bitcoin in der Mitte, Altcoins oben, Stablecoins unten. Pfeil zeigt, wohin das Geld eher wandert.
+  const cv=$("fluss"),w=cv.clientWidth||360,hh=Math.round(w/1.15),dpr=Math.min(2,devicePixelRatio||1);cv.width=w*dpr;cv.height=hh*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,hh);
+  const ink=css("--ink"),mu=css("--ink-muted"),gr=css("--green"),rt=css("--red"),gold=css("--gold"),panel=css("--panel"),line=css("--line"),mono=(p,b=800)=>`${b} ${p}px "JetBrains Mono",ui-monospace,monospace`;
+  const cx=w/2,cy=hh*0.52,R=Math.min(w*0.4,hh*0.42),rb=Math.max(26,w*0.085),rk=Math.max(21,w*0.066);
+  const knoten=(px,py,r,name,unten,col)=>{x.beginPath();x.arc(px,py,r,0,7);x.fillStyle=panel;x.fill();x.strokeStyle=col;x.lineWidth=2;x.stroke();x.fillStyle=ink;x.font=mono(Math.max(9,r*0.42));x.textAlign="center";x.textBaseline="middle";x.fillText(name,px,py-(unten?r*0.22:0));if(unten){x.fillStyle=col;x.font=mono(Math.max(8.5,r*0.36));x.fillText(unten,px,py+r*0.38)}};
+  const pfeil=(x1,y1,x2,y2,r1,r2,col,st)=>{const a=Math.atan2(y2-y1,x2-x1),sx=x1+Math.cos(a)*(r1+4),sy=y1+Math.sin(a)*(r1+4),ex=x2-Math.cos(a)*(r2+8),ey=y2-Math.sin(a)*(r2+8),lw=1.5+st*5;x.strokeStyle=col;x.fillStyle=col;x.globalAlpha=0.35+st*0.65;x.lineWidth=lw;x.beginPath();x.moveTo(sx,sy);x.lineTo(ex,ey);x.stroke();const k=6+lw;x.beginPath();x.moveTo(ex+Math.cos(a)*k,ey+Math.sin(a)*k);x.lineTo(ex+Math.cos(a+2.4)*k,ey+Math.sin(a+2.4)*k);x.lineTo(ex+Math.cos(a-2.4)*k,ey+Math.sin(a-2.4)*k);x.closePath();x.fill();x.globalAlpha=1};
+  const n=f.alts.length,sy=cy+R*0.92;
+  f.alts.forEach((a,i)=>{const w0=n===1?-Math.PI/2:-Math.PI+(i+0.5)/n*Math.PI,px=cx+Math.cos(w0)*R,py=cy+Math.sin(w0)*R*0.9,st=Math.min(1,Math.abs(a.rel)/(f.s*4));
+    if(Math.abs(a.rel)>=f.s*0.4){a.rel>0?pfeil(cx,cy,px,py,rb,rk,gr,st):pfeil(px,py,cx,cy,rk,rb,rt,st)}
+    knoten(px,py,rk,a.c,(a.rel>=0?"+":"−")+nf(Math.abs(a.rel),1),a.rel>=f.s*0.4?gr:a.rel<=-f.s*0.4?rt:mu)});
+  if(f.ok){if(f.raus)pfeil(cx,cy,cx,sy,rb,rk,rt,0.6);else if(f.neu)pfeil(cx,sy,cx,cy,rk,rb,gr,0.6)}
+  knoten(cx,sy,rk,"STABLE",f.st==null?"":(f.st>=0?"+":"−")+nf(Math.abs(f.st),2)+"%",f.raus?rt:f.neu?gr:mu);
+  knoten(cx,cy,rb,"BTC",f.btc==null?"–":(f.btc>=0?"+":"−")+nf(Math.abs(f.btc),1)+"%",f.btc==null?line:f.btc>=0?gr:rt);
+  x.fillStyle=mu;x.font=mono(9.5,700);x.textAlign="center";x.textBaseline="top";x.fillText("Pfeil = wohin das Geld eher wandert",cx,4)}
+$("flFenster").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;F.fenster=b.dataset.w;LS.set("signal-fenster",F.fenster);flussMalen()});
 
 /* ---------- Markt ---------- */
 function markt(){const b=D.BTC||D[cfg.coins[0]]||{},bn=D.BTC?"BTC":cfg.coins[0];let L=0,S=0,n=0,usd=true;cfg.coins.forEach(c=>{const q=D[c]&&D[c].liq;if(q){L+=q.L;S+=q.S;n+=q.n;if(!q.usdOk)usd=false}});
@@ -630,11 +731,13 @@ function depotMalen(){const ku=kurse(),s=KERN.statistik(depot,ku),el=$("depot");
   <canvas id="kurve" role="img" aria-label="Verlauf des Kontowerts"></canvas>`;
   if(depot.pos.length)h+=`<div class="lab" style="margin:4px 0 6px">Offene Positionen</div>`+depot.pos.map(p=>{const px=ku[p.coin],pl=KERN.offenPnl(p,px);return`<div class="pos"><div class="o"><span class="${dirK(p.dir)}">${pf(p.dir)} ${p.coin} ${p.dir===1?"LONG":"SHORT"}</span><span class="mu">${nf(p.hebel,0)}x</span><span class="platz"></span><span class="${pl>=0?"gr":"rt"}">${fds(pl)}</span><button class="knopf klein" data-zu="${p.nr}">Schließen</button></div><div class="d">Einstieg ${fp(p.ein)} · Kurs ${fp(px)} · Stopp ${fp(p.sl)} · Ziel ${p.tp==null?"–":fp(p.tp)} · Wert ${fd(p.stueck*p.ein)} · Margin ${fd(p.margin)}${p.grund?" · "+esc(p.grund):""}</div></div>`}).join("");
   if(depot.orders.length)h+=`<div class="lab" style="margin:4px 0 6px">Wartende Orders</div>`+depot.orders.map(p=>`<div class="pos"><div class="o"><span class="${dirK(p.dir)}">${pf(p.dir)} ${p.coin} ${p.dir===1?"LONG":"SHORT"}</span><span class="mu">Limit ${fp(p.ein)}</span><span class="platz"></span><button class="knopf klein" data-weg="${p.nr}">Löschen</button></div><div class="d">Stopp ${fp(p.sl)} · Ziel ${p.tp==null?"–":fp(p.tp)} · Risiko ${fd(p.risiko)} · Kurs jetzt ${fp(ku[p.coin])}${p.grund?" · "+esc(p.grund):""}</div></div>`).join("");
-  if(!depot.pos.length&&!depot.orders.length)h+=`<div class="leer">Keine offene Position und keine wartende Order. ${cfg.auto?"Die Automatik legt eine Order an, sobald ein Setup und der Ring zusammenpassen.":"Die Automatik ist aus – lege Trades im Rechner an."}</div>`;
+  if(!depot.pos.length&&!depot.orders.length)h+=`<div class="leer">Keine offene Position und keine wartende Order. ${cfg.auto?"Die Automatik legt eine Order an, sobald ein Setup einer eingeschalteten Strategie und der Ring zusammenpassen.":"Die Automatik ist aus – lege Trades im Rechner an."}</div>`;
   const co=Object.entries(s.nachCoin).sort((a,b)=>b[1].pnl-a[1].pnl),mx=Math.max(1,...co.map(x=>Math.abs(x[1].pnl)));
   if(co.length)h+=`<div class="kpis" style="margin-top:10px"><div class="kpi" style="grid-column:span 2"><span>Longs · ${s.seite.long.n}</span><b class="${s.seite.long.pnl>=0?"gr":"rt"}">${fds(s.seite.long.pnl)}</b></div><div class="kpi" style="grid-column:span 2"><span>Shorts · ${s.seite.short.n}</span><b class="${s.seite.short.pnl>=0?"gr":"rt"}">${fds(s.seite.short.pnl)}</b></div></div>
   <div class="lab" style="margin:4px 0 6px">Ergebnis je Coin</div>`+co.map(([c,v])=>`<div class="cb"><span>${c} <small class="mu">${v.n}</small></span><span class="b"><i style="width:${Math.abs(v.pnl)/mx*100}%;background:var(${v.pnl>=0?"--green":"--red"})"></i></span><span class="w ${v.pnl>=0?"gr":"rt"}">${fds(v.pnl)}</span></div>`).join("");
-  if(s.n)h+=`<div class="lab" style="margin:12px 0 2px">Letzte Trades</div>`+depot.trades.slice(-12).reverse().map(t=>`<div class="zeile"><span><b class="${dirK(t.dir)}">${pf(t.dir)} ${t.coin}</b> · ${esc(t.art)} · ${fp(t.ein)} → ${fp(t.aus)} <span class="mu">· ${tag(t.tAus)} ${zeit(t.tAus)}</span></span><b class="${t.pnl>=0?"gr":"rt"}">${fds(t.pnl)}</b></div>`).join("");
+  const stz=Object.entries(s.nachStrat);
+  if(stz.length)h+=`<div class="lab" style="margin:12px 0 6px">Ergebnis je Strategie ${ib("jeStrategie")}</div><div class="mtab" style="grid-template-columns:1fr auto auto auto auto">`+`<span class="k">Strategie</span><span class="k r">Trades</span><span class="k r">Treffer</span><span class="k r">Faktor</span><span class="k r">Ergebnis</span>`+stz.sort((a,b)=>b[1].pnl-a[1].pnl).map(([st,v])=>`<span>${SN[st]||"Von Hand"}</span><span class="r">${v.n}</span><span class="r">${nf(v.gew/v.n*100,0)} %</span><span class="r">${v.v>0?nf(v.g/v.v,2):"–"}</span><span class="r ${v.pnl>=0?"gr":"rt"}">${fds(v.pnl)}</span>`).join("")+`</div>`;
+  if(s.n)h+=`<div class="lab" style="margin:12px 0 2px">Letzte Trades</div>`+depot.trades.slice(-12).reverse().map(t=>`<div class="zeile"><span><b class="${dirK(t.dir)}">${pf(t.dir)} ${t.coin}</b> · ${SKZ[sOf(t)]} · ${esc(t.art)} · ${fp(t.ein)} → ${fp(t.aus)} <span class="mu">· ${tag(t.tAus)} ${zeit(t.tAus)}</span></span><b class="${t.pnl>=0?"gr":"rt"}">${fds(t.pnl)}</b></div>`).join("");
   el.innerHTML=h;kurveMalen(s)}
 function kurveMalen(s){const cv=$("kurve");if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);
   const pts=s.kurve.map(p=>p.v).concat([s.wert]),lo0=Math.min(...pts,depot.start),hi0=Math.max(...pts,depot.start),pad=(hi0-lo0)*0.15||depot.start*0.01,lo=lo0-pad,hi=hi0+pad,sp=hi-lo,Y=v=>8+(hi-v)/sp*(h-16),X=i=>8+i/Math.max(1,pts.length-1)*(w-16),mu=css("--ink-muted");
@@ -676,20 +779,32 @@ $("rOrder").addEventListener("click",()=>{const x=rechnen(),m=$("rMeld");if(!x){
 /* ---------- ⓘ-Erklärungen ---------- */
 const ib=k=>`<button class="ib" data-info="${k}" aria-label="Erklärung dazu">i</button>`;
 const INFO={
-ring:["Signal-Ring","Der Ring zeigt für jeden Coin auf einen Blick, in welche Richtung die Marktdaten gerade zeigen und wie deutlich.","<b>So liest du ihn:</b> Jeder Kreis außen ist ein Coin. Die Zahl im Kreis ist die Punktzahl (0 bis 100), der Pfeil die Richtung: ▲ spricht für Long, ▼ für Short. Von jedem Coin laufen bis zu fünf Fäden zur Mitte – einer je Gruppe (Funding, Open Interest, Liquidationen, Orderbuch, Momentum). Grüner Faden = diese Gruppe spricht für Long, roter Faden = für Short. Je dicker der Faden, desto deutlicher das Signal dieser Gruppe.","<b>Die Mitte</b> nennt den Coin mit der höchsten Punktzahl, die Nadel zeigt auf ihn.","<b>Bedienung:</b> Tippe einen Coin an, dann zeigen alle Kacheln diesen Coin.","<b>Wichtig:</b> Der Ring beschreibt den Zustand von jetzt. Er sagt nicht voraus, wohin der Kurs läuft."],
-punkte:["Punktzahl und Richtung","Jede der fünf Gruppen liefert einen Wert von −100 (spricht klar für Short) bis +100 (spricht klar für Long).","<b>Rechnung:</b> Die Punktzahl ist der Durchschnitt dieser fünf Werte, ohne Vorzeichen. Das Vorzeichen des Durchschnitts ist die Richtung. Beispiel: +40, +60, −10, +20, +30 ergibt im Schnitt +28 → „▲ LONG, 28 Punkte“.","<b>„4 von 5 Gruppen einig“</b> heißt: vier Gruppen zeigen in dieselbe Richtung wie das Gesamtergebnis.","<b>Schwelle:</b> Erst ab deiner Schwelle (Einstellungen) lässt die Automatik im Papier-Depot ein Setup zu. Liegt der Durchschnitt nahe null (unter 5), gilt der Coin als neutral.","Fehlen einer Gruppe die Daten, wird sie weggelassen und der Durchschnitt aus den übrigen gebildet."],
+ring:["Signal-Ring","Der Ring zeigt für jeden Coin auf einen Blick, in welche Richtung die Marktdaten gerade zeigen und wie deutlich.","<b>So liest du ihn:</b> Jeder Kreis außen ist ein Coin. Die Zahl im Kreis ist die Punktzahl (0 bis 100), der Pfeil die Richtung: ▲ spricht für Long, ▼ für Short. Von jedem Coin laufen bis zu fünf Fäden zur Mitte – einer je Gruppe (Funding, Open Interest, Liquidationen, Orderbuch, Momentum, höherer Zeitrahmen). Grüner Faden = diese Gruppe spricht für Long, roter Faden = für Short. Je dicker der Faden, desto deutlicher das Signal dieser Gruppe.","<b>Die Mitte</b> nennt den Coin mit der höchsten Punktzahl, die Nadel zeigt auf ihn.","<b>Bedienung:</b> Tippe einen Coin an, dann zeigen alle Kacheln diesen Coin.","<b>Wichtig:</b> Der Ring beschreibt den Zustand von jetzt. Er sagt nicht voraus, wohin der Kurs läuft."],
+punkte:["Punktzahl und Richtung","Jede der sechs Gruppen liefert einen Wert von −100 (spricht klar für Short) bis +100 (spricht klar für Long).","<b>Rechnung:</b> Die Punktzahl ist der Durchschnitt dieser sechs Werte, ohne Vorzeichen. Das Vorzeichen des Durchschnitts ist die Richtung. Beispiel: +40, +60, −10, +20, +30, +40 ergibt im Schnitt +30 → „▲ LONG, 30 Punkte“.","<b>„4 von 6 Gruppen einig“</b> heißt: vier Gruppen zeigen in dieselbe Richtung wie das Gesamtergebnis.","<b>Schwelle:</b> Erst ab deiner Schwelle (Einstellungen) lässt die Automatik im Papier-Depot ein Setup zu. Liegt der Durchschnitt nahe null (unter 5), gilt der Coin als neutral.","Fehlen einer Gruppe die Daten, wird sie weggelassen und der Durchschnitt aus den übrigen gebildet."],
 funding:["Funding","<b>Was es ist:</b> Perpetuals haben kein Ablaufdatum. Damit ihr Preis nicht vom echten Kurs wegläuft, zahlen sich Long- und Short-Seite regelmäßig (meist alle 8 Stunden) eine kleine Gebühr – das Funding.","<b>Positiv</b> (z. B. +0,01 %): Longs zahlen an Shorts. Das passiert, wenn mehr Leute long sein wollen. <b>Negativ:</b> Shorts zahlen an Longs.","<b>Was hier passiert:</b> Die Seite rechnet den Satz aufs Jahr hoch. 0,01 % alle 8 Stunden sind rund +11 % im Jahr. Sehr hohes positives Funding heißt: Die Long-Seite ist voll und teuer – das zählt <b>gegen</b> Long. Sehr negatives Funding zählt gegen Short. Bei ±40 % im Jahr ist der Wert voll ausgeschlagen (±100).","<b>Grenze:</b> Funding kann lange hoch bleiben, während der Kurs weiter steigt. Es ist ein Warnzeichen, kein Umkehrsignal.","Quelle: OKX, ersatzweise Binance."],
 oi:["Open Interest","<b>Was es ist:</b> Die Zahl aller offenen Kontrakte. Steigt das Open Interest (OI), werden neue Positionen eröffnet. Fällt es, werden Positionen geschlossen.","<b>Was hier passiert:</b> Die Seite vergleicht die Änderung des OI in den letzten rund 4 Stunden mit der Kursänderung im selben Zeitraum:","<ul><li>OI steigt + Kurs steigt → neue Longs → spricht für Long</li><li>OI steigt + Kurs fällt → neue Shorts → spricht für Short</li><li>OI fällt + Kurs steigt → Shorts steigen aus → schwächeres Long-Zeichen</li><li>OI fällt + Kurs fällt → Longs steigen aus → schwächeres Short-Zeichen</li></ul>","Ab 4 % OI-Änderung ist der Wert voll ausgeschlagen. Unter 0,5 % gilt das OI als ruhig (Wert 0).","Quelle: Binance, ersatzweise OKX."],
 liq:["Liquidationen","<b>Was es ist:</b> Reicht die Margin einer gehebelten Position nicht mehr, schließt die Börse sie zwangsweise. Eine liquidierte Long-Position ist ein erzwungener Verkauf, eine liquidierte Short-Position ein erzwungener Kauf.","<b>Was hier passiert:</b> Die Seite holt von OKX die letzten Liquidationen des Coins (höchstens 100 Stück, nur die letzten 4 Stunden) und vergleicht den Dollar-Wert von Longs und Shorts. Wurden vor allem Longs liquidiert, ist das Verkaufsdruck (spricht für Short). Bei Shorts ist es Kaufdruck (spricht für Long).","Sind es weniger als 20 Liquidationen, wird der Wert entsprechend abgeschwächt.","<b>Grenze:</b> Es ist nur eine Stichprobe von einer Börse. Nach einer großen Liquidationswelle dreht der Kurs oft – diese Gruppe sieht nur den Druck, nicht die Umkehr."],
 buch:["Orderbuch","<b>Was es ist:</b> Das Orderbuch enthält alle wartenden Kauf- und Verkaufsaufträge (Limit-Orders).","<b>Was hier passiert:</b> Die Seite zählt den Wert aller Kaufaufträge bis 1 % unter dem Kurs und aller Verkaufsaufträge bis 1 % über dem Kurs. Mehr Kaufaufträge spricht für Long, mehr Verkaufsaufträge für Short (60 % des Wertes).","Dazu kommt der Anteil der <b>Marktkäufe</b> der letzten Stunde: Wie viel wurde sofort gekauft, wie viel sofort verkauft (40 % des Wertes). 50 % ist ausgeglichen.","<b>Grenze:</b> Aufträge im Orderbuch können jederzeit zurückgezogen werden. Große Aufträge werden manchmal nur zum Schein hineingestellt."],
 mom:["Momentum","Momentum heißt Schwung: Läuft der Kurs im gewählten Zeitrahmen gerade eher nach oben oder nach unten?","<b>Was hier passiert</b> – drei Teile:","<ul><li><b>Trend (40 %):</b> Liegt der EMA 20 über dem EMA 50, ist der Trend aufwärts, sonst abwärts. Ein EMA ist ein Durchschnittskurs, der neue Kerzen stärker gewichtet.</li><li><b>RSI 14 (30 %):</b> Misst von 0 bis 100, ob zuletzt mehr gestiegen oder gefallen wurde. Über 50 spricht für Long, unter 50 für Short.</li><li><b>Letzte vier Kerzen (30 %):</b> Änderung in Prozent, bei ±1 % voll ausgeschlagen.</li></ul>","Der Zeitrahmen über dem Chart bestimmt, mit welchen Kerzen gerechnet wird."],
-sk:["SK-Setup","Hier sucht die Seite deine SK-Struktur im gewählten Zeitrahmen.","<b>Short:</b> Punkt 0 ist ein höheres Hoch. A ist das Tief danach. B ist der Versuch, wieder hochzulaufen – er muss mindestens 50 % von 0→A schaffen und unter Punkt 0 bleiben. <b>Long</b> ist gespiegelt.","<b>Ablauf:</b> Solange A nicht per Schlusskurs gebrochen ist, steht hier „Warten“. Nach dem Bruch entsteht C (das neue Extrem) und die Einstiege E1 bis E4 werden berechnet. Läuft der Kurs über B, wird die Struktur neu aufgebaut. Läuft er über Punkt 0, ist sie ungültig und verschwindet.","<b>Wendepunkte (Pivot):</b> 5 Min. und 15 Min. = 3, 1 Std. = 7, 4 Std. = 14, 1 Tag = 12 – wie in deinem Wellen Indikator.","Das farbige Kästchen ganz unten sagt, ob der Ring zum Setup passt."],
+sk:["SK-Setup","<b>Strategie SK-System:</b> Hier sucht die Seite deine SK-Struktur im gewählten Zeitrahmen.","<b>Short:</b> Punkt 0 ist ein höheres Hoch. A ist das Tief danach. B ist der Versuch, wieder hochzulaufen – er muss mindestens 50 % von 0→A schaffen und unter Punkt 0 bleiben. <b>Long</b> ist gespiegelt.","<b>Ablauf:</b> Solange A nicht per Schlusskurs gebrochen ist, steht hier „Warten“. Nach dem Bruch entsteht C (das neue Extrem) und die Einstiege E1 bis E4 werden berechnet. Läuft der Kurs über B, wird die Struktur neu aufgebaut. Läuft er über Punkt 0, ist sie ungültig und verschwindet.","<b>Wendepunkte (Pivot):</b> 5 Min. und 15 Min. = 3, 1 Std. = 7, 4 Std. = 14, 1 Tag = 12 – wie in deinem Wellen Indikator.","Das farbige Kästchen ganz unten sagt, ob der Ring zum Setup passt."],
 punkt0:["Punkte 0, A, B und C","<b>0:</b> Startpunkt der Struktur (höheres Hoch bei Short, tieferes Tief bei Long).","<b>A:</b> Ende der ersten Bewegung. Der Bruch von A per Schlusskurs ist das Startsignal.","<b>B:</b> Ende der Gegenbewegung. Die Prozentzahl zeigt, wie weit B die Strecke 0→A zurückgelaufen ist (mindestens 50 %).","<b>C:</b> Das Extrem nach dem Bruch von A. Von C aus werden die Einstiege gemessen. C wandert mit, solange der Kurs neue Extreme macht."],
 level:["Einstiege E1 bis E4","Nach dem Bruch von A läuft der Kurs meist ein Stück zurück. Die Einstiege liegen auf festen Anteilen dieser Korrektur von C zurück zu B: <b>E1 = 50 %, E2 = 55,9 %, E3 = 61,8 %, E4 = 66,7 %</b>.","<b>Stopp:</b> Jeder Einstieg hat seinen Stopp auf dem nächsten Level. E1 stoppt bei 55,9 %, E2 bei 61,8 %, E3 bei 66,7 %, E4 bei 78,6 %. Die Stopps sind dadurch sehr eng.","<b>Stand:</b> „aktuell“ (orange, ▶) ist der erste Einstieg, den der Kurs noch nicht berührt hat. „✓ getestet“ = der Kurs war schon dort. „✕ Stopp“ = auch der Stopp wurde erreicht.","Ist Ziel 1 erreicht, heißt die Zone „0→C“ (Gesamtkorrektur): Dann wird von C zurück zu Punkt 0 gemessen und das Ziel ist C."],
 ziel:["Ziele","<b>Ziel 1:</b> B plus 161,8 % der Strecke 0→A, in Trendrichtung.","<b>Ziel 2:</b> B plus 200 % der Strecke 0→A.","Das Papier-Depot nimmt Ziel 1 als Ziel. Ein ✓ hinter Ziel 1 heißt: Der Kurs hat es schon erreicht."],
 crv:["Chance/Risiko (CRV)","Das CRV sagt, wie viel du am Ziel gewinnen kannst im Verhältnis zu dem, was du am Stopp verlierst.","<b>Rechnung:</b> Abstand Einstieg→Ziel geteilt durch Abstand Einstieg→Stopp. CRV 3 heißt: 3 $ möglicher Gewinn je 1 $ Risiko.","Weil die SK-Stopps sehr eng sind, kommen hier oft sehr hohe Werte heraus (über 10). Das sieht gut aus, bedeutet aber auch, dass der Stopp oft ausgelöst wird.","In den Einstellungen legst du ein Mindest-CRV fest. Setups darunter lässt die Automatik aus."],
 alle:["Alle Coins","Die Liste zeigt für jeden Coin den Stand der SK-Struktur und rechts Richtung und Punktzahl des Rings.","<b>Farbe des Kästchens rechts:</b> grün = Setup und Ring passen zusammen, gelb = Ring stimmt zu, aber unter der Schwelle, rot = Ring zeigt dagegen, grau = kein aktives Setup oder ausgelassen.","Tippe eine Zeile an, um den Coin zu wählen und zum Chart zu springen."],
-chart:["Chart","Der Chart zeigt nur, was zum SK-System gehört – damit er übersichtlich bleibt.","<ul><li><b>Violett:</b> die Struktur 0 – A – B – C</li><li><b>Orange:</b> der aktuelle Einstieg</li><li><b>Rot:</b> der Stopp dazu</li><li><b>Grün:</b> das Ziel</li><li><b>Blau und Gelb:</b> EMA 20 und EMA 50 (Durchschnittskurse)</li><li><b>Balken rechts:</b> wo zuletzt liquidiert wurde (rot Longs, gelb Shorts)</li><li><b>Unten:</b> Volumen je Kerze</li></ul>","<b>Bedienung:</b> Mit ＋ und － zeigst du weniger oder mehr Kerzen. Fahre oder tippe in den Chart für das Fadenkreuz mit den Werten der Kerze (E = Eröffnung, H = Hoch, T = Tief, S = Schluss).","Zum Zeichnen, Verschieben und für deine eigenen Indikatoren springst du mit „Im Live-Chart öffnen“ direkt zum selben Coin in deinen Live-Chart."],
+chart:["Chart","Der Chart zeigt nur die Strategie, die du in der Kachel „Setups“ gewählt hast – damit er übersichtlich bleibt.","<ul><li><b>Violett:</b> die Struktur der Strategie (beim SK-System 0 – A – B – C)</li><li><b>Orange:</b> der aktuelle Einstieg</li><li><b>Rot:</b> der Stopp dazu</li><li><b>Grün:</b> das Ziel</li><li><b>Blau und Gelb:</b> EMA 20 und EMA 50 (Durchschnittskurse)</li><li><b>Balken rechts:</b> wo zuletzt liquidiert wurde (rot Longs, gelb Shorts)</li><li><b>Unten:</b> Volumen je Kerze</li></ul>","<b>Bedienung:</b> Mit ＋ und － zeigst du weniger oder mehr Kerzen. Fahre oder tippe in den Chart für das Fadenkreuz mit den Werten der Kerze (E = Eröffnung, H = Hoch, T = Tief, S = Schluss).","Zum Zeichnen, Verschieben und für deine eigenen Indikatoren springst du mit „Im Live-Chart öffnen“ direkt zum selben Coin in deinen Live-Chart."],
+htf:["Höherer Zeitrahmen","Diese Gruppe schaut über den gewählten Zeitrahmen hinaus: Wohin läuft der Coin im Großen?","<b>Was hier passiert:</b> Für 4-Stunden- und Tageskerzen wird je der Trend bestimmt – EMA 20 gegen EMA 50 (60 %) und der Abstand des Kurses zum EMA 50 (40 %). Beide Zeitrahmen zählen gleich viel.","<b>Wozu:</b> Ein Setup im 15-Minuten-Chart gegen den Trend von 4 Stunden und Tag hat es schwerer. Zeigen beide großen Zeitrahmen aufwärts, bekommt Long Pluspunkte, sonst Short.","Diese Gruppe ändert sich nur langsam. Die Daten werden alle paar Minuten neu geholt."],
+fluss:["Kapitalfluss","Die Kachel zeigt, ob Geld gerade eher in Bitcoin, in die großen Altcoins oder in Stablecoins wandert.","<b>Wichtig:</b> Echte Überweisungen zwischen Coins kann niemand messen. Die Kachel leitet den Fluss aus Kursen und Marktanteilen ab: Steigt ein Coin stärker als Bitcoin, fließt verhältnismäßig mehr Geld in diesen Coin.","<b>Das Bild:</b> Bitcoin steht in der Mitte, die Altcoins oben, die Stablecoins unten. Ein grüner Pfeil von Bitcoin zu einem Coin heißt: Der Coin ist stärker als Bitcoin. Ein roter Pfeil zum Bitcoin heißt: Der Coin ist schwächer. Je dicker der Pfeil, desto größer der Unterschied. Die Zahl im Kreis ist der Unterschied zu Bitcoin in Prozentpunkten.","<b>Stablecoins:</b> Roter Pfeil nach unten = der Markt fällt, Geld geht eher in Stablecoins oder hinaus. Grüner Pfeil nach oben = die Stablecoin-Menge wächst, es kommt neues Geld.","<b>Der Satz oben</b> fasst das nach festen Regeln zusammen. Mit „24 Std.“ und „7 Tage“ wechselst du den Zeitraum.","Der Kapitalfluss fließt nicht in die Punktzahl des Rings ein. Er dient zur Einordnung."],
+dominanz:["Bitcoin-Anteil (Dominanz)","Der Anteil von Bitcoin am Wert aller Kryptowährungen.","<b>Steigt er</b>, sammelt sich Geld in Bitcoin und Altcoins bleiben zurück. <b>Fällt er</b> bei steigendem Markt, wandert Geld in Altcoins.","Die Veränderung darunter erscheint erst, wenn die Seite schon einmal vor etwa einem Tag (bzw. sieben Tagen) geöffnet war – sie merkt sich die Werte selbst. Quelle: CoinGecko."],
+stableAnteil:["Stablecoin-Anteil","Der Anteil von USDT und USDC am Wert aller Kryptowährungen.","<b>Steigt er</b>, parken Anleger Geld an der Seitenlinie – meist, weil die Kurse fallen. <b>Fällt er</b>, wird Geld aus Stablecoins in Coins getauscht. Quelle: CoinGecko."],
+stableMenge:["Stablecoin-Menge","Der Gesamtwert aller Dollar-Stablecoins, die es gibt.","Das ist der direkteste Hinweis auf frisches Geld: <b>Wächst die Menge</b>, wurde echtes Geld in den Kryptomarkt eingezahlt. <b>Schrumpft sie</b>, wurde Geld ausgezahlt.","Die Zahl ändert sich langsam, deshalb ist der Blick auf 7 Tage aussagekräftiger. Quelle: DefiLlama."],
+relStaerke:["Stärke gegen Bitcoin","Kursänderung des Coins minus Kursänderung von Bitcoin im gewählten Zeitraum, in Prozentpunkten.","Beispiel: Bitcoin −1 %, Ethereum +2 % → Ethereum ist 3 Punkte stärker. Grün nach rechts = stärker als Bitcoin, rot nach links = schwächer.","Die Liste ist nach Stärke sortiert: Oben steht der Coin, in den zuletzt am meisten Geld gewandert ist."],
+strategien:["Setups und Strategien","Die Seite sucht nach vier Strategien. Mit den Knöpfen wählst du, welche du ansiehst. Ein Punkt ● hinter dem Namen heißt: Für den gewählten Coin ist gerade ein Einstieg offen.","<ul><li><b>SK-System:</b> deine Struktur 0 – A – B – C mit den Einstiegen E1 bis E4</li><li><b>Goldene Zone:</b> Rücklauf auf 61,8 % der letzten Bewegung</li><li><b>Liquiditäts-Sweep:</b> altes Hoch oder Tief wird abgeholt, Kurs dreht</li><li><b>Volumenprofil:</b> Kurs kehrt in den Wertbereich zurück, Ziel POC</li></ul>","Chart und Liste „Alle Coins“ zeigen immer die gewählte Strategie. Die Automatik handelt im Papier-Depot alle eingeschalteten Strategien (Einstellungen) und wertet jede getrennt aus.","Das ⓘ neben den Knöpfen erklärt die gerade gewählte Strategie genau."],
+gz:["Strategie Goldene Zone","<b>Idee:</b> Nach einer kräftigen Bewegung läuft der Kurs oft einen Teil zurück, bevor es weitergeht. Der Bereich zwischen 61,8 % und 78,6 % Rücklauf heißt Goldene Zone.","<b>So rechnet die Seite:</b> Sie nimmt die letzten beiden Wendepunkte (ein Tief und ein Hoch). Liegt das Hoch später, ist es eine Aufwärtsbewegung → Long. Die Bewegung muss mindestens doppelt so groß sein wie eine durchschnittliche Kerze.","<b>Einstieg:</b> bei 61,8 % Rücklauf. <b>Stopp:</b> am Start der Bewegung. <b>Ziel:</b> das Ende der Bewegung. Daraus ergibt sich immer ein CRV von etwa 1,6.","<b>Ungültig:</b> wenn der Kurs den Start der Bewegung bricht oder ein neues Extrem macht. „Schon in der Zone“ heißt: Der Einstieg wurde bereits berührt – es wird nicht hinterhergelaufen."],
+sw:["Strategie Liquiditäts-Sweep","<b>Idee:</b> Unter alten Tiefs und über alten Hochs liegen viele Stopps. Der Kurs holt sie oft kurz ab und dreht dann.","<b>So rechnet die Seite:</b> Eine geschlossene Kerze taucht unter ein altes Wendetief (höchstens 80 Kerzen alt, vorher noch nicht unterschritten) und schließt wieder darüber → Long. Über einem alten Hoch gespiegelt → Short.","<b>Einstieg:</b> der Schlusskurs dieser Kerze. <b>Stopp:</b> ihr Tief (bei Short ihr Hoch). <b>Ziel:</b> das nächste Wendehoch darüber (bei Short das nächste Wendetief).","Das Setup gilt nur für die drei Kerzen nach dem Sweep. Danach verfällt es."],
+vp:["Strategie Volumenprofil","<b>Was das Profil ist:</b> Es zeigt, bei welchen Preisen am meisten gehandelt wurde. <b>POC</b> ist der Preis mit dem meisten Volumen. Der <b>Wertbereich</b> enthält 70 % des Volumens: oben begrenzt vom VAH, unten vom VAL.","<b>So rechnet die Seite:</b> Das Profil wird aus rund 120 Kerzen gebildet (ohne die letzten vier). Schließt eine Kerze unter dem VAL und die nächste wieder im Wertbereich, ist das ein Long. Über dem VAH gespiegelt ein Short.","<b>Einstieg:</b> der Schlusskurs der Rückkehr-Kerze. <b>Stopp:</b> das Extrem der letzten sechs Kerzen. <b>Ziel:</b> der POC.","Das Setup gilt drei Kerzen lang. Liegt der Kurs schon nah am POC, ist das CRV klein und die Automatik lässt es aus."],
+jeStrategie:["Ergebnis je Strategie","Jede Strategie wird im Papier-Depot getrennt gezählt, damit du sie vergleichen kannst.","<b>Treffer:</b> Anteil der Trades mit Gewinn. <b>Faktor:</b> Gewinne geteilt durch Verluste (über 1 = im Plus). <b>Ergebnis:</b> Summe nach Gebühren.","Alle Strategien teilen sich dasselbe Spielgeld. Die Grenze „Höchstens offene Trades“ gilt je Strategie. Ein fairer Vergleich braucht viele Trades – eher 30 je Strategie als 5."],
+eStrat:["Strategien der Automatik","Hier legst du fest, welche Strategien die Automatik im Papier-Depot handelt. Ausgeschaltete Strategien siehst du weiter in der Setup-Kachel, aber es entstehen keine Orders mehr. Wartende Orders einer ausgeschalteten Strategie werden gelöscht, offene Positionen laufen weiter."],
 zeitrahmen:["Zeitrahmen","Der Zeitrahmen gilt für alles auf der Seite: für die Kerzen im Chart, für die Suche nach SK-Strukturen und für die Gruppe Momentum.","<b>5M / 15M / 1H / 4H / 1T</b> = eine Kerze steht für 5 Minuten, 15 Minuten, 1 Stunde, 4 Stunden oder 1 Tag.","<b>Achtung:</b> Wechselst du den Zeitrahmen, findet die Seite andere Strukturen. Wartende Orders der Automatik aus dem alten Zeitrahmen werden dann gelöscht. Offene Positionen laufen weiter.","Kleine Zeitrahmen liefern mehr, aber kurzlebigere Setups."],
 markt:["Markt","Diese Kachel gibt einen schnellen Überblick über alle beobachteten Coins – unabhängig vom gewählten Coin.","Alle Zahlen sind öffentliche Daten von OKX und Binance. Oben steht, von wann der letzte Abruf ist. Die Kurse laufen live, die übrigen Werte werden etwa jede Minute neu geholt."],
 spanne:["Spanne 24 Std.","Tiefster und höchster Kurs der letzten 24 Stunden. Daran siehst du, ob der Kurs gerade am oberen oder unteren Rand seiner Tagesspanne steht."],
@@ -698,7 +813,7 @@ liqMarkt:["Liquidationen 4 Std.","Summe der Liquidationen aller beobachteten Coi
 fundingSpalte:["Funding je Coin","Der aktuelle Funding-Satz je Zahlung (meist alle 8 Stunden). <b>Grün/positiv:</b> Longs zahlen an Shorts. <b>Rot/negativ:</b> Shorts zahlen an Longs.","Üblich sind etwa +0,01 %. Deutlich höhere Werte heißen, dass die Long-Seite voll ist."],
 termine:["Nächste Termine","Die nächsten wichtigen Wirtschaftstermine aus deinem Coin-Scanner (zum Beispiel Zinsentscheide). Rund um solche Termine schwanken die Kurse oft stark und Stopps werden leichter ausgelöst."],
 depot:["Papier-Depot","Ein Übungskonto mit Spielgeld. Es zeigt, wie die Regeln gelaufen wären – ohne echtes Risiko.","<b>Was es rechnet:</b> Orders werden ausgelöst, wenn der Kurs den Einstieg berührt, und geschlossen am Stopp oder am Ziel. Gebühren werden abgezogen, Funding-Zahlungen nicht. Liegen Stopp und Ziel in derselben Kerze, zählt der Stopp.","<b>Wichtig:</b> Die Seite rechnet nur, solange sie offen ist. Beim nächsten Öffnen wird die Zwischenzeit mit Kerzen nachgerechnet.","Alles liegt nur auf diesem Gerät. Sichere es in den Einstellungen als Datei."],
-automatik:["Automatik","<b>An:</b> Die Seite legt selbst Schein-Orders an. Bedingungen: Es gibt ein aktives SK-Setup, das CRV erreicht dein Mindest-CRV, der Ring zeigt in dieselbe Richtung und erreicht die Schwelle, und es sind noch nicht zu viele Trades offen.","<b>Aus:</b> Es entstehen keine neuen Orders. Schon wartende Orders und offene Positionen bleiben bestehen. Trades kannst du dann nur noch im Rechner von Hand anlegen.","Jede Entscheidung steht mit Grund im Protokoll."],
+automatik:["Automatik","<b>An:</b> Die Seite legt selbst Schein-Orders an. Bedingungen: Es gibt ein aktives Setup einer eingeschalteten Strategie, das CRV erreicht dein Mindest-CRV, der Ring zeigt in dieselbe Richtung und erreicht die Schwelle, und es sind noch nicht zu viele Trades offen.","<b>Aus:</b> Es entstehen keine neuen Orders. Schon wartende Orders und offene Positionen bleiben bestehen. Trades kannst du dann nur noch im Rechner von Hand anlegen.","Jede Entscheidung steht mit Grund im Protokoll."],
 kontowert:["Kontowert","Startgeld plus alle abgeschlossenen Gewinne und Verluste plus der aktuelle Stand der offenen Positionen."],
 seitStart:["Seit Start","Veränderung des Kontowerts gegenüber dem Startgeld in Prozent."],
 offen:["Offen","Gewinn oder Verlust der gerade offenen Positionen zum aktuellen Kurs. Der Wert ist noch nicht fest – er ändert sich mit jedem Kurs."],
@@ -720,15 +835,15 @@ margin:["Margin","Der Betrag, den du für die Position hinterlegst: Positionswer
 liquidation:["Liquidation (Näherung)","Der Kurs, bei dem die Börse die Position zwangsweise schließt, weil die Margin aufgebraucht ist.","<b>Näherung</b> für isolierte Margin mit 0,5 % Erhaltungs-Margin: Long ≈ Einstieg × (1 − 1/Hebel + 0,005), Short ≈ Einstieg × (1 + 1/Hebel − 0,005). Bei Hebel 10 liegt sie also rund 9,5 % vom Einstieg entfernt.","Dein Stopp muss vor diesem Kurs liegen, sonst verlierst du die ganze Margin statt nur dein geplantes Risiko."],
 gebuehren:["Gebühren","Geschätzte Gebühr für Kauf und Verkauf zusammen: Positionswert × Gebührensatz × 2. Den Satz stellst du in den Einstellungen ein."],
 echt:["Echtes Depot","Diese Seite kennt dein echtes Depot nicht und kann nichts handeln. Das ist Absicht: Die Seite ist öffentlich erreichbar, deshalb gehören Börsen-Schlüssel nicht hinein.","Die Knöpfe öffnen den gewählten Coin in TradingView, in deinem Live-Chart und deinen Coin-Scanner."],
-eCoins:["Coins","Die Coins, die beobachtet werden. Trage die Kürzel mit Komma ein, zum Beispiel BTC, ETH, SOL. Es gehen alle USDT-Perpetuals von OKX, höchstens 12 Stück.","Jeder Coin braucht etwa fünf Abrufe pro Minute. Weniger Coins halten die Seite schnell und den Ring lesbar."],
-eSchwelle:["Schwelle Punktzahl","Ab dieser Punktzahl des Rings darf die Automatik ein Setup nehmen. <b>Höher</b> = weniger, aber deutlichere Signale. <b>Niedriger</b> = mehr Trades. Weil die Punktzahl ein Durchschnitt aus fünf Gruppen ist, sind Werte über 50 selten."],
+eCoins:["Coins","Die Coins, die beobachtet werden. Trage die Kürzel mit Komma ein, zum Beispiel BTC, ETH, SOL. Es gehen alle USDT-Perpetuals von OKX, höchstens 12 Stück.","<b>Standard:</b> BTC, ETH, SOL, BNB, XRP – die großen Coins, zwischen denen das Geld hin- und herwandert. BTC muss dabei sein, sonst kann der Kapitalfluss nicht rechnen.","Jeder Coin braucht etwa fünf Abrufe pro Minute. Weniger Coins halten die Seite schnell und den Ring lesbar."],
+eSchwelle:["Schwelle Punktzahl","Ab dieser Punktzahl des Rings darf die Automatik ein Setup nehmen. <b>Höher</b> = weniger, aber deutlichere Signale. <b>Niedriger</b> = mehr Trades. Weil die Punktzahl ein Durchschnitt aus sechs Gruppen ist, sind Werte über 50 selten."],
 eCrv:["Mindest-CRV","Setups mit einem kleineren Chance/Risiko-Verhältnis lässt die Automatik aus. 1,5 heißt: mindestens 1,50 $ möglicher Gewinn je 1 $ Risiko."],
 eStart:["Startgeld","Das Spielgeld, mit dem das Papier-Depot beginnt. Ändern lässt es sich nur bei leerem Depot – setze es vorher zurück."],
 eRisiko:["Risiko je Trade","So viel Prozent des aktuellen Kontostands riskiert jede Schein-Order am Stopp. Bei 1 % und 1.000 $ verliert ein gestoppter Trade 10 $ plus Gebühren."],
 eHebel:["Hebel","Der Hebel im Papier-Depot. Er bestimmt die Margin je Position. Reicht das freie Spielgeld nicht für die Margin, wird die Position verkleinert oder ausgelassen."],
 eFee:["Gebühr je Seite","Gebühr in Prozent des Positionswerts, einmal beim Einstieg und einmal beim Ausstieg. 0,05 % entspricht etwa der Gebühr für Markt-Orders bei großen Börsen."],
-eMax:["Höchstens offene Trades","So viele Positionen und wartende Orders dürfen gleichzeitig bestehen. Das begrenzt, wie viel Risiko zur selben Zeit im Markt ist – viele Coins fallen oft gemeinsam."],
-eRing:["Ring muss zustimmen","<b>Ja:</b> Die Automatik nimmt ein SK-Setup nur, wenn der Ring in dieselbe Richtung zeigt und die Schwelle erreicht.","<b>Nein:</b> Jedes aktive SK-Setup mit genug CRV wird genommen. So kannst du vergleichen, ob der Ring die Ergebnisse verbessert."]
+eMax:["Höchstens offene Trades","So viele Positionen und wartende Orders dürfen je Strategie gleichzeitig bestehen. Das begrenzt, wie viel Risiko zur selben Zeit im Markt ist – viele Coins fallen oft gemeinsam."],
+eRing:["Ring muss zustimmen","<b>Ja:</b> Die Automatik nimmt ein Setup nur, wenn der Ring in dieselbe Richtung zeigt und die Schwelle erreicht.","<b>Nein:</b> Jedes aktive Setup mit genug CRV wird genommen. So kannst du vergleichen, ob der Ring die Ergebnisse verbessert."]
 };
 function infoZeigen(k){const e=INFO[k];if(!e)return;$("infoT").textContent=e[0];$("infoX").innerHTML=e.slice(1).map(t=>t.startsWith("<ul>")?t:"<p>"+t+"</p>").join("");const d=$("info");if(!d.open)d.showModal()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-info]");if(b){e.preventDefault();e.stopPropagation();infoZeigen(b.dataset.info)}},true);
@@ -749,12 +864,12 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if((d
 
 /* ---------- Einstellungen ---------- */
 const dlg=$("dlg"),komma=v=>String(v).replace(".",",");
-$("btnEin").addEventListener("click",()=>{$("eCoins").value=cfg.coins.join(", ");$("eSchwelle").value=cfg.schwelle;$("eCrv").value=komma(cfg.crv);$("eStart").value=komma(depot.start);$("eRisiko").value=komma(cfg.risikoPct);$("eHebel").value=komma(cfg.hebel);$("eFee").value=komma(cfg.fee);$("eMax").value=cfg.maxPos;$("eRing").value=cfg.ringPflicht?"1":"0";$("eMeld").textContent="";dlg.showModal()});
+$("btnEin").addEventListener("click",()=>{$("eCoins").value=cfg.coins.join(", ");$("eSchwelle").value=cfg.schwelle;$("eCrv").value=komma(cfg.crv);$("eStart").value=komma(depot.start);$("eRisiko").value=komma(cfg.risikoPct);$("eHebel").value=komma(cfg.hebel);$("eFee").value=komma(cfg.fee);$("eMax").value=cfg.maxPos;$("eRing").value=cfg.ringPflicht?"1":"0";$("eStrat").innerHTML=Object.keys(SN).map(st=>`<label class="schalter"><input type="checkbox" data-st="${st}"${cfg.strat[st]?" checked":""}> ${SN[st]}</label>`).join("");$("eMeld").textContent="";dlg.showModal()});
 $("eZu").addEventListener("click",()=>dlg.close());
 $("eOk").addEventListener("click",()=>{const cs=[...new Set($("eCoins").value.toUpperCase().split(/[\s,;]+/).map(s=>s.replace(/[^A-Z0-9]/g,"").replace(/USDT$/,"")).filter(Boolean))].slice(0,12);
   if(!cs.length){$("eMeld").textContent="Bitte mindestens einen Coin eintragen.";return}
   const z=(id,min,max,alt)=>{const v=num($(id).value);return isFinite(v)?Math.max(min,Math.min(max,v)):alt};
-  const neuC=cs.join()!==cfg.coins.join();cfg.coins=cs;cfg.schwelle=Math.round(z("eSchwelle",0,100,cfg.schwelle));cfg.crv=z("eCrv",0,50,cfg.crv);cfg.risikoPct=z("eRisiko",0.05,20,cfg.risikoPct);cfg.hebel=z("eHebel",1,125,cfg.hebel);cfg.fee=z("eFee",0,1,cfg.fee);cfg.maxPos=Math.round(z("eMax",1,20,cfg.maxPos));cfg.ringPflicht=$("eRing").value==="1";
+  const neuC=cs.join()!==cfg.coins.join();cfg.coins=cs;cfg.schwelle=Math.round(z("eSchwelle",0,100,cfg.schwelle));cfg.crv=z("eCrv",0,50,cfg.crv);cfg.risikoPct=z("eRisiko",0.05,20,cfg.risikoPct);cfg.hebel=z("eHebel",1,125,cfg.hebel);cfg.fee=z("eFee",0,1,cfg.fee);cfg.maxPos=Math.round(z("eMax",1,20,cfg.maxPos));cfg.ringPflicht=$("eRing").value==="1";cfg.strat={};document.querySelectorAll("#eStrat [data-st]").forEach(b=>{if(b.checked)cfg.strat[b.dataset.st]=1});
   const st=z("eStart",10,1e9,depot.start);if(st!==depot.start){if(depot.trades.length||depot.pos.length||depot.orders.length){$("eMeld").textContent="Das Startgeld lässt sich nur bei leerem Papier-Depot ändern. Setze es vorher zurück.";return}depot.start=st;cfg.start=st}
   saveCfg();saveDepot();if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();if(neuC){wsStart();zyklus(true)}else alles()});
 let resT=0;$("eReset").addEventListener("click",e=>{if(Date.now()-resT<4000){const st=num($("eStart").value);depot=KERN.neuesDepot(isFinite(st)&&st>=10?st:depot.start);depot.auto={};depot.gp={};cfg.start=depot.start;saveCfg();saveDepot();logge("AUTOMATIK",sel,0,"Papier-Depot zurückgesetzt auf "+fd(depot.start));e.target.textContent="Papier-Depot zurücksetzen";$("eMeld").textContent="Papier-Depot ist zurückgesetzt.";alles()}else{resT=Date.now();e.target.textContent="Wirklich? Nochmal tippen";setTimeout(()=>e.target.textContent="Papier-Depot zurücksetzen",4000)}});
@@ -764,16 +879,16 @@ $("eDatei").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)
   depot=j.depot;depot.auto=depot.auto||{};depot.gp=depot.gp||{};if(j.cfg&&Array.isArray(j.cfg.coins))cfg=Object.assign({},STD,j.cfg);if(Array.isArray(j.log))logb=j.log;saveCfg();saveDepot();LS.set("signal-log",logb);if(!cfg.coins.includes(sel))sel=cfg.coins[0];dlg.close();tfLeiste();wsStart();zyklus(true)}
   catch(x){$("eMeld").textContent="Diese Datei ist keine Sicherung vom Signal-Kompass."}e.target.value=""});
 
-function quellen(){$("quellen").innerHTML=Object.entries(Q).map(([n,q])=>`<span class="${q.ok?"gr":q.f?"rt":"mu"}">${n}: ${q.ok?"✓ erreichbar":q.f?"✗ nicht erreichbar":"–"}</span>`).join("")+`<span>Kerzen und Kurse: OKX · Funding, OI: Binance/OKX</span>`}
+function quellen(){$("quellen").innerHTML=Object.entries(Q).map(([n,q])=>`<span class="${q.ok?"gr":q.f?"rt":"mu"}">${n}: ${q.ok?"✓ erreichbar":q.f?"✗ nicht erreichbar":"–"}</span>`).join("")+`<span>Kerzen und Kurse: OKX · Funding, OI: Binance/OKX · Marktanteile: CoinGecko · Stablecoins: DefiLlama</span>`}
 
 /* ===================== Start ===================== */
 (()=>{let von=false;try{von=sessionStorage.getItem("von-start")==="1"}catch(e){}
   if(/^https:\/\/start\.kompassapps\.de/.test(document.referrer)||/[?&]von=start/.test(location.search)){von=true;try{sessionStorage.setItem("von-start","1")}catch(e){}}
   $("zurueck").hidden=!von})();
 (()=>{const r=LS.get("signal-rechner",null);if(Array.isArray(r))RF.forEach((id,i)=>{if(r[i]!=null&&r[i]!=="")$(id).value=r[i]});else $("rKonto").value=komma(Math.round(KERN.stand(depot)*100)/100)})();
-cfg.coins.forEach(c=>D[c]={k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null});
+cfg.coins.forEach(c=>D[c]={k:null,g:{},ring:{dir:0,punkte:0,einig:0,n:0},sk:null,st:{}});
 farbMenu();tfLeiste();rechnen();alles();
-let grT=0;addEventListener("resize",()=>{clearTimeout(grT);grT=setTimeout(()=>{ringMalen();chart();depotMalen()},150)});
+let grT=0;addEventListener("resize",()=>{clearTimeout(grT);grT=setTimeout(()=>{ringMalen();flussMalen();chart();depotMalen()},150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ringMalen();chart()});
 wsStart();zyklus(true);
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
