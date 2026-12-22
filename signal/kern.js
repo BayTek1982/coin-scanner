@@ -25,28 +25,30 @@ const KERN = (() => {
         else { if (k[j].h > k[i].h) H = false; if (k[j].l < k[i].l) Lo = false; } }
       if (H) ph.push({ i, p: k[i].h }); if (Lo) pl.push({ i, p: k[i].l }); }
     return { ph, pl }; }
+  // offen = true: die letzte Kerze läuft noch. Sie zählt für Hoch/Tief, aber nicht als Schlusskurs und nicht zur Bestätigung von Wendepunkten.
+  const wende = (k, L, offen) => pivots(offen ? k.slice(0, -1) : k, L);
   const mir = k => k.map(x => ({ t: x.t, o: -x.o, h: -x.l, l: -x.h, c: -x.c }));
-  function simDown(k, h0, A, B) { const n = k.length; const z = { i: h0.i, p: h0.p };
+  function simDown(k, h0, A, B, offen) { const n = k.length, zu = j => !offen || j < n - 1; const z = { i: h0.i, p: h0.p };
     let a = { ...A }, b = { i: B.i, p: B.p }, phase = 1, brk = -1, c = null, goal = false;
     for (let j = B.i + 1; j < n; j++) { const x = k[j]; if (x.h > z.p) return null;      // über Punkt 0 = ungültig
-      if (phase === 1) { if (x.h > b.p) b = { i: j, p: x.h }; if (x.c < a.p) { phase = 2; brk = j; c = { i: j, p: x.l }; } }
+      if (phase === 1) { if (x.h > b.p) b = { i: j, p: x.h }; if (zu(j) && x.c < a.p) { phase = 2; brk = j; c = { i: j, p: x.l }; } }
       else { if (x.h > b.p) { a = { ...c }; b = { i: j, p: x.h }; phase = 1; goal = false; c = null; brk = -1;   // B durchbrochen: neue Struktur, A = bisheriges C
-          if (x.c < a.p) { phase = 2; brk = j; c = { i: j, p: x.l }; } continue; }
+          if (zu(j) && x.c < a.p) { phase = 2; brk = j; c = { i: j, p: x.l }; } continue; }
         if (x.l < c.p) c = { i: j, p: x.l };
         if (!goal && x.l <= b.p - EXT1 * (z.p - a.p)) goal = true; } }
     return { z, a, b, c, phase, goal, brk, key: Math.max(b.i, brk, c ? c.i : -1) }; }
-  function skDown(k, pv) { let best = null; const highs = pv.ph.slice(-12);
+  function skDown(k, pv, offen) { let best = null; const highs = pv.ph.slice(-12);
     for (let hI = 0; hI < highs.length; hI++) { const h0 = highs[hI];
       const prev = pv.ph.filter(p => p.i < h0.i).pop(); if (prev && prev.p >= h0.p) continue;   // 0 muss ein höheres Hoch sein
       for (const p of pv.ph) { if (p.i <= h0.i) continue; if (p.p >= h0.p) break;
         let A = { i: -1, p: Infinity }; for (let j = h0.i + 1; j < p.i; j++) if (k[j].l < A.p) A = { i: j, p: k[j].l };
         if (A.i < 0) continue;
-        if (p.p >= A.p + 0.5 * (h0.p - A.p)) { const s = simDown(k, h0, A, p); if (s && (!best || s.key > best.key)) best = s; break; } } }
+        if (p.p >= A.p + 0.5 * (h0.p - A.p)) { const s = simDown(k, h0, A, p, offen); if (s && (!best || s.key > best.key)) best = s; break; } } }
     return best; }
 
   // Liefert das aktuelle SK-Setup einer Kerzenreihe (oder null). Preise sind echte Preise.
-  function skSetup(k, L) { const n = k.length; if (!k || n < 2 * L + 10) return null;
-    const dn = skDown(k, pivots(k, L)), mk = mir(k), up = skDown(mk, pivots(mk, L));
+  function skSetup(k, L, offen) { const n = k.length; if (!k || n < 2 * L + 10) return null;
+    const dn = skDown(k, wende(k, L, offen), offen), mk = mir(k), up = skDown(mk, wende(mk, L, offen), offen);
     let s = null, dir = 0; if (dn && (!up || dn.key >= up.key)) { s = dn; dir = -1; } else if (up) { s = up; dir = 1; }
     if (!s) return null;
     const f = v => -dir * v;                       // zurück in echte Preise
@@ -56,7 +58,8 @@ const KERN = (() => {
     const out = { dir, P, idx: { z: s.z.i, a: s.a.i, b: s.b.i, c: s.c ? s.c.i : null, brk: s.brk },
       tz: k[s.z.i].t, tb: k[s.b.i].t, bPct: (s.b.p - s.a.p) / mv,
       tp1: f(s.b.p - EXT1 * mv), tp2: f(s.b.p - EXT2 * mv), aBrk: s.phase === 2, goal: s.goal, price: k[n - 1].c };
-    out.id = [dir, out.tz, out.tb, s.goal ? "g" : "b"].join("|");
+    // Kennung enthält auch C: Macht der Kurs ein neues Extrem, verschieben sich die Einstiege – die Orders müssen dann mitwandern.
+    out.id = [dir, out.tz, out.tb, s.goal ? "g" : "b", s.c ? k[s.c.i].t : 0].join("|");
     if (s.phase === 1) { out.status = "warten"; out.text = "Warten – A noch nicht durchbrochen"; return out; }
     // Einstiege: Korrektur von C zurück Richtung B (vor dem Ziel) bzw. Richtung 0 (nach dem Ziel = Gesamtkorrektur)
     const cP = s.c.p, base = s.goal ? s.z.p : s.b.p, rng = base - cP, lv = [];
@@ -92,10 +95,11 @@ const KERN = (() => {
     const sicher = clamp(anzahl / 20, 0, 1), a = (shortUsd - longUsd) / s, v = clamp(a) * sicher;
     const t = a < -0.2 ? "Vor allem Longs liquidiert (" + Math.round(longUsd / s * 100) + " %) – Verkaufsdruck" : a > 0.2 ? "Vor allem Shorts liquidiert (" + Math.round(shortUsd / s * 100) + " %) – Kaufdruck" : "Liquidationen ausgeglichen";
     return { v, t, w: a * 100 }; }
-  function gBuch(bid, ask, kaeuferPct) { if (!(bid + ask > 0) && kaeuferPct == null) return null;
+  function gBuch(bid, ask, kaeuferPct, weite) { if (!(bid + ask > 0) && kaeuferPct == null) return null;
     const hatB = bid + ask > 0, imb = hatB ? (bid - ask) / (bid + ask) : 0, tk = kaeuferPct == null ? null : clamp((kaeuferPct - 50) / 15);
     const v = hatB && tk != null ? 0.6 * clamp(imb * 1.5) + 0.4 * tk : hatB ? clamp(imb * 1.5) : tk;
     let t = hatB ? (imb > 0.1 ? "Mehr Kaufaufträge nahe am Kurs (" + Math.round((imb + 1) * 50) + " % Käufer)" : imb < -0.1 ? "Mehr Verkaufsaufträge nahe am Kurs (" + Math.round((1 - imb) * 50) + " % Verkäufer)" : "Orderbuch ausgeglichen") : "Orderbuch fehlt";
+    if (hatB && weite) t += " · Bereich ±" + weite.toFixed(weite < 0.95 ? 2 : 0).replace(".", ",") + " %";
     if (kaeuferPct != null) t += " · Marktkäufe " + Math.round(kaeuferPct) + " %";
     return { v: clamp(v), t, w: imb * 100 }; }
   function gMomentum(k) { if (!k || k.length < 55) return null; const c = k.map(x => x.c), n = c.length;
@@ -123,7 +127,7 @@ const KERN = (() => {
   const fertig = (o) => { const g = Math.abs(o.tp - o.ein), v = Math.abs(o.ein - o.sl); o.crv = v > 0 ? g / v : null; return o; };
   const schnittSpanne = (k, n = 20) => { let s = 0; const a = k.slice(-n); a.forEach(x => s += x.h - x.l); return s / a.length; };
   // Goldene Zone: letzte Bewegung zwischen zwei Wendepunkten, Einstieg beim Rücklauf auf 61,8 %, Stopp hinter dem Start, Ziel am Ende der Bewegung
-  function stGZ(k, L) { const n = k.length; if (n < 2 * L + 20) return null; const pv = pivots(k, L), H = pv.ph[pv.ph.length - 1], T = pv.pl[pv.pl.length - 1]; if (!H || !T) return null;
+  function stGZ(k, L, offen) { const n = k.length; if (n < 2 * L + 20) return null; const pv = wende(k, L, offen), H = pv.ph[pv.ph.length - 1], T = pv.pl[pv.pl.length - 1]; if (!H || !T) return null;
     const auf = H.i > T.i, hoch = H.p, tief = T.p, sp = hoch - tief; if (!(sp > 2 * schnittSpanne(k))) return null;
     let mx = -Infinity, mn = Infinity; for (let j = Math.max(H.i, T.i) + 1; j < n; j++) { if (k[j].h > mx) mx = k[j].h; if (k[j].l < mn) mn = k[j].l; }
     if (mx > hoch || mn < tief) return null;                                   // neues Extrem oder Start gebrochen = ungültig
@@ -131,8 +135,8 @@ const KERN = (() => {
     return fertig({ strat: "gz", dir, ein: z1, sl: auf ? tief : hoch, tp: auf ? hoch : tief, status: da ? "laeuft" : "aktiv", id: ["gz", dir, k[T.i].t, k[H.i].t].join("|"),
       text: (auf ? "Aufwärtsbewegung" : "Abwärtsbewegung") + " – " + (da ? "Kurs ist schon in der Zone" : "warten auf Rücklauf in die Zone"), P: { hoch, tief, z1, z2 }, idx: { h: H.i, t: T.i } }); }
   // Liquiditäts-Sweep (als Long gerechnet): Eine geschlossene Kerze taucht unter ein altes Wendetief und schließt wieder darüber
-  function sweepLong(k, L) { const n = k.length, pv = pivots(k, L);
-    for (let j = n - 2; j >= n - 4 && j > 0; j--) { const x = k[j]; let tr = null;
+  function sweepLong(k, L, offen) { const n = k.length, E = offen ? n - 1 : n, pv = wende(k, L, offen);   // E = Zahl der geschlossenen Kerzen
+    for (let j = E - 1; j >= E - 3 && j > 0; j--) { const x = k[j]; let tr = null;
       for (let q = pv.pl.length - 1; q >= 0; q--) { const p = pv.pl[q]; if (p.i >= j - 1) continue; if (p.i < j - 80) break; if (!(x.l < p.p && x.c > p.p)) continue;
         let frisch = true; for (let m = p.i + 1; m < j; m++) if (k[m].l < p.p) { frisch = false; break; } if (frisch) { tr = p; break; } }
       if (!tr) continue; const ein = x.c, sl = x.l; let tp = Infinity;
@@ -141,19 +145,33 @@ const KERN = (() => {
       let ok = true; for (let m = j + 1; m < n; m++) if (k[m].l <= sl || k[m].h >= tp) ok = false; if (!ok) continue;
       return { j, t: x.t, ein, sl, tp, level: tr.p, li: tr.i }; }
     return null; }
-  function stSweep(k, L) { if (k.length < 2 * L + 30) return null; const a = sweepLong(k, L), mk = mir(k), b = sweepLong(mk, L); let r = null, dir = 0;
+  function stSweep(k, L, offen) { if (k.length < 2 * L + 30) return null; const a = sweepLong(k, L, offen), mk = mir(k), b = sweepLong(mk, L, offen); let r = null, dir = 0;
     if (a && (!b || a.j >= b.j)) { r = a; dir = 1; } else if (b) { r = { j: b.j, t: b.t, ein: -b.ein, sl: -b.sl, tp: -b.tp, level: -b.level, li: b.li }; dir = -1; } if (!r) return null;
     return fertig({ strat: "sw", dir, ein: r.ein, sl: r.sl, tp: r.tp, status: "aktiv", id: ["sw", dir, r.t].join("|"),
       text: (dir === 1 ? "Altes Tief abgeholt und zurückgekommen" : "Altes Hoch abgeholt und zurückgekommen"), P: { level: r.level }, idx: { s: r.j, l: r.li } }); }
   // Volumenprofil: Kurs kommt von außen in den Wertbereich zurück → Ziel ist die Stufe mit dem meisten Volumen (POC)
-  function stVP(k) { const n = k.length; if (n < 140) return null; const v = volProfil(k.slice(n - 125, n - 4), 40); if (!v) return null;
+  function stVP(k, offen) { const n = k.length, E = offen ? n - 1 : n; if (n < 140) return null; const v = volProfil(k.slice(E - 124, E - 3), 40); if (!v) return null;
     const P = { poc: v.pocPreis, vaLo: v.vaLo, vaHi: v.vaHi }, c = k[n - 1].c;
-    for (let j = n - 2; j >= n - 4; j--) { const x = k[j], p = k[j - 1]; let dir = 0;
+    for (let j = E - 1; j >= E - 3; j--) { const x = k[j], p = k[j - 1]; let dir = 0;
       if (p.c < v.vaLo && x.c > v.vaLo && x.c < v.pocPreis) dir = 1; else if (p.c > v.vaHi && x.c < v.vaHi && x.c > v.pocPreis) dir = -1; if (!dir) continue;
       let sl = dir === 1 ? Infinity : -Infinity; for (let m = j - 5; m <= j; m++) sl = dir === 1 ? Math.min(sl, k[m].l) : Math.max(sl, k[m].h);
       let ok = true; for (let m = j + 1; m < n; m++) if (dir === 1 ? (k[m].l <= sl || k[m].h >= v.pocPreis) : (k[m].h >= sl || k[m].l <= v.pocPreis)) ok = false; if (!ok) continue;
       return fertig({ strat: "vp", dir, ein: x.c, sl, tp: v.pocPreis, status: "aktiv", id: ["vp", dir, x.t].join("|"), text: "Kurs ist von " + (dir === 1 ? "unten" : "oben") + " in den Wertbereich zurückgekommen – Ziel POC", P, idx: { s: j } }); }
     return { strat: "vp", dir: 0, status: "keins", id: "vp|0", P, text: c > v.vaHi ? "Kurs liegt über dem Wertbereich – warten auf Rückkehr" : c < v.vaLo ? "Kurs liegt unter dem Wertbereich – warten auf Rückkehr" : "Kurs liegt im Wertbereich – kein Setup" }; }
+
+  // ---------- Gebühren und Planung ----------
+  // Chance/Risiko nach Gebühren: Gebühr fällt beim Einstieg und beim Ausstieg an (feePct = Prozent je Seite)
+  function netto(ein, sl, tp, feePct) { const f = (feePct || 0) / 100, v = Math.abs(ein - sl) + f * (ein + sl), g = tp == null ? null : Math.abs(tp - ein) - f * (ein + tp);
+    return { crv: g == null || !(v > 0) ? null : g / v, verlust: v, gewinn: g, gebuehrAnteil: v > 0 ? f * (ein + sl) / v : 0 }; }
+  // Welche Orders will eine Strategie gerade im Markt haben? SK: aktueller und nächster Einstieg (E1 stoppt genau dort, wo E2 einsteigt).
+  // sk2 = Vergleichsregel: gleiche Einstiege, Stopp immer auf 78,6 %.
+  function plan(st, s, feePct) { if (!s || !s.dir || s.status !== "aktiv") return []; const mach = (ein, sl, tp, key, kurz, n) => ({ dir: s.dir, ein, sl, tp, key, kurz, n, crv: netto(ein, sl, tp, feePct).crv });
+    if (st !== "sk" && st !== "sk2") return [mach(s.ein, s.sl, s.tp, s.id, "", 0)];
+    if (s.laeuft4) return []; const out = [];
+    for (let i = s.akt; i < 4 && out.length < (st === "sk2" ? 4 : 2); i++) { const e = s.lv[i]; if (e.getestet) continue; out.push(mach(e.ep, st === "sk2" ? s.lv[3].sl : e.sl, s.tp, s.id + "|E" + e.n, "E" + e.n, e.n)); }
+    return out; }
+  // Kurs zu einem früheren Zeitpunkt, innerhalb der Kerze zwischen Eröffnung und Schluss geschätzt
+  function kursVor(k, t, ms) { if (!k || !k.length || t < k[0].t) return null; for (let i = k.length - 1; i >= 0; i--) if (k[i].t <= t) return k[i].o + (k[i].c - k[i].o) * clamp((t - k[i].t) / ms, 0, 1); return null; }
 
   // ---------- Rechner ----------
   // Näherung für isolierte Margin: Liquidation, wenn der Verlust die Margin (abzüglich Erhaltungs-Margin) aufzehrt.
@@ -173,28 +191,30 @@ const KERN = (() => {
   function offenPnl(p, kurs) { return p.dir * (kurs - p.ein) * p.stueck; }
   function order(d, o, cfg) { // o = {coin, dir, ein, sl, tp, id, grund, zeit, markt?}
     const kap = stand(d), dist = Math.abs(o.ein - o.sl); if (!(dist > 0) || !(kap > 0)) return null;
-    let stueck = kap * (cfg.risikoPct / 100) / dist; const hebel = Math.max(1, +cfg.hebel || 1);
+    const jeStk = netto(o.ein, o.sl, null, cfg.fee).verlust;      // Verlust je Stück am Stopp, mit Gebühren
+    let stueck = kap * (cfg.risikoPct / 100) / jeStk; const hebel = Math.max(1, +cfg.hebel || 1);
     const frei = kap - d.pos.reduce((s, p) => s + p.margin, 0) - d.orders.reduce((s, p) => s + p.margin, 0);
-    let margin = stueck * o.ein / hebel; if (margin > frei) { if (!(frei > 0)) return null; stueck *= frei / margin; margin = frei; }
-    const x = { nr: d.nr++, coin: o.coin, dir: o.dir, ein: o.ein, sl: o.sl, tp: o.tp, id: o.id || "", grund: o.grund || "", stueck, hebel, margin, risiko: stueck * dist, zeit: o.zeit, punkte: o.punkte || 0, hand: !!o.hand, tf: o.tf || "", strat: o.strat || (o.hand ? "hand" : "sk") };
+    const deckel = cfg.marginAnteil > 0 ? Math.min(frei, kap * cfg.marginAnteil) : frei;   // kein Trade darf das ganze Konto belegen
+    let margin = stueck * o.ein / hebel; if (margin > deckel) { if (!(deckel > kap * 0.001)) return null; stueck *= deckel / margin; margin = deckel; }
+    const x = { nr: d.nr++, coin: o.coin, dir: o.dir, ein: o.ein, sl: o.sl, tp: o.tp, id: o.id || "", grund: o.grund || "", stueck, hebel, margin, risiko: stueck * jeStk, zeit: o.zeit, punkte: o.punkte || 0, hand: !!o.hand, tf: o.tf || "", strat: o.strat || (o.hand ? "hand" : "sk") };
     if (o.markt) { x.tEin = o.zeit; d.pos.push(x); } else d.orders.push(x); return x; }
   function schliessen(d, p, kurs, zeit, art, cfg) { const fee = (cfg.fee || 0) / 100, gebuehr = (p.ein + kurs) * p.stueck * fee, pnl = p.dir * (kurs - p.ein) * p.stueck - gebuehr;
     d.pos = d.pos.filter(x => x !== p);
-    const t = { nr: p.nr, coin: p.coin, dir: p.dir, ein: p.ein, aus: kurs, sl: p.sl, tp: p.tp, stueck: p.stueck, hebel: p.hebel, pnl, gebuehr, art, tEin: p.tEin, tAus: zeit, grund: p.grund, punkte: p.punkte, hand: p.hand, strat: p.strat || (p.hand ? "hand" : "sk"), r: p.risiko > 0 ? pnl / p.risiko : 0 };
+    const t = { nr: p.nr, coin: p.coin, dir: p.dir, ein: p.ein, aus: kurs, sl: p.sl, tp: p.tp, stueck: p.stueck, hebel: p.hebel, pnl, gebuehr, art, tEin: p.tEin, tAus: zeit, grund: p.grund, punkte: p.punkte, hand: p.hand, strat: p.strat || (p.hand ? "hand" : "sk"), id: p.id, r: p.risiko > 0 ? pnl / p.risiko : 0, r0: p.risiko > 0 ? (pnl + gebuehr) / p.risiko : 0 };
     d.trades.push(t); return t; }
-  // Eine Kerze (oder ein einzelner Kurs: h = l = Kurs) gegen Orders und Positionen eines Coins prüfen.
-  // Liegen Stopp und Ziel in derselben Kerze, zählt vorsichtshalber der Stopp.
-  function pruefe(d, coin, kz, cfg) { const ev = [];
+  // Eine Kerze (oder ein einzelner Kurs: o = h = l = Kurs) gegen Orders und Positionen eines Coins prüfen. Im Zweifel gilt der schlechtere Fall:
+  // Stopp vor Ziel, in der Einstiegskerze zählt nur der Stopp, und springt der Kurs über den Stopp, gilt der schlechtere Kurs.
+  function pruefe(d, coin, kz, cfg) { const ev = [], neu = new Set(), punkt = kz.h === kz.l;
     for (const o of d.orders.filter(x => x.coin === coin)) { if (kz.t < o.zeit) continue; const trifft = o.dir === 1 ? kz.l <= o.ein : kz.h >= o.ein;
-      if (trifft) { d.orders = d.orders.filter(x => x !== o); o.tEin = kz.t; d.pos.push(o); ev.push({ typ: "ein", p: o }); } }
+      if (trifft) { d.orders = d.orders.filter(x => x !== o); o.tEin = kz.t; d.pos.push(o); neu.add(o); ev.push({ typ: "ein", p: o, zeit: kz.t }); } }
     for (const p of d.pos.filter(x => x.coin === coin)) { if (kz.t < p.tEin) continue;
-      const stopp = p.dir === 1 ? kz.l <= p.sl : kz.h >= p.sl, ziel = p.tp != null && (p.dir === 1 ? kz.h >= p.tp : kz.l <= p.tp);
-      if (stopp) ev.push({ typ: "stopp", t: schliessen(d, p, p.sl, kz.t, "Stopp", cfg) });
-      else if (ziel) ev.push({ typ: "ziel", t: schliessen(d, p, p.tp, kz.t, "Ziel", cfg) }); }
+      const stopp = p.dir === 1 ? kz.l <= p.sl : kz.h >= p.sl, ziel = !neu.has(p) && p.tp != null && (p.dir === 1 ? kz.h >= p.tp : kz.l <= p.tp);
+      if (stopp) { const auf = kz.o != null && (punkt || !neu.has(p)) ? kz.o : p.sl; ev.push({ typ: "stopp", zeit: kz.t, t: schliessen(d, p, p.dir === 1 ? Math.min(p.sl, auf) : Math.max(p.sl, auf), kz.t, "Stopp", cfg) }); }
+      else if (ziel) ev.push({ typ: "ziel", zeit: kz.t, t: schliessen(d, p, p.tp, kz.t, "Ziel", cfg) }); }
     return ev; }
   function statistik(d, kurse) { const t = d.trades, gew = t.filter(x => x.pnl > 0), ver = t.filter(x => x.pnl <= 0), real = realisiert(d);
     const offen = d.pos.reduce((s, p) => s + (kurse && kurse[p.coin] ? offenPnl(p, kurse[p.coin]) : 0), 0);
-    const nachStrat = {}; t.forEach(x => { const q = nachStrat[x.strat || (x.hand ? "hand" : "sk")] = nachStrat[x.strat || (x.hand ? "hand" : "sk")] || { n: 0, gew: 0, pnl: 0, g: 0, v: 0 }; q.n++; q.pnl += x.pnl; if (x.pnl > 0) { q.gew++; q.g += x.pnl; } else q.v -= x.pnl; });
+    const nachStrat = {}; t.forEach(x => { const q = nachStrat[x.strat || (x.hand ? "hand" : "sk")] = nachStrat[x.strat || (x.hand ? "hand" : "sk")] || { n: 0, gew: 0, pnl: 0, g: 0, v: 0, r: 0 }; q.n++; q.pnl += x.pnl; q.r += x.r || 0; if (x.pnl > 0) { q.gew++; q.g += x.pnl; } else q.v -= x.pnl; });
     const nachCoin = {}, seite = { long: { n: 0, pnl: 0 }, short: { n: 0, pnl: 0 } };
     t.forEach(x => { (nachCoin[x.coin] = nachCoin[x.coin] || { n: 0, pnl: 0 }); nachCoin[x.coin].n++; nachCoin[x.coin].pnl += x.pnl; const s = x.dir === 1 ? seite.long : seite.short; s.n++; s.pnl += x.pnl; });
     let k = d.start, hoch = d.start, dd = 0; const kurve = [{ t: t.length ? t[0].tEin : Date.now(), v: d.start }];
@@ -203,42 +223,29 @@ const KERN = (() => {
     return { wert: d.start + real + offen, real, offen, n: t.length, gew: gew.length, ver: ver.length, quote: t.length ? gew.length / t.length * 100 : null,
       faktor: sv > 0 ? sg / sv : null, schnittR: t.length ? t.reduce((s, x) => s + x.r, 0) / t.length : null, dd, nachCoin, nachStrat, seite, kurve, mal: d.start > 0 ? (d.start + real + offen) / d.start : 1 }; }
 
-  // ---------- Chart-Indikatoren ----------
-  function bollinger(c, n = 20, m = 2) { const mid = [], up = [], lo = []; let su = 0, sq = 0;
-    for (let i = 0; i < c.length; i++) { su += c[i]; sq += c[i] * c[i]; if (i >= n) { su -= c[i - n]; sq -= c[i - n] * c[i - n]; }
-      if (i < n - 1) { mid.push(null); up.push(null); lo.push(null); continue; }
-      const a = su / n, sd = Math.sqrt(Math.max(0, sq / n - a * a)); mid.push(a); up.push(a + m * sd); lo.push(a - m * sd); }
-    return { mid, up, lo }; }
-  function rsiReihe(c, n = 14) { const out = c.map(() => null); if (c.length < n + 2) return out; let g = 0, l = 0;
-    for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; } g /= n; l /= n; out[n] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
-    for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(0, d)) / n; l = (l * (n - 1) + Math.max(0, -d)) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
-    return out; }
-  // Supertrend: Linie unter dem Kurs = Aufwärtstrend, Linie über dem Kurs = Abwärtstrend
-  function supertrend(k, n = 10, m = 3) { const out = []; let atr = null, fu = null, fl = null, dir = 1;
-    for (let i = 0; i < k.length; i++) { const x = k[i], pc = i ? k[i - 1].c : x.c, tr = Math.max(x.h - x.l, Math.abs(x.h - pc), Math.abs(x.l - pc));
-      atr = atr == null ? tr : (atr * (n - 1) + tr) / n; const hl = (x.h + x.l) / 2, u = hl + m * atr, d = hl - m * atr;
-      fu = fu == null || u < fu || pc > fu ? u : fu; fl = fl == null || d > fl || pc < fl ? d : fl;
-      if (dir === 1 && x.c < fl) { dir = -1; fu = u; } else if (dir === -1 && x.c > fu) { dir = 1; fl = d; }
-      out.push(i < n ? null : { v: dir === 1 ? fl : fu, dir }); }
-    return out; }
+  // ---------- Volumenprofil ----------
   // Volumenprofil: Volumen je Preisstufe, wichtigste Stufe (POC) und Wertbereich mit 70 % des Volumens
   function volProfil(k, B = 32) { if (!k.length) return null; const lo = Math.min(...k.map(x => x.l)), hi = Math.max(...k.map(x => x.h)), sp = hi - lo; if (!(sp > 0)) return null;
     const b = new Array(B).fill(0); k.forEach(x => { const a = Math.max(0, Math.floor((x.l - lo) / sp * B)), e = Math.min(B - 1, Math.floor((x.h - lo) / sp * B)), t = x.v / (e - a + 1); for (let i = a; i <= e; i++) b[i] += t; });
     let poc = 0; b.forEach((v, i) => { if (v > b[poc]) poc = i; }); const ges = b.reduce((s, v) => s + v, 0); let a = poc, e = poc, su = b[poc];
     while (su < ges * 0.7 && (a > 0 || e < B - 1)) { const un = a > 0 ? b[a - 1] : -1, ob = e < B - 1 ? b[e + 1] : -1; if (ob >= un) { e++; su += b[e]; } else { a--; su += b[a]; } }
     const pr = i => lo + (i + 0.5) / B * sp; return { b, lo, hi, B, poc, pocPreis: pr(poc), vaLo: lo + a / B * sp, vaHi: lo + (e + 1) / B * sp, max: b[poc] }; }
-  // Letzte große Bewegung im Ausschnitt: vom tiefsten Tief zum höchsten Hoch (oder umgekehrt)
-  function schwung(k) { if (k.length < 5) return null; let ih = 0, il = 0; k.forEach((x, i) => { if (x.h > k[ih].h) ih = i; if (x.l < k[il].l) il = i; });
-    if (ih === il) return null; const auf = ih > il; return { auf, ih, il, hoch: k[ih].h, tief: k[il].l, von: Math.min(ih, il),
-      preis: f => auf ? k[ih].h - f * (k[ih].h - k[il].l) : k[il].l + f * (k[ih].h - k[il].l) }; }
-  // Dynamische Fibonacci: höchstes Hoch und tiefstes Tief der letzten n Kerzen, dazwischen die Level – wandert mit
-  function dynFib(k, n = 50) { const hh = [], ll = [];
-    for (let i = 0; i < k.length; i++) { if (i < n - 1) { hh.push(null); ll.push(null); continue; } let h = -Infinity, l = Infinity; for (let j = i - n + 1; j <= i; j++) { if (k[j].h > h) h = k[j].h; if (k[j].l < l) l = k[j].l; } hh.push(h); ll.push(l); }
-    return { hh, ll }; }
-  // Trendlinien: die letzten beiden Wendepunkte oben (Widerstand) und unten (Unterstützung) verbinden
-  function trendlinien(k, L) { const pv = pivots(k, L), linie = a => { if (a.length < 2) return null; const p1 = a[a.length - 2], p2 = a[a.length - 1], m = (p2.p - p1.p) / (p2.i - p1.i); return { p1, p2, m, bei: i => p2.p + m * (i - p2.i) }; };
-    return { oben: linie(pv.ph), unten: linie(pv.pl) }; }
+  // ---------- Rückrechnung ----------
+  // Geht Kerze für Kerze durch die Vergangenheit. Zu jedem Zeitpunkt sieht die Regel nur, was damals schon bekannt war.
+  // k = nur geschlossene Kerzen. Ergebnis je Strategie: Trades, Treffer, Summe in R vor und nach Gebühren.
+  function rueck(k, L, opt) { const strats = opt.strats || ["sk", "gz", "sw", "vp"], F = opt.fenster || 300, start = Math.min(150, Math.floor(k.length / 3)), out = {}, cfg = { risikoPct: 0.01, hebel: 125, fee: opt.fee }, dep = {}, fertig = {};
+    strats.forEach(st => { dep[st] = neuesDepot(1e6); fertig[st] = new Set(); });
+    const brauchtSk = strats.some(x => x === "sk" || x === "sk2");
+    for (let i = start; i < k.length - 1; i++) { const w = k.slice(Math.max(0, i + 1 - F), i + 1), sk = brauchtSk ? skSetup(w, L) : null;
+      for (const st of strats) { const d = dep[st], s = st === "sk" || st === "sk2" ? sk : st === "gz" ? stGZ(w, L) : st === "sw" ? stSweep(w, L) : stVP(w);
+        const will = plan(st, s, opt.fee).filter(x => x.crv != null && x.crv >= (opt.crv || 0) && !fertig[st].has(x.key)), keys = new Set(will.map(x => x.key));
+        d.orders = d.orders.filter(o => keys.has(o.id));
+        for (const x of will) { if (d.orders.some(o => o.id === x.key)) continue; if (st !== "sk" && st !== "sk2" && d.pos.length) continue;
+          order(d, { coin: "X", dir: x.dir, ein: x.ein, sl: x.sl, tp: x.tp, id: x.key, zeit: k[i + 1].t, strat: st }, cfg); }
+        for (const e of pruefe(d, "X", k[i + 1], cfg)) if (e.typ === "ein") fertig[st].add(e.p.id); } }
+    strats.forEach(st => { const t = dep[st].trades; out[st] = { n: t.length, gew: t.filter(x => x.pnl > 0).length, r: t.reduce((a, x) => a + x.r, 0), r0: t.reduce((a, x) => a + x.r0, 0) }; });
+    return out; }
 
-  return { gHTF, stGZ, stSweep, stVP, bollinger, rsiReihe, supertrend, volProfil, schwung, dynFib, trendlinien, clamp, ema, rsi, pivots, skSetup, gFunding, gOI, gLiq, gBuch, gMomentum, GRUPPEN, ring, rechner, neuesDepot, stand, offenPnl, order, schliessen, pruefe, statistik, F_EIN, F_SL };
+  return { rueck, plan, netto, kursVor, gHTF, stGZ, stSweep, stVP, volProfil, clamp, ema, rsi, pivots, skSetup, gFunding, gOI, gLiq, gBuch, gMomentum, GRUPPEN, ring, rechner, neuesDepot, stand, offenPnl, order, schliessen, pruefe, statistik, F_EIN, F_SL };
 })();
 if (typeof module !== "undefined") module.exports = KERN;
