@@ -114,6 +114,7 @@ a{color:var(--blue)}
 .lage{display:grid;gap:0}
 .lage>div{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center;font-size:14.5px}
 .lage>div:last-child{border-bottom:0;padding-bottom:0}
+.lage>.leer{display:block;border:0}
 .lage .w{font:700 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-muted)}
 .lage .kl{font-size:13px;color:var(--ink-soft)}
 @media(max-width:520px){.lage>div{grid-template-columns:minmax(0,1fr) auto}.lage .w{grid-column:1/-1}}
@@ -629,7 +630,7 @@ function lage(){const da=cfg.coins.filter(c=>D[c]&&D[c].ring&&D[c].ring.n),el=$(
   const ch=chancen(),b=ch[0];
   if(b){const dop=ch.filter(x=>x.c===b.c&&x.s.dir===b.s.dir&&x.st!==b.st);
     z.push([b.ok?"Chance":"Beobachten",`<b class="${dirK(b.s.dir)}">${pf(b.s.dir)} ${b.c} ${b.s.dir===1?"Long":"Short"}</b> · ${SN[b.st]}${b.st==="sk"?" E"+b.s.lv[b.s.akt].n:""} bei ${fp(b.s.ein)}, noch <b>${nf(b.a,2)} %</b> entfernt.<div class="kl">${b.ok?"Der Ring stimmt zu ("+b.r.punkte+" Punkte)":b.r.dir===b.s.dir?"Der Ring stimmt zu, aber zu schwach ("+b.r.punkte+" von "+cfg.schwelle+" Punkten)":"Der Ring zeigt "+(b.r.dir?"dagegen":"keine Richtung")+" – die Automatik lässt es aus"} · CRV nach Gebühren ${nf(b.s.crvN,1)}${dop.length?" · auch "+dop.map(x=>SN[x.st]).join(" und ")+" zeigt in diese Richtung":""}</div>`,`<button class="knopf klein" data-hin="${b.c}|${b.st}">Ansehen</button>`])}
-  else z.push(["Chance","Gerade kein offener Einstieg im Zeitrahmen "+TF[cfg.tf].lab+". Abwarten ist auch eine Entscheidung.",""]);
+  else z.push(["Chance","Gerade kein offener Einstieg im Zeitrahmen "+TF[cfg.tf].lab.replace(/\.$/,"")+". Abwarten ist auch eine Entscheidung.",""]);
   const t=(M.termine||[]).find(x=>Date.parse(x.zeit)>Date.now());
   if(t){const h=(Date.parse(t.zeit)-Date.now())/36e5;if(h<24){const in_=h<1?Math.max(1,Math.round(h*60))+" Minuten":nf(h,h<10?1:0)+" Stunden";z.push(["Achtung",`<b class="${h<2?"rt":"gd"}">${esc(t.titel||"Termin")}</b>${t.land?" ("+esc(t.land)+")":""} in ${in_}, um ${zeit(Date.parse(t.zeit))} Uhr.${h<2?" Rund um den Termin springen Kurse oft über enge Stopps.":""}`,""])}}
   $("lgLab").textContent="Das Wichtigste in Sätzen · "+TF[cfg.tf].lab;
@@ -683,7 +684,7 @@ $("strats").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if
 // Hinweis, wenn der Stopp so eng ist, dass die Gebühr einen großen Teil des Verlusts ausmacht
 const geb=s=>{const a=KERN.netto(s.ein,s.sl,s.tp,cfg.fee).gebuehrAnteil;return a>=0.4?`<div class="urteil gd">Enger Stopp: ${nf(Math.abs(s.ein-s.sl)/s.ein*100,2)} % Abstand. Bei einem Stopp wären ${Math.round(a*100)} % des Verlusts nur Gebühren. ${ib("engerStopp")}</div>`:""};
 function setup(){const o=D[sel]||{},s=sAkt(sel),el=$("setup");$("skLab").textContent=sel+" · "+TF[cfg.tf].lab+" · "+SN[selS]+(cfg.strat[selS]?"":" (Automatik aus)");
-  if(!s){el.innerHTML=`<div class="leer">${o.k?"Kein Setup für "+SN[selS]+" im Zeitrahmen "+TF[cfg.tf].lab+".":"Noch keine Kerzen geladen."}</div>`;return}
+  if(!s){el.innerHTML=`<div class="leer">${o.k?"Kein Setup für "+SN[selS]+" im Zeitrahmen "+TF[cfg.tf].lab.replace(/\.$/,"")+".":"Noch keine Kerzen geladen."}</div>`;return}
   const k=dirK(s.dir);let h="";
   if(selS==="sk"){h=`<div><span class="pille ${k}">${pf(s.dir)} SK-${s.dir===1?"LONG":"SHORT"}</span> <span style="font-size:13.5px;color:var(--ink-soft)">${esc(s.text)}</span></div>
   <div class="sk"><div><span>Punkt 0 ${ib("punkt0")}</span><b>${fp(s.P.z)}</b></div><div><span>Punkt A</span><b>${fp(s.P.a)}</b></div><div><span>Punkt B (${Math.round(s.bPct*100)} %)</span><b>${fp(s.P.b)}</b></div><div><span>Punkt C</span><b>${s.P.c==null?"–":fp(s.P.c)}</b></div>
@@ -957,7 +958,7 @@ async function rueckLauf(){if(rkL)return;rkL=true;const tf=cfg.tf,cs=cfg.coins.s
       let k=[];try{k=await ldLang(c,tf,3000,n=>zeig(nf(n,0)+" Kerzen geladen …"))}catch(e){}if(k.length<300){R.fehlt.push(c);continue}
       zeig("rechne …");await warte(20);R.je[c]=KERN.rueck(k,TF[tf].piv,{fee:cfg.fee,crv:cfg.crv,strats:st});R.von=Math.min(R.von,k[Math.min(150,k.length-1)].t)}
     RK[tf]=R}finally{rkL=false;$("rkGo").disabled=false;rueckMalen()}}
-function rueckMalen(){const R=RK[cfg.tf],el=$("rk");if(rkL)return;$("rkLab").textContent="Wie wären die Regeln gelaufen? · "+TF[cfg.tf].lab;if(!R){el.innerHTML=`<div class="leer">Rechnet alle Strategien auf echten Kursen nach – für deine Coins im Zeitrahmen ${TF[cfg.tf].lab}. Dauert etwa 10 bis 30 Sekunden.</div>`;return}
+function rueckMalen(){const R=RK[cfg.tf],el=$("rk");if(rkL)return;$("rkLab").textContent="Wie wären die Regeln gelaufen? · "+TF[cfg.tf].lab;if(!R){el.innerHTML=`<div class="leer">Rechnet alle Strategien auf echten Kursen nach – für deine Coins im Zeitrahmen ${TF[cfg.tf].lab.replace(/\.$/,"")}. Dauert etwa 10 bis 30 Sekunden.</div>`;return}
   const cs=R.cs.filter(c=>R.je[c]);if(!cs.length){el.innerHTML=`<div class="leer">Es kamen keine Kurse an. Bitte später noch einmal versuchen.</div>`;return}
   const N={sk:"SK-System",sk2:"SK, Stopp 78,6 %",gz:"Goldene Zone",sw:"Liquiditäts-Sweep",vp:"Volumenprofil"},S=Object.keys(N).map(st=>{const z={st,n:0,gew:0,r:0,r0:0};cs.forEach(c=>{const q=R.je[c][st];z.n+=q.n;z.gew+=q.gew;z.r+=q.r;z.r0+=q.r0});return z}).sort((a,b)=>b.r-a.r),gut=S.filter(x=>x.r>0&&x.n>=30),weg=S.filter(x=>x.r0>0&&x.r<=0&&x.n>=30);
   let satz=gut.length?`Nach Gebühren im Plus: <b class="gr">${gut.map(x=>N[x.st]+" ("+fr(x.r)+")").join(", ")}</b>.`:`<b class="rt">Nach Gebühren war in dieser Zeit keine Strategie mit genug Trades im Plus.</b>`;if(weg.length)satz+=` ${weg.map(x=>N[x.st]).join(" und ")}: vor Gebühren im Plus, danach nicht mehr – ein größerer Zeitrahmen verringert den Gebührenanteil.`;
