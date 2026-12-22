@@ -17,7 +17,7 @@
     ["markt", "https://markt.kompassapps.de/", "↗", "Markt"]
   ];
   const page = location.pathname.split("/").pop().replace(".html", "") || "index";
-  const CSS = `.bnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+  const CSS = `@media(max-width:400px){.bnav.open,.bnav .grid{max-width:100%;box-sizing:border-box}.bnav .grid>*{min-width:0}}.bnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
 .bnav a,.bnav button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#253041);background:var(--panel,#151c27);color:var(--fg,#e7ecf3);font:600 .8rem var(--f-body,system-ui),system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:border-color .15s,background .15s,transform .15s;letter-spacing:0;text-transform:none}
 .bnav a:hover,.bnav button:hover{border-color:var(--accent,#f0a33a);transform:translateY(-1px)}
 .bnav a i,.bnav button i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--chip,#1d2633);font-size:.78rem;line-height:1}
