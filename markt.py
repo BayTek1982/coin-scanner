@@ -103,7 +103,8 @@ def one(t, df):
     if len(day) < 2:
         return None
     k = [[ts[start + j], r6(c)] for j, c in enumerate(day["Close"].tolist())]
-    rec = {"pc": r6(x["Close"].iloc[start - 1]) if start > 0 else None,
+    rec = {"_vt": tag(ts[start - 1]) if start > 0 else None,
+           "pc": r6(x["Close"].iloc[start - 1]) if start > 0 else None,
            "o": r6(day["Open"].dropna().iloc[0]) if day["Open"].notna().any() else None,
            "h": r6(day["High"].max()), "l": r6(day["Low"].min()),
            "v": int(day["Volume"].fillna(0).sum()), "k": k}
@@ -118,6 +119,9 @@ def one(t, df):
                 after = [j for j in after if eidx[j].tz_convert("America/New_York").date() == last_ext_day
                          and eidx[j].tz_convert("America/New_York").hour >= 4]
             closes = ext["Close"].tolist()
+            if not after:
+                rec.pop("xk")
+                return rec
             rec["xs"] = [[ets[j], r6(closes[j])] for j in after]
             rec["xp"], rec["xt"] = rec["xs"][-1][1], rec["xs"][-1][0]
     return rec
@@ -127,6 +131,7 @@ def intraday():
     tickers = stocks() + EXTRA
     os.makedirs(f"{OUT}/i", exist_ok=True)
     n = 0
+    alle, (off, stand), jetzt = {}, offiziell(), time.time() * 1000
     us = [t for t in tickers if is_us(t)]
     rest = [t for t in tickers if not is_us(t)]
     for group, prepost in ((us, True), (rest, False)):
@@ -140,6 +145,10 @@ def intraday():
                     rec = one(t, df)
                     if rec is None:
                         continue
+                    if "=F" not in t:
+                        angleichen(rec, off.get(t), stand, jetzt)
+                    rec.pop("_vt", None)
+                    alle[t] = kurz(rec)
                     with open(f"{OUT}/i/{fname(t)}.json", "w", encoding="utf-8") as f:
                         json.dump(rec, f, separators=(",", ":"))
                     n += 1
@@ -149,6 +158,9 @@ def intraday():
     print(n, "von", len(tickers), "· mit Vor-/Nachbörse:",
           sum(1 for t in us if os.path.exists(f"{OUT}/i/{fname(t)}.json")
               and "xp" in open(f"{OUT}/i/{fname(t)}.json").read()))
+    # eine kleine Datei mit allen Kursen: Startseite, Listen und Tops & Flops brauchen nur diese
+    with open(f"{OUT}/kurse.json", "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M+00:00"), "s": alle}, f, separators=(",", ":"))
     with open(f"{OUT}/stand.json", "w", encoding="utf-8") as f:
         json.dump({"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M+00:00"), "n": n}, f)
     with open(f"{OUT}/README.md", "w", encoding="utf-8") as f:
@@ -156,6 +168,54 @@ def intraday():
     if n < len(tickers) * 0.5:
         print("Zu wenige Werte erhalten, alte Daten bleiben stehen.")
         sys.exit(1)
+
+
+def tag(ms_):
+    return str(dt.datetime.fromtimestamp(ms_ / 1000, dt.timezone.utc).date())
+
+
+def offiziell():
+    """Offizielle Tagesschlüsse aus data/stocks.json: Kürzel -> (Kurs, Änderung %, Datum), dazu Zeit der Datei."""
+    try:
+        with open("data/stocks.json", encoding="utf-8") as f:
+            d = json.load(f)
+        o = {k: (v.get("p"), v.get("d"), v.get("dt")) for k, v in d.get("ix", {}).items()}
+        for ix in d.get("indices", {}).values():
+            for it in ix.get("items", []):
+                o[it["y"]] = (it.get("p"), it.get("d"), it.get("dt"))
+        return o, dt.datetime.fromisoformat(d["updated"]).timestamp() * 1000
+    except Exception as e:
+        print("offiziell:", e)
+        return {}, 0
+
+
+def angleichen(rec, off, stand, jetzt):
+    """Vortag und Schlusskurs auf die offiziellen Werte setzen (5-Minuten-Daten enthalten die Schlussauktion nicht)."""
+    if not off or not off[0] or not off[2] or not rec.get("pc"):
+        return
+    p, d, datum = off
+    k, vt = rec["k"], rec.pop("_vt", None)
+    sd, ende = tag(k[-1][0]), k[-1][0] + 300000
+    nah = lambda a, b: abs(a / b - 1) < 0.03
+    if datum == vt and nah(p, rec["pc"]):
+        rec["pc"] = r6(p)
+    elif datum == sd and d is not None:
+        v = p / (1 + d / 100)
+        if nah(v, rec["pc"]):
+            rec["pc"] = r6(v)
+        if stand > ende + 30 * 60000 and jetzt > ende + 30 * 60000 and nah(p, k[-1][1]):
+            k[-1][1] = r6(p)
+
+
+def kurz(rec):
+    """Kompakter Eintrag für kurse.json: Kurs, Vortag, Zeit, Mini-Verlauf, Vor-/Nachbörse."""
+    k = rec["k"]
+    n = min(16, len(k))
+    e = {"p": k[-1][1], "c": rec["pc"], "t": k[-1][0] + 300000, "v": rec["v"],
+         "m": [k[round(i * (len(k) - 1) / (n - 1))][1] for i in range(n)] if n > 1 else []}
+    if rec.get("xp"):
+        e["x"] = [rec["xk"], rec["xp"], rec["xt"]]
+    return e
 
 
 def num(v):

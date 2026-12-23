@@ -134,6 +134,29 @@ def num(x, d=2):
     return None if x is None or (isinstance(x, float) and (math.isnan(x) or math.isinf(x))) else round(float(x), d)
 
 
+def ergaenzen(closes, vols, pfad="markt_out"):
+    """Yahoo liefert nachts/morgens den letzten Handelstag in den Tageskursen oft noch nicht (Zeile fehlt).
+    Dann den letzten 5-Minuten-Kurs aus markt.py anhängen, sonst stünde der vorletzte Tag als aktueller Kurs da."""
+    k = load_json(f"{pfad}/kurse.json", {}).get("s", {})
+    n = 0
+    for t, c in closes.items():
+        r = k.get(t)
+        if not r or not r.get("p"):
+            continue
+        tag = dt.datetime.fromtimestamp(r["t"] / 1000, dt.timezone.utc).date()
+        if c.index[-1].date() >= tag or abs(r["p"] / c.iloc[-1] - 1) > 0.6:
+            continue
+        i = pd.Timestamp(tag, tz=c.index.tz)
+        c = c.copy()
+        c.loc[i] = r["p"]
+        closes[t] = c
+        v = vols[t].copy().astype(float)
+        v.loc[i] = float(r.get("v") or 0) or float("nan")
+        vols[t] = v
+        n += 1
+    print(n, "Werte um den letzten Handelstag ergänzt")
+
+
 def main():
     old = load_json(OUT, {"indices": {}})
     members = {}
@@ -184,6 +207,11 @@ def main():
                 pass
         time.sleep(1)
 
+    try:
+        ergaenzen(closes, vols)
+    except Exception as e:
+        print("Ergänzen fehlgeschlagen:", e)
+
     # Börsenwert einmal täglich
     today = dt.date.today().isoformat()
     mc = load_json(MCAP, {"date": "", "v": {}})
@@ -226,9 +254,14 @@ def main():
             v = vols[m["y"]].iloc[-1]
             items.append({"y": m["y"], "n": m["n"], "sec": m["sec"], "p": num(p, 4), "d": num(perf(c, 1)), "w": num(perf(c, 5)),
                           "m": num(perf(c, 21)), "mc": num(mc["v"].get(m["y"]), 0), "v": num(p * v if v == v else None, 0),
-                          "spark": [num(x, 4) for x in c.iloc[-22:].tolist()]})
+                          "spark": [num(x, 4) for x in c.iloc[-22:].tolist()], "dt": str(c.index[-1].date())})
         result["indices"][k] = {"name": ix["name"], "cur": ix["cur"], "bench": bench, "items": items}
         print(k, len(items), "mit Kursen")
+
+    # Schlusskurse der Vergleichsindizes (für markt.py: offizieller Schluss inkl. Auktion)
+    result["ix"] = {ix["bench"]: {"p": num(closes[ix["bench"]].iloc[-1], 4), "d": num(perf(closes[ix["bench"]], 1)),
+                                  "dt": str(closes[ix["bench"]].index[-1].date())}
+                    for ix in INDICES.values() if ix["bench"] in closes}
 
     if sum(len(v["items"]) for v in result["indices"].values()) < 50:
         print("Zu wenige Kurse, alte Datei bleibt bestehen.")

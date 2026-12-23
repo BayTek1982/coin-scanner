@@ -22,9 +22,16 @@ while [ $SECONDS -lt $ENDE ]; do
       git add data/
       if ! git diff --staged --quiet; then
         git commit -q -m "Kurse aktualisiert"
-        for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done
+        for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && ok=1 && break; ok=0; git rebase --abort 2>/dev/null; sleep $((i*5)); done
+        # hängt das Hochladen fest: sauber auf den Stand von GitHub zurück, nächste Runde versucht es neu
+        [ "${ok:-1}" = 0 ] && git fetch -q origin main && git reset -q --hard origin/main
       fi
     fi
+  fi
+  # Kerzen (alle 2 Std.) und Russell 2000 (alle 2 Std. zur US-Zeit): die GitHub-Zeitpläne fallen oft aus
+  if [ $((n % 12)) -eq 0 ]; then
+    gh workflow run gz-stocks.yml --ref main -R "$GITHUB_REPOSITORY" || true
+    h=$(date -u +%H); if [ "$h" -ge 14 ]; then gh workflow run russell.yml --ref main -R "$GITHUB_REPOSITORY" || true; fi
   fi
   n=$((n+1))
   rest=$((600 - (SECONDS - start)))
