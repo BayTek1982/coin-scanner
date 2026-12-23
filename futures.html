@@ -153,7 +153,7 @@ footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 <li><b>Crowd (Konten)</b> – Wie viel Prozent aller Futures-Konten long sind. Bei Binance ist die Masse fast immer eher long. Interessant wird es ab etwa 75 % oder unter 45 %.</li>
 <li><b>Top-Trader (Konten / Position)</b> – Die größten Trader. „Position“ zählt die Größe ihrer Positionen, also das Kapital. Das ist der wichtigere Wert.</li>
 <li><b>Divergenz</b> – Top-Position minus Crowd. Negativ: Die Großen sind vorsichtiger als die Masse („Top-Trader defensiv“). Positiv: Die Großen sind stärker long („Top-Trader offensiv“).</li>
-<li><b>Open Interest (OI) und OI Δ 24h</b> – Wie viel Geld in offenen Futures steckt. Steigt OI mit dem Kurs: neue Longs. Steigt OI bei fallendem Kurs: neue Shorts. Fällt OI bei steigendem Kurs: Short-Abbau. Fällt OI bei fallendem Kurs: Long-Abbau.</li>
+<li><b>Open Interest (OI) und OI Δ 24h</b> – Wie viel Geld in offenen Futures steckt. Die Änderung (Δ) wird in Coins gezählt, damit eine reine Kursbewegung nicht wie neuer Hebel aussieht. Steigt OI mit dem Kurs: neue Longs. Steigt OI bei fallendem Kurs: neue Shorts. Fällt OI bei steigendem Kurs: Short-Abbau. Fällt OI bei fallendem Kurs: Long-Abbau.</li>
 <li><b>Funding p. a.</b> – Was Longs an Shorts zahlen, aufs Jahr gerechnet. Hoch positiv heißt, Longs sind teuer und zahlreich. Negativ heißt, Shorts zahlen.</li>
 <li><b>Taker-Kauf</b> – Anteil der aggressiven Marktkäufe am gehandelten Volumen. Über 50 % heißt Käuferdruck.</li>
 <li><b>Druck (0–100)</b> – Aus Taker-Kauf und OI-Lage: 50 = neutral, darüber Käuferdruck, darunter Verkäuferdruck.</li>
@@ -163,7 +163,7 @@ footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 <p><b>Lagebild:</b> Aus dem nach Open Interest gewichteten Durchschnitt aller Coins (große Märkte wie BTC und ETH zählen mehr) (Crowd, Divergenz, Funding, OI), Stablecoin-Angebot (7 Tage) und Angst &amp; Gier. „Vorsichtig“ unter 45 Punkten, „Konstruktiv“ über 55.</p>
 </dialog>
 
-<script src="futures-core.js"></script>
+<script src="futures-core.js?v=2"></script>
 <script>
 "use strict";
 const CG="https://api.coingecko.com/api/v3";
@@ -278,12 +278,12 @@ function openSym(sym){const c=S.coins.find(x=>x.sym===sym),x=S.d[sym];if(!c||!x)
     <div class="tiles" style="margin-top:12px">
       <div class="tile"><small>Divergenz</small><b class="${x.div<=-8?"down":x.div>=8?"up":""}">${pc(x.div).replace(" %"," Pkt.")}</b><span>${x.div<0?"Top-Trader vorsichtiger":"Top-Trader stärker long"}</span></div>
       <div class="tile"><small>Open Interest</small><b>${usd(x.oi)}</b><span class="${cls(x.oiD)}">${pc(x.oiD)} in 24h · ${x.lage.t}</span></div>
-      <div class="tile"><small>Funding</small><b>${pc(x.fundAPR)}</b><span>p. a. · je 8h ${pc(x.fund*100,4)}</span></div>
+      <div class="tile"><small>Funding</small><b>${pc(x.fundAPR)}</b><span>p. a. · je ${x.fh||8} Std. ${pc(x.fund*100,4)}</span></div>
       <div class="tile"><small>Premium</small><b>${pc(x.prem,3)}</b><span>Mark zu Index</span></div>
       <div class="tile"><small>Taker-Kauf</small><b>${nf(x.taker)} %</b><span>aggressive Käufe</span></div>
       <div class="tile"><small>Druck / Stress</small><b>${x.druck} / ${x.stress}</b><span>0–100</span></div></div>
     <div class="dgrid"><div><div class="sub">Crowd <span style="color:var(--up)">━</span> gegen Top-Position <span style="color:var(--gold)">━</span> (letzte 24 Perioden)</div>${spark([x.hc,x.hp.length?x.hp:x.hc],["var(--up)","var(--gold)"])}</div>
-      <div><div class="sub">Open Interest (letzte 30 Perioden)</div>${spark([x.ho],["var(--blue)"])}</div></div>`;
+      <div><div class="sub">Open Interest in Coins (letzte 30 Perioden)</div>${spark([x.ho],["var(--blue)"])}</div></div>`;
   $("dlg").showModal()}
 $("perSeg").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;S.per=b.dataset.p;save();S.d={};render();loadAll(false)};
 $("refresh").onclick=()=>loadAll(true);

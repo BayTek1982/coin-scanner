@@ -14,6 +14,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -29,6 +30,15 @@ SKIP = set("""USDT USDC DAI FDUSD TUSD USDE USDS PYUSD USD1 RLUSD USDD BUSD USDP
 USD0 USDTB BFUSD GHO USYC USDY OUSG USTB BUIDL USDX USDB SUSDE SUSDS SDAI WBTC WETH STETH WSTETH WEETH EETH CBBTC CBETH RETH
 BETH LBTC SOLVBTC JITOSOL MSOL BNSOL JUPSOL EZETH RSETH METH OSETH SFRXETH TBTC BTCB CLBTC WBETH BSC-USD WBNB WSOL WTRX WHYPE JLP""".split())
 DAY = 86400000
+# gleiche Regeln wie in index.html (NOCOIN, NOSYM)
+NOCOIN = re.compile(r"\b(funds?|treasury|treasuries|t-?bills?|money market|vault|heloc|euro|eur|swiss franc|franc|tokeni[sz]ed|xstocks?|"
+                    r"wrapped|bridged|staked|restaked|gold|silver)\b", re.I)
+NOSYM = re.compile(r"^EUR|EUR$|EUTBL|USTBL|CHF|USD|.BTC$|.ETH$|.SOL$|^FIGR", re.I)
+
+
+def no_coin(sym, name):
+    """Fonds, Euro-/Dollar-Token, verpackte Coins und tokenisierte Aktien: keine echten Coins."""
+    return sym != "USDUC" and bool(NOSYM.search(sym) or NOCOIN.search(str(name or "")))
 
 
 def get(url, tries=3, **kw):
@@ -200,7 +210,7 @@ def main():
     coins = []
     for c in (mk.json() if mk else []):
         s = str(c.get("symbol", "")).upper()
-        if s in SKIP or any(x["sym"] == s for x in coins):
+        if s in SKIP or no_coin(s, c.get("name")) or any(x["sym"] == s for x in coins):
             continue
         p = c.get("current_price") or 0
         if 0.97 < p < 1.03 and abs(c.get("price_change_percentage_24h") or 9) < 1:

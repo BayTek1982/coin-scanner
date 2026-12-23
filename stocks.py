@@ -18,9 +18,9 @@ OUT = "data/stocks.json"
 MCAP = "data/mcap.json"
 
 INDICES = {
-    "dax":    {"name": "DAX 40",        "wiki": "https://en.wikipedia.org/wiki/DAX",    "suffix": ".DE", "bench": "^GDAXI",   "cur": "€"},
-    "mdax":   {"name": "MDAX",          "wiki": "https://en.wikipedia.org/wiki/MDAX",   "suffix": ".DE", "bench": "^MDAXI",   "cur": "€"},
-    "tecdax": {"name": "TecDAX",        "wiki": "https://en.wikipedia.org/wiki/TecDAX", "suffix": ".DE", "bench": "^TECDAX",  "cur": "€"},
+    "dax":    {"name": "DAX 40",        "wiki": None,    "suffix": None, "bench": "^GDAXI",   "cur": "€", "static": "DAX"},
+    "mdax":   {"name": "MDAX",          "wiki": None,   "suffix": None, "bench": "^MDAXI",   "cur": "€", "static": "MDAX"},
+    "tecdax": {"name": "TecDAX",        "wiki": None, "suffix": None, "bench": "^TECDAX",  "cur": "€", "static": "TECDAX"},
     "sx5e":   {"name": "Euro Stoxx 50", "wiki": None,                                   "suffix": None,  "bench": "^STOXX50E", "cur": "€"},
     "hsi":    {"name": "Hang Seng · Top 50", "wiki": None, "suffix": None, "bench": "^HSI",  "cur": "HK$", "static": "HSI"},
     "nky":    {"name": "Nikkei 225 · Top 50", "wiki": None, "suffix": None, "bench": "^N225", "cur": "¥",   "static": "NKY"},
@@ -34,14 +34,14 @@ INDICES = {
 # Eigene Aktien, die in keinem Index stehen (Yahoo-Kürzel|Name). Neue einfach mit ";" anhängen.
 EIGENE = """SOFI|SoFi Technologies;IREN|IREN;WULF|TeraWulf"""
 
-# Euro Stoxx 50 fest hinterlegt (Yahoo-Kürzel), Stand Mitte 2026
+# Euro Stoxx 50 fest hinterlegt (Yahoo-Kürzel), Stand 21.09.2026 (Quelle: STOXX). Nächste Überprüfung: September 2027
 SX5E = """ASML.AS|ASML;SAP.DE|SAP;MC.PA|LVMH;SIE.DE|Siemens;TTE.PA|TotalEnergies;ALV.DE|Allianz;SU.PA|Schneider Electric;
 SAN.PA|Sanofi;OR.PA|L'Oréal;DTE.DE|Deutsche Telekom;AIR.PA|Airbus;IBE.MC|Iberdrola;SAN.MC|Banco Santander;UCG.MI|UniCredit;
 ISP.MI|Intesa Sanpaolo;RMS.PA|Hermès;BNP.PA|BNP Paribas;SAF.PA|Safran;MUV2.DE|Munich Re;EL.PA|EssilorLuxottica;CS.PA|AXA;
 PRX.AS|Prosus;ITX.MC|Inditex;AI.PA|Air Liquide;RACE.MI|Ferrari;RHM.DE|Rheinmetall;DB1.DE|Deutsche Börse;ENEL.MI|Enel;
 IFX.DE|Infineon;BBVA.MC|BBVA;INGA.AS|ING;MBG.DE|Mercedes-Benz;BMW.DE|BMW;BAS.DE|BASF;DG.PA|Vinci;ADYEN.AS|Adyen;
-AD.AS|Ahold Delhaize;BN.PA|Danone;ENI.MI|Eni;STLAM.MI|Stellantis;SGO.PA|Saint-Gobain;NOKIA.HE|Nokia;NDA-FI.HE|Nordea;
-WKL.AS|Wolters Kluwer;DHL.DE|DHL Group;VOW3.DE|Volkswagen;BAYN.DE|Bayer;ABI.BR|AB InBev;ENR.DE|Siemens Energy;DBK.DE|Deutsche Bank"""
+AD.AS|Ahold Delhaize;BN.PA|Danone;ENI.MI|Eni;ENGI.PA|Engie;ARGX.BR|Argenx;ADS.DE|Adidas;SGO.PA|Saint-Gobain;NOKIA.HE|Nokia;NDA-FI.HE|Nordea;
+DHL.DE|DHL Group;BAYN.DE|Bayer;ABI.BR|AB InBev;ENR.DE|Siemens Energy;DBK.DE|Deutsche Bank"""
 
 
 # Dow Jones als Ersatz, falls Wikipedia keine Liste liefert
@@ -50,12 +50,35 @@ DIS|Disney;GS|Goldman Sachs;HD|Home Depot;HON|Honeywell;IBM|IBM;JNJ|Johnson & Jo
 MCD|McDonald's;MMM|3M;MRK|Merck & Co.;MSFT|Microsoft;NKE|Nike;NVDA|Nvidia;PG|Procter & Gamble;SHW|Sherwin-Williams;
 TRV|Travelers;UNH|UnitedHealth;V|Visa;VZ|Verizon;WMT|Walmart"""
 
-# TecDAX als Ersatz, falls Wikipedia keine Liste liefert (Stand Mitte 2026, ohne Gewähr)
-TECDAX = """AIXA.DE|Aixtron;BC8.DE|Bechtle;AFX.DE|Carl Zeiss Meditec;DTE.DE|Deutsche Telekom;EUZ.DE|Eckert & Ziegler;ELG.DE|Elmos;
-EVT.DE|Evotec;FNTN.DE|Freenet;HAG.DE|Hensoldt;IFX.DE|Infineon;IOS.DE|Ionos;JEN.DE|Jenoptik;KTN.DE|Kontron;NEM.DE|Nemetschek;
-NDX1.DE|Nordex;QIA.DE|Qiagen;SAP.DE|SAP;SRT3.DE|Sartorius;SHL.DE|Siemens Healthineers;S92.DE|SMA Solar;WAF.DE|Siltronic;
-SMHN.DE|Suss MicroTec;TMV.DE|TeamViewer;UTDI.DE|United Internet;1U1.DE|1&1;AOF.DE|Atoss Software;COK.DE|Cancom;
-DRW3.DE|Drägerwerk;GFT.DE|GFT Technologies"""
+# Deutsche Indizes fest hinterlegt (Yahoo-Kürzel|Name|Branche), weil die englische Wikipedia monatelang hinterherhinkt.
+# Stand 21.12.2026 (Quelle: Mitteilungen von Deutsche Börse / STOXX). Nächste Überprüfung: 3. März 2027, wirksam Ende März 2027.
+INDEX_STAND = "21.12.2026"
+DAX = """ADS.DE|Adidas|Mode & Sport;AIR.PA|Airbus|Luft- und Raumfahrt;ALV.DE|Allianz|Versicherungen;BAS.DE|BASF|Chemie;BAYN.DE|Bayer|Pharma;
+BEI.DE|Beiersdorf|Konsumgüter;BMW.DE|BMW|Autos;BNR.DE|Brenntag|Chemiehandel;CBK.DE|Commerzbank|Banken;CON.DE|Continental|Autozulieferer;
+DTG.DE|Daimler Truck|Nutzfahrzeuge;DBK.DE|Deutsche Bank|Banken;DB1.DE|Deutsche Börse|Finanzdienste;DHL.DE|DHL Group|Logistik;
+DTE.DE|Deutsche Telekom|Telekommunikation;EOAN.DE|E.ON|Versorger;FRE.DE|Fresenius|Gesundheit;FME.DE|Fresenius Medical Care|Gesundheit;
+G1A.DE|GEA Group|Maschinenbau;HNR1.DE|Hannover Rück|Versicherungen;HEI.DE|Heidelberg Materials|Baustoffe;HEN3.DE|Henkel|Konsumgüter;
+HOT.DE|Hochtief|Bau;IFX.DE|Infineon|Halbleiter;MBG.DE|Mercedes-Benz|Autos;MRK.DE|Merck KGaA|Pharma;MTX.DE|MTU Aero Engines|Luft- und Raumfahrt;
+MUV2.DE|Munich Re|Versicherungen;QIA.DE|Qiagen|Biotechnologie;RHM.DE|Rheinmetall|Rüstung;RWE.DE|RWE|Versorger;SAP.DE|SAP|Software;
+G24.DE|Scout24|Internet;SIE.DE|Siemens|Industrie;ENR.DE|Siemens Energy|Energietechnik;SHL.DE|Siemens Healthineers|Medizintechnik;
+SY1.DE|Symrise|Chemie;VOW3.DE|Volkswagen|Autos;VNA.DE|Vonovia|Immobilien;ZAL.DE|Zalando|Onlinehandel"""
+MDAX = """AIXA.DE|Aixtron|Halbleiter;AT1.DE|Aroundtown|Immobilien;AMV0.DE|Aumovio|Autozulieferer;NDA.DE|Aurubis|Metalle;AG1.DE|Auto1 Group|Onlinehandel;
+BC8.DE|Bechtle|IT-Dienste;BFSA.DE|Befesa|Recycling;GBF.DE|Bilfinger|Industriedienste;EVD.DE|CTS Eventim|Veranstaltungen;DHER.DE|Delivery Hero|Lieferdienst;
+DEZ.DE|Deutz|Motoren;DWS.DE|DWS Group|Vermögensverwaltung;ELG.DE|Elmos Semiconductor|Halbleiter;EVK.DE|Evonik|Chemie;FTK.DE|flatexDEGIRO|Finanzdienste;
+FRA.DE|Fraport|Flughäfen;FNTN.DE|Freenet|Telekommunikation;FPE3.DE|Fuchs|Schmierstoffe;HLE.DE|Hella|Autozulieferer;HAG.DE|Hensoldt|Rüstung;
+IOS.DE|Ionos|Internet;JEN.DE|Jenoptik|Optik;SDF.DE|K+S|Dünger und Salz;KGX.DE|Kion Group|Maschinenbau;KBX.DE|Knorr-Bremse|Bremssysteme;
+KRN.DE|Krones|Maschinenbau;LXS.DE|Lanxess|Chemie;LEG.DE|LEG Immobilien|Immobilien;LHA.DE|Lufthansa|Fluggesellschaften;NEM.DE|Nemetschek|Software;
+NDX1.DE|Nordex|Windkraft;P911.DE|Porsche AG|Autos;PAH3.DE|Porsche SE|Beteiligungen;PUM.DE|Puma|Mode & Sport;RAA.DE|Rational|Großküchentechnik;
+R3NK.DE|Renk Group|Rüstung;RRTL.DE|RTL Group|Medien;SZG.DE|Salzgitter|Stahl;SRT3.DE|Sartorius|Labortechnik;SHA0.DE|Schaeffler|Autozulieferer;
+WAF.DE|Siltronic|Halbleiter;SAX.DE|Ströer|Werbung;TEG.DE|TAG Immobilien|Immobilien;TLX.DE|Talanx|Versicherungen;TKA.DE|Thyssenkrupp|Stahl;
+TKMS.DE|TKMS|Rüstung;8TRA.DE|Traton|Nutzfahrzeuge;TUI1.DE|TUI|Reisen;UTDI.DE|United Internet|Internet;WCH.DE|Wacker Chemie|Chemie"""
+TECDAX = """AIXA.DE|Aixtron|Halbleiter;AOF.DE|Atoss Software|Software;BC8.DE|Bechtle|IT-Dienste;AFX.DE|Carl Zeiss Meditec|Medizintechnik;
+DTE.DE|Deutsche Telekom|Telekommunikation;DRW3.DE|Drägerwerk|Medizintechnik;EUZ.DE|Eckert & Ziegler|Medizintechnik;ELG.DE|Elmos Semiconductor|Halbleiter;
+EVT.DE|Evotec|Biotechnologie;FNTN.DE|Freenet|Telekommunikation;HAG.DE|Hensoldt|Rüstung;IFX.DE|Infineon|Halbleiter;IOS.DE|Ionos|Internet;
+JEN.DE|Jenoptik|Optik;KTN.DE|Kontron|IT-Dienste;NEM.DE|Nemetschek|Software;NDX1.DE|Nordex|Windkraft;OHB.DE|OHB|Luft- und Raumfahrt;
+OBCK.DE|Ottobock|Medizintechnik;TPE.DE|PVA TePla|Halbleiter;QIA.DE|Qiagen|Biotechnologie;SAP.DE|SAP|Software;SRT3.DE|Sartorius|Labortechnik;
+SHL.DE|Siemens Healthineers|Medizintechnik;WAF.DE|Siltronic|Halbleiter;S92.DE|SMA Solar|Solartechnik;SMHN.DE|Suss MicroTec|Halbleiter;
+TMV.DE|TeamViewer|Software;UTDI.DE|United Internet|Internet;VBK.DE|Verbio|Biokraftstoffe"""
 
 
 # Asien: größte Werte fest hinterlegt (Yahoo-Kürzel), Stand Mitte 2026, ohne Gewähr
@@ -83,11 +106,16 @@ KOSPI = """005930.KS|Samsung Electronics;000660.KS|SK Hynix;373220.KS|LG Energy 
 
 
 def parse_static(txt):
-    return [{"y": a.strip(), "n": b.strip(), "sec": ""} for a, b in (p.split("|") for p in txt.replace("\n", "").split(";"))]
+    out = []
+    for p in txt.replace("\n", "").split(";"):
+        a = [x.strip() for x in p.split("|")]
+        out.append({"y": a[0], "n": a[1], "sec": a[2] if len(a) > 2 else ""})
+    return out
 
 
 def clean(x):
-    return re.sub(r"\[.*?\]", "", str(x)).strip()
+    t = re.sub(r"\[.*?\]", "", str(x)).strip()
+    return "" if t.lower() == "nan" else t
 
 
 def wiki_members(url, suffix):
@@ -183,7 +211,7 @@ def main():
         except Exception as e:
             print(k, "Wikipedia fehlgeschlagen:", e)
             members[k] = [{"y": s["y"], "n": s["n"], "sec": s.get("sec", "")} for s in old.get("indices", {}).get(k, {}).get("items", [])]
-            fb = {"tecdax": TECDAX, "dow": DOW}.get(k)
+            fb = {"dow": DOW}.get(k)
             if fb and len(members[k]) < 10:
                 members[k] = [{"y": a, "n": b, "sec": ""} for a, b in (p.split("|") for p in fb.replace("\n", "").split(";"))]
 
@@ -215,9 +243,11 @@ def main():
     # Börsenwert einmal täglich
     today = dt.date.today().isoformat()
     mc = load_json(MCAP, {"date": "", "v": {}})
-    if mc.get("date") != today:
-        vals = {}
-        for t in tickers:
+    neu = mc.get("date") != today  # sonst nur Werte nachholen, die neu in einen Index gekommen sind
+    todo = tickers if neu else [t for t in tickers if t not in mc.get("v", {}) and t not in mc.get("x", [])]
+    if [t for t in todo if not t.startswith("^")]:
+        vals = {} if neu else dict(mc.get("v", {}))
+        for t in todo:
             if t.startswith("^"):
                 continue
             try:
@@ -233,7 +263,7 @@ def main():
             except Exception:
                 pass
         if len(vals) > len(mc.get("v", {})) * 0.5:
-            mc = {"date": today, "v": vals}
+            mc = {"date": today, "v": vals, "x": [t for t in tickers if t not in vals and not t.startswith("^")]}
             os.makedirs("data", exist_ok=True)
             with open(MCAP, "w", encoding="utf-8") as f:
                 json.dump(mc, f)
@@ -249,6 +279,7 @@ def main():
         for m in members[k]:
             c = closes.get(m["y"])
             if c is None:
+                print("  ohne Kurs:", k, m["y"], m["n"])
                 continue
             p = c.iloc[-1]
             v = vols[m["y"]].iloc[-1]

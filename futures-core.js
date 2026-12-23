@@ -16,14 +16,15 @@ const FUT=(()=>{
   let MK=null;
   // Markt: alle USDT-Perpetuals mit 24h-Änderung, Volumen, Funding, Premium
   async function market(force){if(MK&&!force&&Date.now()-MK.t<120e3)return MK.m;
-    const [tk,pi]=await Promise.all([j("/fapi/v1/ticker/24hr",20000),j("/fapi/v1/premiumIndex",20000)]);
+    const [tk,pi,fi]=await Promise.all([j("/fapi/v1/ticker/24hr",20000),j("/fapi/v1/premiumIndex",20000),j("/fapi/v1/fundingInfo",20000).catch(()=>[])]);
+    const FH={};fi.forEach(x=>FH[x.symbol]=+x.fundingIntervalHours||8); // Funding wird je nach Coin alle 1, 4 oder 8 Std. gezahlt
     const m={},now=Date.now();
     tk.forEach(x=>{if(!/USDT$/.test(x.symbol)||now-x.closeTime>3*36e5)return;const base=x.symbol.slice(0,-4);
       const pre=(base.match(/^(1000000|100000|10000|1000|1M)(?=[A-Z])/)||[""])[0];const b=base.slice(pre.length);if(!b)return;
       if(m[b]&&m[b].vol>+x.quoteVolume)return;
       m[b]={fs:x.symbol,price:+x.lastPrice,ch:+x.priceChangePercent,vol:+x.quoteVolume}});
     const pm={};pi.forEach(x=>pm[x.symbol]=x);
-    Object.values(m).forEach(v=>{const p=pm[v.fs];if(p){v.fund=+p.lastFundingRate;const mk=+p.markPrice,ix=+p.indexPrice;v.prem=ix?(mk/ix-1)*100:null}});
+    Object.values(m).forEach(v=>{const p=pm[v.fs];if(p){v.fund=+p.lastFundingRate;v.fh=FH[v.fs]||8;const mk=+p.markPrice,ix=+p.indexPrice;v.prem=ix?(mk/ix-1)*100:null}});
     MK={t:now,m};return m}
 
   function lage(pc,oiD){if(oiD>1&&pc>0.5)return{k:"nl",t:"Neue Longs"};if(oiD>1&&pc<-0.5)return{k:"ns",t:"Neue Shorts"};
@@ -46,16 +47,16 @@ const FUT=(()=>{
     const g=v(0),ta=v(1),tp=v(2),oi=v(3),tk=v(4);if(!g.length)return null;
     const last=a=>a[a.length-1];
     const crowd=+last(g).longAccount*100,topAcc=ta.length?+last(ta).longAccount*100:null,topPos=tp.length?+last(tp).longAccount*100:null;
-    let oiV=null,oiD=0;if(oi.length){oiV=+last(oi).sumOpenInterestValue;const b=oi[Math.max(0,oi.length-1-n)];oiD=(oiV/(+b.sumOpenInterestValue)-1)*100}
+    let oiV=null,oiD=0;if(oi.length){oiV=+last(oi).sumOpenInterestValue;const b=oi[Math.max(0,oi.length-1-n)];oiD=(+last(oi).sumOpenInterest/(+b.sumOpenInterest)-1)*100} // Änderung in Coins, damit eine reine Kursbewegung nicht wie neuer Hebel aussieht
     let bs=0,ss=0;tk.forEach(t=>{bs+=+t.buyVol;ss+=+t.sellVol});const taker=bs+ss?bs/(bs+ss)*100:50;
-    const fundAPR=mk.fund!=null?mk.fund*3*365*100:0,div=topPos!=null?topPos-crowd:0,pc=mk.ch;
+    const fundAPR=mk.fund!=null?mk.fund*24/(mk.fh||8)*365*100:0,div=topPos!=null?topPos-crowd:0,pc=mk.ch;
     const stress=Math.round(100*(0.4*clamp(Math.abs(fundAPR)/30)+0.3*clamp(Math.max(0,oiD)/15)+0.3*clamp(Math.abs(crowd-50)/35)));
     const druck=Math.round(clamp(50+(taker-50)*2+(oiD>1?Math.sign(pc)*Math.min(20,oiD*2):0),0,100));
-    const x={base,fs,crowd,topAcc,topPos,div,oi:oiV,oiD,fund:mk.fund,fundAPR,prem:mk.prem,taker,pc,price:mk.price,vol:mk.vol,stress,druck,
-      hc:g.slice(-24).map(e=>+(e.longAccount*100).toFixed(1)),hp:tp.slice(-24).map(e=>+(e.longAccount*100).toFixed(1)),ho:oi.slice(-30).map(e=>+(+e.sumOpenInterestValue).toPrecision(5))};
+    const x={base,fs,crowd,topAcc,topPos,div,oi:oiV,oiD,fund:mk.fund,fh:mk.fh||8,fundAPR,prem:mk.prem,taker,pc,price:mk.price,vol:mk.vol,stress,druck,
+      hc:g.slice(-24).map(e=>+(e.longAccount*100).toFixed(1)),hp:tp.slice(-24).map(e=>+(e.longAccount*100).toFixed(1)),ho:oi.slice(-30).map(e=>+(+e.sumOpenInterest).toPrecision(5))};
     x.lage=lage(pc,oiD);x.einord=einordnung(x);return x}
   // Lädt Futures-Werte für eine Liste von Coin-Kürzeln (z. B. ["BTC","ETH"]); Ergebnis: {BTC:{…}, …}
-  async function load(bases,per="1h",onStep,force){const key="bfut_"+per,c=LS(key)||{t:0,d:{}};
+  async function load(bases,per="1h",onStep,force){const key="bfut2_"+per,c=LS(key)||{t:0,d:{}};
     const fresh=!force&&Date.now()-c.t<CACHE_MS;const m=await market(force);
     const out={},todo=[];
     bases.forEach(b=>{if(!m[b])return;if(fresh&&c.d[b])out[b]=c.d[b];else todo.push(b)});
