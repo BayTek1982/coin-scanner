@@ -32,8 +32,8 @@ BETH LBTC SOLVBTC JITOSOL MSOL BNSOL JUPSOL EZETH RSETH METH OSETH SFRXETH TBTC 
 DAY = 86400000
 # gleiche Regeln wie in index.html (NOCOIN, NOSYM)
 NOCOIN = re.compile(r"\b(funds?|treasury|treasuries|t-?bills?|money market|vault|heloc|euro|eur|swiss franc|franc|tokeni[sz]ed|xstocks?|"
-                    r"wrapped|bridged|staked|restaked|gold|silver)\b", re.I)
-NOSYM = re.compile(r"^EUR|EUR$|EUTBL|USTBL|CHF|USD|.BTC$|.ETH$|.SOL$|^FIGR", re.I)
+                    r"wrapped|bridged|staked|restaked|gold|silver|warrants?)\b", re.I)
+NOSYM = re.compile(r"^EUR|EUR$|EUTBL|USTBL|CHF|JPY|USD|.BTC$|.ETH$|.SOL$|^FIGR", re.I)
 
 
 def no_coin(sym, name):
