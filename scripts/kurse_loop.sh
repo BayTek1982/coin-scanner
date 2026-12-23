@@ -8,7 +8,21 @@ git config user.email "kurs-bot@users.noreply.github.com"
 ENDE=$((SECONDS + 340*60))
 n=0
 im_fenster() { [ "$(date -u +%u)" -le 5 ] && [ "$(date -u +%H)" -ge 6 ]; }
+# Startet die täglichen Berechnungen (Risiko, Hitze) pünktlich; die GitHub-Zeitpläne kommen oft Stunden zu spät und bleiben nur Reserve.
+# $1 Workflow, $2 früheste Uhrzeit UTC (HHMM), $3 letzter Wochentag (5 = nur Mo-Fr), $4 Merkername
+taeglich() {
+  local heute; heute=$(date -u +%F)
+  [ "$(eval echo "\${$4:-}")" = "$heute" ] && return
+  [ "$(date -u +%u)" -le "$3" ] || return
+  [ "$((10#$(date -u +%H%M)))" -ge "$((10#$2))" ] || return
+  local n; n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --limit 20 --json createdAt,status,conclusion \
+    --jq "[.[]|select(.createdAt>=\"${heute}T${2:0:2}:${2:2:2}\" and (.status!=\"completed\" or .conclusion==\"success\"))]|length") || return
+  if [ "$n" = "0" ]; then gh workflow run "$1" --ref main -R "$GITHUB_REPOSITORY" && echo "$1 gestartet" || return; fi
+  eval "$4=$heute"
+}
 while [ $SECONDS -lt $ENDE ]; do
+  taeglich risk.yml 0020 7 MERK_RISK
+  taeglich stock-risk.yml 2240 5 MERK_AKTIEN
   # außerhalb der Handelszeit (Nacht, Wochenende) nur warten, damit die Kette nie abreißt
   if ! im_fenster; then sleep 600; continue; fi
   start=$SECONDS

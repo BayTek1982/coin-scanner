@@ -7,7 +7,8 @@
           (über 1: Median, 75 %, 90 %, 97 % aller Wochen über dem Schnitt; unter 1: Median und 15 %)
 Kurse: Yahoo Finance, bereinigt um Splits und Dividenden.
 Ausgabe: data/srisk.json (täglich, Werte für die Live-Berechnung) und data/srisk/<Kürzel>.json
-(Verlauf: letzte 5 Jahre täglich, davor wöchentlich; nur samstags neu, damit das Repo klein bleibt).
+(Verlauf: letzte 5 Jahre täglich, davor wöchentlich; täglich ergänzt: vorhandene Zeilen bleiben unverändert,
+nur neue Tage kommen dazu. So wächst das Repo je Lauf nur um Bruchteile eines MB.)
 Läuft über GitHub Actions (.github/workflows/stock-risk.yml). Rückgängig: diese Datei, den Workflow und
 data/srisk* löschen, die Seite zeigt dann bei Aktien wieder "–"."""
 import datetime as dt
@@ -110,6 +111,30 @@ def compute(close):
     return info, rows
 
 
+def stable(path, rows):
+    """Alte Zeilen unverändert übernehmen und nur neue Tage anhängen. Komplett neu, wenn die Kurse nicht mehr
+    zusammenpassen (Split, viele Dividenden, Datenkorrektur) oder wenn genug alte Tage auf Wochen verdichtet werden können."""
+    try:
+        with open(path) as f:
+            old = json.load(f)["d"]
+    except Exception:
+        return rows
+    if not old or not rows or len(old) > len(rows) + 130:
+        return rows
+    new = {r[0]: r for r in rows}
+    both = [r for r in old if r[0] in new]
+    if len(both) < 0.9 * min(len(old), len(rows)):
+        return rows
+    for r in both:
+        q = new[r[0]]
+        if abs(r[1] / q[1] - 1) > 0.03 or any(
+                (r[k] is None) != (q[k] is None) or (r[k] is not None and abs(r[k] - q[k]) > 0.02) for k in (2, 3)):
+            return rows
+    # die letzten Zeilen können noch während des Handelstags entstanden sein: ab dort neu
+    cut = old[-3][0] if len(old) > 3 else old[0][0]
+    return [r for r in old if r[0] < cut] + [r for r in rows if r[0] >= cut]
+
+
 def main():
     with open("data/stocks.json") as f:
         stk = json.load(f)
@@ -119,7 +144,8 @@ def main():
     benches = {"^GDAXI", "^MDAXI", "^TECDAX", "^STOXX50E", "^HSI", "^N225", "^KS11", "^GSPC", "^NDX", "^DJI"}
     tickers = sorted(tickers | benches)
     print(len(tickers), "Kürzel")
-    full = os.environ.get("FULL") == "1" or dt.datetime.utcnow().weekday() == 5
+    full = os.environ.get("FULL") == "1"
+    neu = 0
     os.makedirs(DIR, exist_ok=True)
     out = {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "model": {"L": L, "w": W, "v": 1}, "s": {}}
@@ -143,9 +169,10 @@ def main():
             info, rows = res
             out["s"][t] = info
             path = os.path.join(DIR, fname(t) + ".json")
-            if full or not os.path.exists(path):
-                with open(path, "w") as f:
-                    json.dump({"y": t, "d": rows}, f, separators=(",", ":"))
+            keep = rows if full else stable(path, rows)
+            neu += keep is rows
+            with open(path, "w") as f:
+                json.dump({"y": t, "d": keep}, f, separators=(",", ":"))
         print(f"{min(i + 40, len(tickers))}/{len(tickers)} geladen, {len(out['s'])} berechnet")
         time.sleep(1)
     if len(out["s"]) < 50:
@@ -157,7 +184,7 @@ def main():
     with open(OUT, "w") as f:
         json.dump(out, f, separators=(",", ":"))
     size = sum(os.path.getsize(os.path.join(DIR, f)) for f in os.listdir(DIR))
-    print(f"Fertig: {len(out['s'])} Werte, Verlauf {size / 1e6:.1f} MB, Übersicht {os.path.getsize(OUT) / 1e3:.0f} KB")
+    print(f"Fertig: {len(out['s'])} Werte, davon {neu} Verläufe komplett neu, Verlauf {size / 1e6:.1f} MB, Übersicht {os.path.getsize(OUT) / 1e3:.0f} KB")
 
 
 if __name__ == "__main__":
