@@ -1752,7 +1752,10 @@ function srkCell(c,k){const v=c.rk!==undefined?c.rk:srkOf(c);if(v==null)return'<
 function shtCell(c,k){const v=c.ht!==undefined?c.ht:shtOf(c);if(v==null)return'<span class="flat">–</span>';const [col,txt]=shtCol(c,v);
   return`<button class="bub" data-sht="${esc(k+"|"+c.y)}" title="${txt} (gemessen an der eigenen Geschichte) · Tippen für Chart" style="--bc:${col}">${fmtR(v)}</button>`}
 const srHist={};
-async function srHistory(y){const k=y+"|"+(S.srisk?.updated||"");if(srHist[k])return srHist[k];return srHist[k]=(await dataJ(`srisk/${encodeURIComponent(srFile(y))}.json`)).d}
+async function srHistory(y){const k=y+"|"+(S.srisk?.updated||"");if(srHist[k])return srHist[k];const f=encodeURIComponent(srFile(y))+".json";
+  // Verläufe liegen im Zweig "srisk-data" (ohne alte Stände, damit das Projekt nicht wächst)
+  const j=await getJSON("https://raw.githubusercontent.com/BayTek1982/coin-scanner/srisk-data/"+f+"?v="+encodeURIComponent(S.srisk?.updated||"")).catch(()=>dataJ("srisk/"+f));
+  return srHist[k]=j.d}
 function withLive(D,p,v){D=D.slice();const today=Math.floor(Date.now()/864e5)*864e5,last=D[D.length-1];if(last&&last[0]>=today)D[D.length-1]=[today,p,v];else D.push([today,p,v]);return D}
 let BUB_LEG0=null,BUB_HINT0=null;
 function bubLegend(){const L=$("bubLeg"),H=$("bubHint");if(BUB_LEG0==null){BUB_LEG0=L.innerHTML;BUB_HINT0=H.textContent}

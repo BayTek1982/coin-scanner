@@ -25,14 +25,25 @@ jobs:
         with:
           python-version: "3.12"
       - if: steps.pruef.outputs.fertig != '1'
-        run: pip install yfinance pandas numpy && python stock_risk.py
+        run: |
+          # bisherige Verläufe aus dem eigenen Zweig holen (ohne Zweig: neu berechnen)
+          if git clone -q --depth 1 --branch srisk-data "https://github.com/${{ github.repository }}.git" "$RUNNER_TEMP/alt"; then
+            mkdir -p data/srisk && cp "$RUNNER_TEMP"/alt/*.json data/srisk/
+          fi
+          pip install yfinance pandas numpy && python stock_risk.py
         env:
           FULL: ${{ github.event.inputs.full }}
       - if: steps.pruef.outputs.fertig != '1'
         run: |
           git config user.name "kurs-bot"
           git config user.email "kurs-bot@users.noreply.github.com"
-          git add data/srisk.json data/srisk
+          # Verläufe in einen eigenen Zweig ohne alte Stände, damit das Projekt nicht immer größer wird
+          rm -rf "$RUNNER_TEMP/neu" && cp -r data/srisk "$RUNNER_TEMP/neu"
+          ( cd "$RUNNER_TEMP/neu" && git init -q && git checkout -q -b srisk-data && git add . \
+            && git -c user.name=kurs-bot -c user.email=kurs-bot@users.noreply.github.com commit -q -m "Aktien-Verläufe $(date -u +%Y-%m-%dT%H:%MZ)" \
+            && git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" srisk-data )
+          git checkout -q -- data/srisk 2>/dev/null || true
+          git add data/srisk.json
           git diff --staged --quiet || (git commit -m "Aktien Risiko und Hitze aktualisiert" && for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep $((i*5)); done; exit 1)
 
   # Wachhund: startet den Kurs-Dauerlauf, falls er gerade nicht läuft

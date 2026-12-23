@@ -8,7 +8,8 @@
 Kurse: Yahoo Finance, bereinigt um Splits und Dividenden.
 Ausgabe: data/srisk.json (täglich, Werte für die Live-Berechnung) und data/srisk/<Kürzel>.json
 (Verlauf: letzte 5 Jahre täglich, davor wöchentlich; täglich ergänzt: vorhandene Zeilen bleiben unverändert,
-nur neue Tage kommen dazu. So wächst das Repo je Lauf nur um Bruchteile eines MB.)
+nur neue Tage kommen dazu). Die Verläufe veröffentlicht der Workflow im Zweig "srisk-data" ohne alte Stände,
+in main liegt nur noch die Übersicht srisk.json. So wächst das Repo kaum noch.
 Läuft über GitHub Actions (.github/workflows/stock-risk.yml). Rückgängig: diese Datei, den Workflow und
 data/srisk* löschen, die Seite zeigt dann bei Aktien wieder "–"."""
 import datetime as dt
