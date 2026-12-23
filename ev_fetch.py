@@ -1,5 +1,5 @@
 """Earnings-Termine und implizite Volatilität (IV) für alle Aktien aus data/stocks.json.
-Läuft 1x täglich über GitHub Actions (.github/workflows/earnings-iv.yml).
+Läuft 1x täglich (Mo-Fr, US-Börsenzeit) am Ende von .github/workflows/gz-stocks.yml, das der Kurs-Dauerlauf startet.
 - Earnings: nächster Termin laut Yahoo Finance
 - IV: Mittelwert der At-the-Money-Optionen (Call + Put) mit ca. 30 Tagen Restlaufzeit
 - IV-Historie wird Tag für Tag gesammelt (iv_hist.json); daraus das IVP = Anteil der Tage
@@ -201,7 +201,8 @@ def main():
     print(len(syms), "Aktien")
     hist = load(os.path.join(PREV, "iv_hist.json"), {})
     # 11.11.2026: erster Lauf vor US-Börsenstart mit unbrauchbaren Yahoo-IV-Werten -> entfernen
-    hist = {y: [p for p in h if p[0] != "2026-11-11"] for y, h in hist.items()}
+    # Samstage/Sonntage sind nur Wiederholungen vom Freitag -> zählen nicht als Messtag
+    hist = {y: [p for p in h if p[0] != "2026-11-11" and dt.date.fromisoformat(p[0]).weekday() < 5] for y, h in hist.items()}
     old = load(os.path.join(PREV, "ev.json"), {}).get("s", {})
     res = {}
     with ThreadPoolExecutor(3) as ex:   # wenige gleichzeitige Abfragen, sonst sperrt Yahoo (401 Invalid Crumb)

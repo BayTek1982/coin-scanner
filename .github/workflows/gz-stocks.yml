@@ -35,16 +35,19 @@ jobs:
           git add .
           git commit -q -m "Golden Zone Aktien $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gz-data
-      # Earnings + IV: 1x täglich im ersten Lauf zwischen 15 und 20 Uhr UTC (US-Börsenzeit;
-      # auch wenn GitHub den Lauf verspätet startet), der für heute noch keine IV-Werte hat; oder von Hand
+      # Earnings + IV: 1x täglich (Mo-Fr) im ersten Lauf zwischen 15 und 20 Uhr UTC (US-Börsenzeit), der für heute noch
+      # keine IV-Werte hat. Der Kurs-Dauerlauf startet diesen Ablauf alle 2 Std., deshalb fällt kein Tag mehr aus.
+      # Außerhalb der US-Börsenzeit wird nie gemessen (keine Geld/Brief-Kurse), auch nicht beim Start von Hand.
       - id: hr
-        run: echo "h=$(date -u +%H)" >> "$GITHUB_OUTPUT"
-      - if: contains(fromJSON('["15","16","17","18","19","20"]'), steps.hr.outputs.h) || github.event_name == 'workflow_dispatch'
+        run: |
+          echo "h=$(date -u +%H)" >> "$GITHUB_OUTPUT"
+          echo "w=$(date -u +%u)" >> "$GITHUB_OUTPUT"
+      - if: contains(fromJSON('["15","16","17","18","19","20"]'), steps.hr.outputs.h) && steps.hr.outputs.w < 6
         continue-on-error: true
         run: |
           cd "$GITHUB_WORKSPACE"
           git clone -q --depth 1 --branch ev-data "https://github.com/${{ github.repository }}.git" prev || mkdir -p prev
-          if python -c "import json,sys,datetime as d;j=json.load(open('prev/ev.json'));t=d.datetime.utcnow().strftime('%Y-%m-%d');sys.exit(0 if j.get('updated','')[:10]==t and sum('iv' in v for v in j['s'].values())>100 else 1)" 2>/dev/null; then
+          if python -c "import json,sys,datetime as d;j=json.load(open('prev/ev.json'));t=d.datetime.utcnow().strftime('%Y-%m-%d');sys.exit(0 if sum(v.get('ivd')==t for v in j['s'].values())>100 else 1)" 2>/dev/null; then
             echo "IV für heute schon vorhanden"; exit 0
           fi
           python ev_fetch.py prev ev_out

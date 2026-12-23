@@ -185,6 +185,46 @@ def ergaenzen(closes, vols, pfad="markt_out"):
     print(n, "Werte um den letzten Handelstag ergänzt")
 
 
+TAGE = "data/tage.json"
+_tage = None
+
+
+def merken(closes):
+    """Yahoo lässt abgeschlossene Handelstage zeitweise wieder weg (letzter Tag nachts, bei Asien auch mittendrin).
+    data/tage.json merkt sich je Kürzel die letzten Tagesschlüsse; fehlende Tage werden daraus ergänzt.
+    closes: Kürzel -> Reihe der Tagesschlüsse, wird direkt geändert."""
+    global _tage
+    if _tage is None:
+        _tage = load_json(TAGE, {})
+    n = 0
+    for t, c in closes.items():
+        if len(c) < 3:
+            continue
+        have = {i.strftime("%Y-%m-%d") for i in c.index[-12:]}
+        first = c.index[-min(8, len(c))].strftime("%Y-%m-%d")
+        add = {}
+        for d, v in _tage.get(t, {}).items():
+            if d in have or d < first:
+                continue
+            i = pd.Timestamp(d, tz=c.index.tz)
+            near = c[c.index < i]
+            if len(near) and 0.6 < v / float(near.iloc[-1]) < 1.6:  # Schutz vor Aktiensplits
+                add[i] = v
+        if add:
+            c = pd.concat([c, pd.Series(add)]).sort_index()
+            closes[t] = c
+            n += len(add)
+        _tage[t] = {i.strftime("%Y-%m-%d"): num(v, 4) for i, v in zip(c.index[-6:], c.iloc[-6:].tolist())}
+    print(n, "von Yahoo ausgelassene Handelstage ergänzt")
+
+
+def tage_speichern():
+    """Nur nach den Börsenschlüssen speichern (Asien, Europa, USA), damit das Repo klein bleibt."""
+    if _tage and (dt.datetime.now(dt.timezone.utc).hour in (6, 8, 9, 10, 17, 21, 22, 23) or not os.path.exists(TAGE)):
+        with open(TAGE, "w", encoding="utf-8") as f:
+            json.dump(_tage, f, separators=(",", ":"))
+
+
 def main():
     old = load_json(OUT, {"indices": {}})
     members = {}
@@ -239,6 +279,12 @@ def main():
         ergaenzen(closes, vols)
     except Exception as e:
         print("Ergänzen fehlgeschlagen:", e)
+    try:
+        merken(closes)
+        for t in closes:
+            vols[t] = vols[t].reindex(closes[t].index)
+    except Exception as e:
+        print("Tage merken fehlgeschlagen:", e)
 
     # Börsenwert einmal täglich
     today = dt.date.today().isoformat()
@@ -332,13 +378,16 @@ WORLD = [  # Welt-Überblick: alle Indizes je Region, Kurse von Yahoo; tv = Symb
 def world():
     df = yf.download([w["y"] for w in WORLD], period="45d", interval="1d", group_by="ticker",
                      auto_adjust=False, threads=True, progress=False)
-    items = []
+    items, cl = [], {}
     for w in WORLD:
         try:
-            c = df[w["y"]]["Close"].dropna()
+            cl[w["y"]] = df[w["y"]]["Close"].dropna()
         except Exception:
             continue
-        if len(c) < 2:
+    merken(cl)
+    for w in WORLD:
+        c = cl.get(w["y"])
+        if c is None or len(c) < 2:
             continue
         perf = lambda back: (c.iloc[-1] / c.iloc[-1 - back] - 1) * 100 if len(c) > back else None
         items.append({**w, "p": num(c.iloc[-1]), "d": num(perf(1)), "w": num(perf(5)), "m": num(perf(21)),
@@ -359,13 +408,16 @@ IM = [  # Intermarket für den Live-Chart (Strategie Indikator): Tagesschlusskur
 def intermarket():
     df = yf.download([y for _, y in IM], period="70d", interval="1d", group_by="ticker",
                      auto_adjust=False, threads=True, progress=False)
-    out = {}
+    out, cl = {}, {}
     for k, y in IM:
         try:
-            c = df[y]["Close"].dropna()
+            cl[y] = df[y]["Close"].dropna()
         except Exception:
             continue
-        if len(c) < 2:
+    merken(cl)
+    for k, y in IM:
+        c = cl.get(y)
+        if c is None or len(c) < 2:
             continue
         out[k] = [[d.strftime("%Y-%m-%d"), num(v, 4)] for d, v in zip(c.index[-45:], c.iloc[-45:].tolist())]
     print("Intermarket:", len(out))
@@ -430,7 +482,9 @@ def macro():
                      auto_adjust=False, threads=True, progress=False)
     for key, t in (("vix", "^VIX"), ("dxy", "DX-Y.NYB")):
         try:
-            c = df[t]["Close"].dropna()
+            cl = {t: df[t]["Close"].dropna()}
+            merken(cl)
+            c = cl[t]
             res[key] = [[i.strftime("%Y-%m-%d"), num(v)] for i, v in c.items()]
         except Exception as e:
             print(key, "fehlgeschlagen:", e)
@@ -569,3 +623,4 @@ if __name__ == "__main__":
             fn()
         except Exception as e:
             print(fn.__name__, "fehlgeschlagen:", e)
+    tage_speichern()
