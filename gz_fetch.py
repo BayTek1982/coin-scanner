@@ -23,6 +23,13 @@ BENCH = {
     "DX-Y.NYB": ("US-Dollar-Index", ""),
 }
 
+# Index-Futures der CME (fortlaufender Kontrakt, bei Yahoo rund 10 Minuten verzögert); M… = Micro, ein Zehntel der Größe, gleicher Kurs
+FUTURES = {
+    "ES=F": ("S&P 500 Future (ES)", "$"), "MES=F": ("S&P 500 Micro-Future (MES)", "$"),
+    "NQ=F": ("Nasdaq 100 Future (NQ)", "$"), "MNQ=F": ("Nasdaq 100 Micro-Future (MNQ)", "$"),
+    "YM=F": ("Dow Jones Future (YM)", "$"), "RTY=F": ("Russell 2000 Future (RTY)", "$"),
+}
+
 # Währungspaare (Yahoo-Kürzel mit "=X"); das zweite Feld ist die Währung, in der der Kurs notiert
 FOREX = {
     "EURUSD=X": ("EUR/USD", "$"), "GBPUSD=X": ("GBP/USD", "$"), "AUDUSD=X": ("AUD/USD", "$"), "NZDUSD=X": ("NZD/USD", "$"),
@@ -43,6 +50,9 @@ def members():
                 s["g"].append(k)
     for y, (n, c) in BENCH.items():
         syms[y] = {"n": n, "g": ["idx"], "c": c, "mc": 1e16}
+    groups["fut"] = "Index-Futures"
+    for y, (n, c) in FUTURES.items():
+        syms[y] = {"n": n, "g": ["fut"], "c": c, "mc": 5e15}
     groups["cx"] = "Krypto-Markt"
     for y, (n, c) in CX.items():
         syms[y] = {"n": n, "g": ["cx"], "c": c, "mc": 2e16}
