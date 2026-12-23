@@ -14,7 +14,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install yfinance pandas lxml requests
-      - run: python russell.py
+      # stark verspätete Zeitplan-Läufe (nachts) auslassen: dann fehlt bei Yahoo oft der letzte Handelstag
+      - run: |
+          h=$((10#$(date -u +%H)))
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $h -lt 13 ]; then echo "zu spät, übersprungen"; exit 0; fi
+          python russell.py
       - run: |
           git config user.name "kurs-bot"
           git config user.email "kurs-bot@users.noreply.github.com"
