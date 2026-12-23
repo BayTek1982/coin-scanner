@@ -95,6 +95,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 svg{display:block;width:100%;height:auto}
 footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:420px){.status{width:100%}header>div{min-width:0;max-width:100%}h1{font-size:1.35rem;overflow-wrap:anywhere}.btn{padding:8px 11px}.grid{grid-template-columns:minmax(0,1fr)}.wrap,.main,.panel,.tiles,.sig{min-width:0}.seg button{padding:7px 10px}}
+.wrap{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -164,6 +166,7 @@ footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 </dialog>
 
 <script src="futures-core.js?v=2"></script>
+<script src="cg.js?v=1"></script>
 <script>
 "use strict";
 const CG="https://api.coingecko.com/api/v3";
@@ -185,12 +188,12 @@ function prog(v){const p=$("prog");if(v==null){p.hidden=true;return}p.hidden=fal
 function notice(t){const n=$("notice");n.hidden=!t;n.textContent=t||""}
 
 async function loadCoins(){const m=await FUT.market();let list=[];
-  try{const cg=await getJSON(`${CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1`);
+  try{const cg=await CGC.list(4*6e4);if(cg.stale)notice(`CoinGecko antwortet gerade nicht. Die Rangliste ist vom ${CGC.when(cg.at)}, die Futures-Werte sind aktuell.`);
     list=cg.map(c=>({id:c.id,sym:String(c.symbol).toUpperCase(),name:c.name,img:c.image,r:c.market_cap_rank}))}
   catch(e){notice("CoinGecko nicht erreichbar – Auswahl nach Futures-Volumen.");
     list=Object.entries(m).sort((a,b)=>b[1].vol-a[1].vol).map(([s],i)=>({id:s.toLowerCase(),sym:s,name:s,img:"",r:i+1}))}
   const seen=new Set();
-  return list.filter(c=>!SKIP.has(c.sym)&&m[c.sym]&&!seen.has(c.sym)&&seen.add(c.sym)).slice(0,100)}
+  return list.filter(c=>!SKIP.has(c.sym)&&!CGC.noCoin(c.sym,c.name)&&m[c.sym]&&!seen.has(c.sym)&&seen.add(c.sym)).slice(0,100)}
 let EXTRA={};
 async function loadExtra(){const [sc,fg]=await Promise.allSettled([getJSON("https://stablecoins.llama.fi/stablecoincharts/all",30000),getJSON("https://api.alternative.me/fng/?limit=2")]);
   EXTRA={};
@@ -296,8 +299,10 @@ document.addEventListener("click",e=>{const s=e.target.closest("[data-star]");if
   const th=e.target.closest("th[data-s]");if(th){const k=th.dataset.s;if(S.sort===k)S.asc=!S.asc;else{S.sort=k;S.asc=k==="rank"||k==="lage"||k==="einord"}save();render();return}
   const o=e.target.closest("[data-open]");if(o&&!e.target.closest("dialog"))openSym(o.dataset.open)});
 render();loadAll(false);
+BayAuto(()=>{if(!$("refresh").disabled)loadAll(true)},10); // still aktualisieren, solange die Seite offen ist
 </script>
-<script src="info.js?v=1"></script>
+<script src="info.js?v=3"></script>
+<script src="kompass-start.js"></script>
 <script src="nav.js?v=2"></script>
 </body>
 </html>

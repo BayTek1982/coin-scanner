@@ -78,7 +78,7 @@ input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px}
 .cc.near{border:2px dashed var(--gold);color:var(--fg);opacity:.9}
 .cc.fr::after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.72rem;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:9px;cursor:pointer;position:relative;min-width:0}
 .card:hover{border-color:var(--muted)}
 .card.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
@@ -129,6 +129,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (min-width:1400px){body{font-size:16px}}
+@media (max-width:420px){.status{width:100%}header>div{min-width:0;max-width:100%}h1{font-size:1.35rem;overflow-wrap:anywhere}.btn{padding:8px 11px}.grid{grid-template-columns:minmax(0,1fr)}.wrap,.main,.panel,.tiles,.sig{min-width:0}.seg button{padding:7px 10px}}
+.wrap{grid-template-columns:minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -222,10 +224,11 @@ footer{font-size:.76rem;color:var(--muted);display:grid;gap:4px}
 <li><b>Ungültig</b>Geht der Kurs über 0 (Short) bzw. unter 0 (Long), ist die Struktur erledigt und wird nicht mehr angezeigt. Wird nach dem Bruch von A die B gebrochen, wird C zur neuen A und das neue Extrem zur neuen B.</li>
 </ol>
 <p>Pro Coin bzw. Aktie wird die jüngste gültige SK-Struktur gezeigt (Long oder Short).</p>
-<h3>📈 Aktien</h3><p>Die Aktien werden stündlich an Handelstagen auf GitHub mit genau derselben Berechnung ausgewertet (Aktien aus deinem Aktien-Bereich plus Indizes und Rohstoffe). 4H-Kerzen werden aus 1H-Kerzen ab Handelsbeginn gebildet. Die Kerzen sind nicht live, sondern vom Stand oben rechts.</p>
+<h3>📈 Aktien</h3><p>Die Aktien werden an Handelstagen etwa alle 2 Stunden auf GitHub mit genau derselben Berechnung ausgewertet (Aktien aus deinem Aktien-Bereich plus Indizes und Rohstoffe). 4H-Kerzen werden aus 1H-Kerzen ab Handelsbeginn gebildet. Die Kerzen sind nicht live, sondern vom Stand oben rechts.</p>
 </dialog>
 
 <script src="gz-core.js"></script>
+<script src="cg.js?v=1"></script>
 <script src="futures-core.js?v=2"></script>
 <script>
 "use strict";
@@ -260,10 +263,12 @@ function evInfo(c){const x=S.ev&&c.y?S.ev[c.y]:null;if(!x)return null;let ed=nul
   if(x.e&&x.e.d){const t=new Date(x.e.d+"T12:00:00"),n=new Date();n.setHours(12,0,0,0);ed={t,days:Math.round((t-n)/864e5),est:x.e.r}}return{ed,iv:x.iv,ivp:x.ivp,n:x.n||0,ivd:x.ivd}}
 const pctDe=v=>(v*100).toFixed(1).replace(".",",")+" %";
 function evDays(d){return d<=0?(d===0?"heute":"gestern"):d===1?"morgen":`in ${d} Tagen`}
-function evBadges(c,full){if(!isStk())return"";const e=evInfo(c);if(!e)return full?'<span class="bd grey">Earnings: kein Termin bekannt</span>':"";let h="";
+// Indizes, Rohstoffe, Devisen und Krypto-Gesamtwerte haben keine Quartalszahlen
+const NOEARN=/^\^|=|\.NYB$|^(TOTAL|OTHERS|BTC\.D|USDT\.D|ETH\.D)|-USD$/;
+function evBadges(c,full){if(!isStk())return"";const e=evInfo(c);if(!e)return full&&!NOEARN.test(c.y||"")?'<span class="bd grey">Earnings: kein Termin bekannt</span>':"";let h="";
   if(e.ed&&(full||e.ed.days<=21)){const cl=e.ed.days<=7?"near":"grey";const dt=e.ed.t.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:full?"numeric":undefined});
     h+=`<span class="bd ${cl}" data-it="${e.ed.est?"Termin noch nicht bestätigt (Zeitraum)":"Termin laut Yahoo Finance"}">Earnings ${dt}${e.ed.est?" (ca.)":""} · ${evDays(e.ed.days)}</span>`}
-  else if(full)h+='<span class="bd grey">Earnings: kein Termin bekannt</span>';
+  else if(full&&!NOEARN.test(c.y))h+='<span class="bd grey">Earnings: kein Termin bekannt</span>';
   if(e.ivp!=null)h+=`<span class="bd ${e.ivp>=80?"near":"grey"}" data-it="IV-Perzentil: an ${e.ivp} % der Tage der letzten ${e.n} Handelstage war die implizite Volatilität niedriger als heute">IVP ${e.ivp} %</span>`;
   else if(full&&e.iv!=null)h+=`<span class="bd grey" data-it="Das IVP braucht eine Historie. Sie wird seit 11.11.2026 täglich gesammelt.">IVP sammelt (${e.n}/20 Tage)</span>`;
   if(full&&e.iv!=null){const dd=e.ivd?new Date(e.ivd+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"";
@@ -291,17 +296,19 @@ const fT=()=>new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-dig
 
 // ---------- Daten ----------
 async function loadCoins(){
-  const [cg,bt,ok]=await Promise.allSettled([getJSON(`${CG}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=200&page=1&price_change_percentage=24h`),
+  const [cg,bt,ok]=await Promise.allSettled([CGC.list(4*6e4),
     getJSON("https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI",20000),getJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT")]);
   const B=new Map(),O=new Set();
   if(bt.status==="fulfilled")bt.value.forEach(x=>{const m=String(x.symbol).match(/^([A-Z0-9]+)USDT$/);if(m&&+x.closeTime>Date.now()-2*864e5)B.set(m[1],+x.quoteVolume||0)});
   if(ok.status==="fulfilled")(ok.value.data||[]).forEach(x=>{const m=String(x.instId).match(/^([A-Z0-9]+)-USDT$/);if(m)O.add(m[1])});
-  const stab=c=>SKIP.has(c.sym)||(c.p>0.97&&c.p<1.03&&/usd|dollar|euro|eur/i.test(c.sym+" "+c.name));
+  const stab=c=>SKIP.has(c.sym)||CGC.noCoin(c.sym,c.name,c.p,c.ch);
   let list=[];
   if(cg.status==="fulfilled"&&Array.isArray(cg.value)){
+    if(cg.value.stale)notice(`CoinGecko antwortet gerade nicht. Die Rangliste ist vom ${CGC.when(cg.value.at)}, die Kerzen sind aktuell.`);
     list=cg.value.map(c=>({id:c.id,sym:String(c.symbol).toUpperCase(),name:c.name,img:c.image,r:c.market_cap_rank,p:c.current_price,ch:c.price_change_percentage_24h}));
   }else if(B.size){notice("CoinGecko nicht erreichbar – Rangliste nach Binance-Handelsvolumen.");
-    list=[...B.entries()].sort((a,b)=>b[1]-a[1]).map(([s],i)=>({id:s.toLowerCase(),sym:s,name:s,img:"",r:i+1,p:null,ch:null}))}
+    list=[...B.entries()].filter(([s])=>!(s.endsWith("B")&&!/^(BNB|ARB|SHIB|CKB|TRB|DGB|BB|YB|B|MOB|PHB|VIB|AMB)$/.test(s))) // Token-Aktien an Binance enden auf B (NVDAB, TSLAB)
+      .sort((a,b)=>b[1]-a[1]).map(([s],i)=>({id:s.toLowerCase(),sym:s,name:s,img:"",r:i+1,p:null,ch:null}))}
   list=list.filter(c=>!stab(c)).map(c=>({...c,bin:B.has(c.sym),okx:O.has(c.sym)})).filter(c=>c.bin||c.okx);
   const seen=new Set();list=list.filter(c=>seen.has(c.sym)?false:seen.add(c.sym));
   return list.slice(0,100).map((c,i)=>({...c,pos:i+1,d:{}}))}
@@ -324,7 +331,7 @@ async function loadStocks(tf,force){loadEv();if(S.stk[tf]&&!force)return;prog(0.
     S.stk[tf]=(j.items||[]).map((x,i)=>{const n=x.len||0,m=x.m||[];const k=new Array(n);for(let q=0;q<m.length;q++)k[n-m.length+q]={c:m[q]};
       return{id:x.y,y:x.y,sym:shortSym(x.y),name:x.n,g:x.g||[],cur:x.c,ch:x.ch,r:i+1,bd:x.bd,d:{[tf]:n?{k,std:x.a,sk:x.s}:null}}});
     notice("")}
-  catch(e){S.stk[tf]=S.stk[tf]||null;notice("Aktien-Daten noch nicht verfügbar. Sie werden stündlich an Handelstagen auf GitHub berechnet – nach dem ersten Lauf (ca. 10–20 Minuten) bitte „Aktualisieren“ tippen.")}
+  catch(e){S.stk[tf]=S.stk[tf]||null;notice("Aktien-Daten noch nicht verfügbar. Sie werden an Handelstagen etwa alle 2 Stunden auf GitHub berechnet – bitte später „Aktualisieren“ tippen.")}
   finally{prog(null);fillGroups();if(S.stkUpd)$("stand").textContent=new Date(S.stkUpd).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr";render()}}
 function fillGroups(){const g=S.groups||{},sel=$("grp");const ks=Object.keys(g);
   sel.innerHTML=`<option value="all">Alle Werte</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(g[k])}</option>`).join("");
@@ -427,9 +434,9 @@ function render(){const st=stars();
   $("watchN").textContent=LL.filter(c=>st.has(c.id)).length;
   $("title").textContent=S.mode==="std"?"Smart Money Golden Zone":"SK-System Scanner";
   $("subtitle").textContent=`${isStk()?(S.grp!=="all"&&S.groups[S.grp]?S.groups[S.grp]:"Aktien, Indizes & Rohstoffe"):"Top 100 Kryptowährungen"} · ${S.mode==="std"?"Smart Money Concept":"Struktur 0 – A – B – C"} · ${TFS[S.tf].lab}`;
-  $("srcNote").textContent=isStk()?"Daten: Yahoo Finance über GitHub Actions, stündlich an Handelstagen. Alle Werte sind Orientierung, keine Anlageberatung.":"Daten: CoinGecko (Rangliste), Binance und OKX (Kerzen). Alle Werte sind Orientierung, keine Anlageberatung.";
+  $("srcNote").textContent=isStk()?"Daten: Yahoo Finance über GitHub Actions, an Handelstagen etwa alle 2 Stunden. Alle Werte sind Orientierung, keine Anlageberatung.":"Daten: CoinGecko (Rangliste), Binance und OKX (Kerzen). Alle Werte sind Orientierung, keine Anlageberatung.";
   $("allLab").textContent=isStk()?`Alle Werte (${LL.filter(c=>S.grp==="all"||(c.g||[]).includes(S.grp)).length})`:"Alle 100 Coins";
-  if(isStk())$("loadedHint").textContent=S.stkUpd?"Stand der Aktien-Daten oben rechts · stündliche Aktualisierung an Handelstagen.":"Aktien-Daten werden geladen …";else $("loadedHint").textContent=["1h","4h","1d","1w"].filter(t=>S.loaded[t]===true).map(t=>TFS[t].lab).join(" · ")+(Object.values(S.loaded).includes("busy")?" · lädt …":" geladen")+". Laufende Kerzen enthalten.";
+  if(isStk())$("loadedHint").textContent=S.stkUpd?"Stand der Aktien-Daten oben rechts · Aktualisierung an Handelstagen etwa alle 2 Stunden.":"Aktien-Daten werden geladen …";else $("loadedHint").textContent=["1h","4h","1d","1w"].filter(t=>S.loaded[t]===true).map(t=>TFS[t].lab).join(" · ")+(Object.values(S.loaded).includes("busy")?" · lädt …":" geladen")+". Laufende Kerzen enthalten.";
   // Filterliste
   const cats=S.mode==="std"?STD_CATS:SK_CATS;if(S.cat!=="all"&&!cats.some(c=>c[0]===S.cat))S.cat=cats[0][0];
   const base=LL.filter(c=>passes(c,st,true));
@@ -542,8 +549,11 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if
 document.addEventListener("click",e=>{const s=e.target.closest("[data-star]");if(s){e.stopPropagation();toggleStar(s.dataset.star);render();return}
   const o=e.target.closest("[data-open]");if(o&&!e.target.closest("dialog"))openCoin(o.dataset.open)});
 render();loadAll(false);
+// still aktualisieren: Krypto alle 5 Min. nur der gewählte Zeitrahmen, Aktien alle 10 Min.
+BayAuto(()=>{if($("refresh").disabled)return;if(isStk())loadStocks(S.tf,true);else if(S.coins.length)loadTf(S.tf,true).then(()=>{$("stand").textContent=fT()});else loadAll(false)},5);
 </script>
-<script src="info.js?v=1"></script>
+<script src="info.js?v=3"></script>
+<script src="kompass-start.js"></script>
 <script src="nav.js?v=2"></script>
 </body>
 </html>

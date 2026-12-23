@@ -174,7 +174,8 @@ tr.now td:first-child{box-shadow:inset 3px 0 0 var(--btc)}
   <div class="foot">BAYAZIT COIN-SCANNER · POWER LAW + PI · KEINE ANLAGEBERATUNG</div>
 </div>
 
-<script src="zyklus-core.js?v=3"></script>
+<script src="zyklus-core.js?v=4"></script>
+<script src="cg.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -485,8 +486,11 @@ function start(){
 }
 $("refresh").addEventListener("click",start);
 start();
+if(window.BayAuto) BayAuto(start,5); // still aktualisieren, solange die Seite offen ist
 })();
 </script>
+<script src="info.js?v=3"></script>
+<script src="kompass-start.js"></script>
 <script src="nav.js?v=2"></script>
 </body>
 </html>

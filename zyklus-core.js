@@ -53,16 +53,16 @@ window.Zyklus = (function () {
     return pts;
   }
 
-  var cache = null, STH = null, STH_FIRST = null;
+  var cache = null, STH = null, STH_FIRST = null, STH_LAST = null;
   function loadSth() {
     return fetch("data/sth.json?t=" + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { var m = {}; (j.d || []).forEach(function (r) { if (r[1] > 0) m[r[0]] = r[1]; }); var ks = Object.keys(m); if (ks.length > 100) { STH = m; STH_FIRST = Math.min.apply(null, ks.map(Number)) * DAY; } })
+      .then(function (j) { var m = {}; (j.d || []).forEach(function (r) { if (r[1] > 0) m[r[0]] = r[1]; }); var ks = Object.keys(m); if (ks.length > 100) { STH = m; STH_FIRST = Math.min.apply(null, ks.map(Number)) * DAY; STH_LAST = Math.max.apply(null, ks.map(Number)) * DAY; } })
       .catch(function () {});
   }
   function sthAt(t) {
     if (!STH) return null;
     var k = Math.floor(t / DAY);
-    for (var i = 0; i < 10; i++) { if (STH[k - i] != null) return STH[k - i]; }   // Daten kommen mit ein paar Tagen Verzögerung
+    for (var i = 0; i < 21; i++) { if (STH[k - i] != null) return STH[k - i]; }   // Daten kommen mit ein paar Tagen Verzögerung
     return null;
   }
   function load() {
@@ -76,7 +76,7 @@ window.Zyklus = (function () {
     }).then(function (o) {
       var daily = o.rows.filter(function (r) { return r[1] > 0; }).map(function (r) { return { t: r[0] * DAY, p: r[1] }; });
       var pts = monthlyBefore(daily[0].t).concat(daily);
-      return sthP.then(function () { return { pts: pts, src: o.src, updated: o.updated, firstDaily: daily[0].t, sthFirst: STH_FIRST }; });
+      return sthP.then(function () { return { pts: pts, src: o.src, updated: o.updated, firstDaily: daily[0].t, sthFirst: STH_FIRST, sthLast: STH_LAST }; });
     });
     cache.catch(function () { cache = null; });
     return cache;

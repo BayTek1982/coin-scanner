@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e131b">
 <script src="theme.js?v=1"></script>
-<script src="zyklus-core.js?v=3"></script>
+<script src="zyklus-core.js?v=4"></script>
+<script src="cg.js?v=1"></script>
 <meta name="description" content="Krypto-Scanner mit Live-Daten: Marktlage, Kern- und Spielgeld-Liste, eigene Filter, Derivate und TradingView-Watchlist.">
 <title>Bayazit Coin-Scanner</title>
 <meta property="og:type" content="website">
@@ -97,7 +98,7 @@ tr.grp td{background:var(--chip);font-family:var(--f-body);font-weight:600;text-
 .wgrp td{font:700 .72rem var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--chip);padding-top:6px;padding-bottom:6px}
 .seglink{font:700 .95rem var(--f-body);color:var(--accent);padding:9px 16px;border-radius:7px;text-decoration:none;display:inline-flex;align-items:center}.seglink:hover{background:var(--panel)}
 .seg{flex-wrap:wrap;max-width:100%}.seg button,.seglink{white-space:nowrap}
-html,body{overflow-x:clip}.mood .label{overflow-wrap:anywhere}
+html,body{overflow-x:clip}.mood .label{overflow-wrap:break-word;hyphens:manual}.mood .v{overflow-wrap:anywhere}#tZy{font-size:clamp(1rem,4.4vw,1.35rem)}.linkcard .v{font-size:1.05rem;overflow-wrap:anywhere;hyphens:manual}
 @media (max-width:760px){.seg{display:flex;gap:4px}.seg button,.seglink{font-size:.82rem;padding:7px 10px}}
 .view{display:grid;gap:16px}
 .tvbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
@@ -186,7 +187,7 @@ td.more a:hover{background:var(--accent);color:var(--accent-ink)}
   <div id="cryptoView" class="view">
 
   <section class="mood" aria-label="Marktlage">
-    <div class="tile"><span class="label">Marktkapitalisierung</span><span class="v" id="tMcap">–</span><span class="s" id="tMcapS"></span></div>
+    <div class="tile"><span class="label">Markt&shy;kapitali&shy;sierung</span><span class="v" id="tMcap">–</span><span class="s" id="tMcapS"></span></div>
     <div class="tile"><span class="label">BTC-Dominanz</span><span class="v" id="tDom">–</span><span class="s">Anteil von Bitcoin am Gesamtmarkt</span></div>
     <div class="tile"><span class="label">Top-20-Index · 24 Std.</span><span class="v" id="tT20">–</span><span class="s">Die 20 größten Coins, nach Größe gewichtet</span></div>
     <div class="tile"><span class="label">Altcoin-Index · 30 Tage</span><span class="v" id="tAlt">–</span><div class="meter"><i id="tAltM" style="left:50%"></i></div><span class="s" id="tAltS"></span></div>
@@ -261,7 +262,7 @@ td.more a:hover{background:var(--accent);color:var(--accent-ink)}
 
 
   <section class="panel" id="exportBox">
-    <h2>TradingView-Watchlist</h2>
+    <h2>TradingView-Watchlist</h2><button class="btn ghost" type="button" onclick="BayMerk.open()" style="justify-self:start">★ Watchlist sichern &amp; auf anderes Gerät übertragen</button>
     <p class="hint">Coins in der Tabelle anhaken, dann kopieren oder als Datei speichern. In TradingView: Watchlist → „Liste importieren“. Ein Tipp auf den Coin-Namen öffnet direkt den Chart. Ein Tipp auf eine Spaltenüberschrift sortiert, nochmal tippen dreht die Reihenfolge um.</p>
     <textarea id="wl" readonly aria-label="Watchlist-Symbole"></textarea>
     <div class="bar"><button class="btn" id="copyBtn">Kopieren</button><button class="btn ghost" id="saveBtn">Als .txt speichern</button><button class="btn ghost" id="clearBtn">Auswahl leeren</button><span class="msg" id="wlMsg"></span></div>
@@ -271,8 +272,8 @@ td.more a:hover{background:var(--accent);color:var(--accent-ink)}
   <div id="aktienView" class="view" hidden>
     <section class="mood" aria-label="Stimmung Aktien">
       <div class="tvbox" id="tvVix" style="min-height:120px"></div>
-      <a class="tile linkcard" href="https://www.finanzen.net/index/vdax_new" target="_blank" rel="noopener"><span class="label">VDAX-NEW</span><span class="v">Angstbarometer DAX</span><span class="s">Hoch = Angst, niedrig = Ruhe. Unter 20 eher ruhig, über 30 Nervosität. Antippen öffnet finanzen.net.</span></a>
-      <a class="tile linkcard" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><span class="label">CNN Fear &amp; Greed</span><span class="v">US-Aktien</span><span class="s">Stimmungsindex 0–100. Antippen öffnet CNN.</span></a>
+      <a class="tile linkcard" href="https://www.finanzen.net/index/vdax_new" target="_blank" rel="noopener"><span class="label">VDAX-NEW</span><span class="v">Angst&shy;baro&shy;meter DAX</span><span class="s">Hoch = Angst, niedrig = Ruhe. Unter 20 eher ruhig, über 30 Nervosität. Antippen öffnet finanzen.net.</span></a>
+      <a class="tile linkcard" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><span class="label">CNN Fear &amp; Greed · US-Aktien</span><span class="v" id="cnnV" style="font-size:1.35rem">–</span><span class="s" id="cnnS">Stimmungsindex 0–100. Antippen öffnet CNN.</span></a>
     </section>
     <details class="panel linkbox">
       <summary><span class="label">🔗 Links für die Morgenanalyse</span><span class="msg">Wirtschaftskalender, FedWatch, Quartalszahlen, Heatmap</span></summary>
@@ -301,7 +302,7 @@ td.more a:hover{background:var(--accent);color:var(--accent-ink)}
       <p class="hint">🪙 zeigt, ob es die Aktie zusätzlich als echten Token auf Krypto-Börsen gibt (xStock, Ondo, Robinhood, bStocks). ⚡ OKX / BingX / Bitunix = dort als Aktien-Perpetual handelbar: ein Hebel-Kontrakt rund um die Uhr, kein Token, mit Funding und Liquidationsrisiko. Ein Tipp darauf öffnet ihn auf der Börse. Ob ein Kontrakt in Deutschland freigeschaltet ist, entscheidet die Börse. Score = Vorsprung (+) oder Rückstand (−) gegenüber dem eigenen Index über 7 und 30 Tage. Kurse werden automatisch etwa alle 30 Minuten aktualisiert (Quelle: Yahoo Finance, verzögert). Ein Tipp auf den Namen öffnet den Chart in TradingView. Ein Tipp auf eine Spaltenüberschrift sortiert, nochmal tippen dreht die Reihenfolge um.</p>
     </section>
     <section class="panel">
-      <h2>TradingView-Watchlist Aktien</h2>
+      <h2>TradingView-Watchlist Aktien</h2><button class="btn ghost" type="button" onclick="BayMerk.open()" style="justify-self:start">★ Watchlist sichern &amp; auf anderes Gerät übertragen</button>
       <p class="hint">Aktien in der Tabelle anhaken, dann kopieren oder speichern und in TradingView unter Watchlist → „Liste importieren“ laden.</p>
       <textarea id="swl" readonly aria-label="Aktien-Watchlist"></textarea>
       <div class="bar"><button class="btn" id="sCopy">Kopieren</button><button class="btn ghost" id="sSave">Als .txt speichern</button><button class="btn ghost" id="sClear">Auswahl leeren</button><span class="msg" id="sMsg"></span></div>
@@ -570,33 +571,47 @@ async function loadAll2(auto){
     const bad=EXCH.filter(e=>!S.exOk[e.k]),again=[];if(bad.length)again.push(loadExchanges(bad));
     if(!Object.keys(S.cats).length)again.push(loadCategories());if(!S.chains)again.push(loadChains());await Promise.all(again);
     if(!auto||Date.now()-(S.listAt||0)>36e5||!Object.values(S.listOk||{x:0}).every(Boolean))loadListings()}
-  const [mk,gl,tr,fg,base]=await Promise.allSettled([getJSON(MK(S.cat)),getJSON(CG+"/global"),auto?Promise.reject(0):getJSON(CG+"/search/trending"),
-    getJSON("https://api.alternative.me/fng/?limit=8"),S.cat?getJSON(MK("")):Promise.resolve(null)]);
-  const cgOk=mk.status==="fulfilled"&&Array.isArray(mk.value);
-  const parts=[`<span class="${cgOk?"ok":"err"}">CoinGecko ${cgOk?"✓":"✗"}</span>`,`<span class="${fg.status==="fulfilled"?"ok":"err"}">Angst &amp; Gier ${fg.status==="fulfilled"?"✓":"✗"}</span>`]
+  const CGMAX=auto?4*6e4:4e4; // die gemeinsame Liste (cg.js) nur neu holen, wenn sie nicht gerade erst geladen wurde
+  const [mk,gl,tr,fg,base]=await Promise.allSettled([S.cat?getJSON(MK(S.cat)):CGC.list(CGMAX),getJSON(CG+"/global"),auto?Promise.reject(0):getJSON(CG+"/search/trending"),
+    getJSON("https://api.alternative.me/fng/?limit=8"),S.cat?CGC.list(CGMAX):Promise.resolve(null)]);
+  const cgOk=mk.status==="fulfilled"&&Array.isArray(mk.value),stale=cgOk&&!!mk.value.stale,cgT=cgOk&&mk.value.at||Date.now();
+  if(!cgOk&&S.cat&&!S.coins.length&&base.status==="fulfilled"&&base.value){S.cat="";$("cat").value="";return loadAll2(auto)}
+  const parts=[`<span class="${cgOk&&!stale?"ok":"err"}">CoinGecko ${cgOk&&!stale?"✓":stale?"· gespeicherter Stand":"✗"}</span>`,`<span class="${fg.status==="fulfilled"?"ok":"err"}">Angst &amp; Gier ${fg.status==="fulfilled"?"✓":"✗"}</span>`]
     .concat(EXCH.map(e=>`<span class="${S.exOk[e.k]?"ok":"err"}">${e.name} ${S.exOk[e.k]?"✓":"✗"}</span>`));
   $("src").innerHTML=parts.join("");
   const notes=[];
+  if(stale)notes.push(`CoinGecko antwortet gerade nicht (meist ein kurzes Abruf-Limit). Gezeigt wird der letzte gespeicherte Stand vom ${CGC.when(cgT)}. Es wird automatisch weiter versucht.`);
   if(!cgOk)notes.push(S.coins.length?"CoinGecko antwortet gerade nicht (meist ein kurzes Abruf-Limit). Angezeigt wird der letzte Stand, bitte in einer Minute erneut aktualisieren.":"CoinGecko antwortet gerade nicht (meist ein kurzes Abruf-Limit). Bitte in einer Minute auf „Aktualisieren“ tippen.");
   const bad=EXCH.filter(e=>!S.exOk[e.k]).map(e=>e.name);if(bad.length)notes.push(`${bad.join(", ")} gerade nicht erreichbar. Die Börsen-Filter rechnen nur mit den erreichbaren Börsen.`);
-  if(auto&&!cgOk&&Date.now()-(S.loadedAt||0)<15*6e4)notes.shift(); // kurzer Aussetzer beim stillen Aktualisieren: nicht melden
+  if(auto&&(!cgOk||stale)&&Date.now()-(S.loadedAt||0)<15*6e4)notes.shift(); // kurzer Aussetzer beim stillen Aktualisieren: nicht melden
   $("notice").hidden=!notes.length;$("notice").textContent=notes.join(" ");
   if(cgOk){
     const all=mk.value.map(mapCoin).filter(c=>!isSkip(c));
     const baseList=base.status==="fulfilled"&&base.value?base.value.map(mapCoin).filter(c=>!isSkip(c)):(S.cat?null:all);
     S.btc=(baseList||all).find(c=>c.sym==="BTC")||all.find(c=>c.sym==="BTC")||S.btc;
     S.coins=enrich(all);if(baseList)S.base=enrich(baseList);
-    S.loadedAt=Date.now();
-    $("stand").textContent=new Date().toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr";
+    S.loadedAt=cgT;
+    $("stand").textContent=new Date(cgT).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr";
   }
-  if(gl.status==="fulfilled")renderGlobal(gl.value.data);
+  if(gl.status==="fulfilled"&&gl.value?.data){renderGlobal(gl.value.data);const g=gl.value.data;LS("bcsGl",{t:Date.now(),d:{total_market_cap:{usd:g.total_market_cap?.usd},market_cap_change_percentage_24h_usd:g.market_cap_change_percentage_24h_usd,market_cap_percentage:{btc:g.market_cap_percentage?.btc}}})}
+  else{const g=LS("bcsGl");if(g&&$("tMcap").textContent==="–"&&Date.now()-g.t<3*864e5){renderGlobal(g.d);$("tMcapS").insertAdjacentHTML("beforeend"," · Stand "+CGC.when(g.t))}}
+  if(!cgOk&&!S.coins.length){ // ganz ohne Liste: Bitcoin-Kacheln trotzdem mit dem Kurs von Binance füllen
+    $("tb").innerHTML='<tr><td colspan="18" class="empty">Die Coin-Liste kommt gleich. CoinGecko lässt gerade keine weitere Abfrage zu.</td></tr>';
+    try{const b=await getJSON("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT");S.btc={id:"bitcoin",sym:"BTC",name:"Bitcoin",r:1,p:+b.lastPrice,d:+b.priceChangePercent,mc:0,v:0,spark:[],fl:"BOH"}}catch(e){}
+    clearTimeout(S.retry);S.retry=setTimeout(()=>{if(!S.coins.length)loadAll(true)},65000)}
   if(fg.status==="fulfilled")renderFng(fg.value.data);
   if(tr.status==="fulfilled")S.trending=(tr.value.coins||[]).map(x=>x.item);
   if(auto&&S.tab==="token"&&S.tokenCoins.length)loadToken(true);else if(!auto)S.tokenCoins=[];
   renderTiles();render();
-  if(cgOk)loadRisk().then(loadBub);loadZy()
+  if(cgOk||S.btc)loadRisk().then(loadBub);loadZy();if(cgOk)loadExtraStars()
   if(S.mode==="flows"){derivLoaded=0;loadFlows()}
 }
+// Markierte Coins, die nicht (mehr) in den Top 250 stehen, einzeln nachladen
+async function loadExtraStars(){const L=S.base||S.coins,h=new Set(L.map(c=>c.id)),ids=[...S.stars].filter(i=>!h.has(i)).slice(0,100);
+  if(!ids.length){S.extra=[];return}const k=ids.join();if(S.exK===k&&Date.now()-S.exT<15*6e4)return;
+  const c=LS("bcsExtra");if(!S.extra&&c)S.extra=enrich(c.map(mapCoin));if(S.tab==="watch")render();
+  try{const j=await getJSON(MK("").replace("&page=1","&page=1&ids="+encodeURIComponent(k)));if(!Array.isArray(j))return;S.exK=k;S.exT=Date.now();
+    j.forEach(x=>{const p=x.sparkline_in_7d?.price||[];x.sparkline_in_7d={price:p.filter((_,i)=>i%5===0)}});LS("bcsExtra",j);S.extra=enrich(j.map(mapCoin));if(S.tab==="watch")render()}catch(e){}}
 // ---------- Aktualisieren: von Hand (Knopf) und still alle 5 Minuten ----------
 const AUTO_MS=5*6e4;let lastRef=Date.now();
 async function refreshAll(auto){lastRef=Date.now();if(!auto){derivLoaded=0;flowsLoaded=0;fgLoaded=0}
@@ -657,7 +672,7 @@ const LISTS={
       if(f.rs&&!(c.score>0&&c.w>S.btc?.w&&c.m>S.btc?.m))return false;return true},tf:"d",
     hint:"Deine eigenen Regeln. Sie gelten zusätzlich zu Rang und Kategorie oben."},
   trend:{f:()=>true,tf:"d",hint:"Die Coins, nach denen bei CoinGecko gerade am meisten gesucht wird. Aufmerksamkeit ist kein Kaufsignal, aber oft ein früher Hinweis auf Bewegung."},
-  watch:{f:c=>S.stars.has(c.id),tf:"d",hint:"Deine mit ★ markierten Coins. Gespeichert in diesem Browser. Gezeigt werden Coins aus den aktuellen Top 250."},
+  watch:{f:c=>S.stars.has(c.id),tf:"d",hint:"Deine mit ★ markierten Coins. Gespeichert in diesem Browser. Coins, die aus den Top 250 gefallen sind, bleiben hier trotzdem sichtbar."},
   token:{f:()=>true,tf:"d",hint:"Aktien als Token, rund um die Uhr auf Krypto-Börsen handelbar. Die Börsen-Kästchen zeigen, ob es sie auf deinen Börsen gibt."},
   alle:{f:c=>!anyEx()||c.fl.length>=1,tf:"d",hint:"Alle Coins, die auf mindestens einer deiner Börsen handelbar sind. Stablecoins und verpackte Token sind entfernt."}
 };
@@ -665,7 +680,7 @@ function source(){
   if(S.tab==="trend"){const ids=new Set(S.trending.map(t=>t.id));const pool=(S.base||S.coins);
     return S.trending.map(t=>pool.find(c=>c.id===t.id)||enrich([{id:t.id,sym:String(t.symbol).toUpperCase(),name:t.name,r:t.market_cap_rank,p:t.data?.price,mc:0,v:0,h:null,d:t.data?.price_change_percentage_24h?.usd,w:null,m:null,spark:[],fl:EXCH.filter(e=>S.exOk[e.k]&&S.ex[e.k].has(String(t.symbol).toUpperCase())).map(e=>e.k).join("")}])[0]).filter(c=>ids.has(c.id))}
   if(S.tab==="token")return S.tokenCoins;
-  if(S.tab==="watch")return(S.base||S.coins);
+  if(S.tab==="watch"){const L=S.base||S.coins,h=new Set(L.map(c=>c.id));return L.concat((S.extra||[]).filter(c=>!h.has(c.id)))}
   return S.coins.filter(c=>c.r==null||c.r<=S.rank||S.cat);
 }
 const key=()=>S.tf;
@@ -1038,7 +1053,11 @@ function showIndex(){
     return`<tr><td class="l coin" style="font-family:var(--f-body)">${esc(name)}</td><td class="l"><a class="ext" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(sym)}" target="_blank" rel="noopener">${esc(sym.split(":").pop())}</a></td><td class="l">${toks.length?toks.map(t=>`<span class="coinpill">🪙 ${esc(t.sym)} · ${esc(t.issuer)}</span>`).join(""):'<span class="flat">–</span>'}</td></tr>`}).join("");
 }
 const WGRP=["USA","Europa","Asien & Pazifik","Amerika"],WOLD={kospi:"Asien & Pazifik",hsi:"Asien & Pazifik",nifty:"Asien & Pazifik",asx:"Asien & Pazifik",bist:"Europa"};
-async function loadWorld(){try{const j=await dataJ("world.json");
+// CNN Fear & Greed: steht schon in den Daten der Morgenroutine
+async function loadCnn(){try{const f=(await dataJ("morgenroutine.json")).fg;if(f?.wert==null)return;const v=f.wert,n=x=>x==null?"–":Math.round(x);
+  $("cnnV").textContent=n(v)+" · "+(f.stimmung||"");$("cnnV").style.color=v<45?"var(--down)":v>55?"var(--up)":"var(--fg)";
+  $("cnnS").textContent=`gestern ${n(f.vortag)} · vor 1 Woche ${n(f.woche)} · vor 1 Monat ${n(f.monat)} · Stand ${CGC.when(Date.parse(f.stand))}. 0 = Angst, 100 = Gier. Antippen öffnet CNN.`}catch(e){}}
+async function loadWorld(){loadCnn();try{const j=await dataJ("world.json");
   stamp("stWorld",`Stand ${fmtT(j.updated)} · Quelle: Yahoo Finance`);
   const row=w=>`<tr><td class="l"><a class="ext" href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(w.tv)}" target="_blank" rel="noopener">${esc(w.n)}</a></td><td class="l" style="font-family:var(--f-body);color:var(--muted)">${esc(w.r)}</td><td>${w.p!=null?w.p.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}):"–"}</td><td>${pct(w.d)}</td><td>${pct(w.w)}</td><td>${pct(w.m)}</td><td class="flat">${new Date(w.t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</td></tr>`;
   const grp=w=>w.g||WOLD[w.k]||"Weitere",inTV=new Set(["spx","ndx","dji","dax","sx5e","ftse","cac","smi","aex","ibex","mib","n225","csi","tsx","bvsp"]);
@@ -1643,7 +1662,7 @@ async function bubFetch(c){const now=Date.now(),wk=wkStart(now);let closes=null;
 let bubBusy=false;
 async function loadBub(){if(bubBusy)return;bubBusy=true;S.bub=S.bub||LS("bcsBub3")||{};
   const wk=wkStart(Date.now()),seen=new Set(),todo=[];
-  [...(S.base||[]),...S.coins].forEach(c=>{if(seen.has(c.sym))return;seen.add(c.sym);const o=S.bub[c.sym];if(o?.wk===wk&&(o.n>=19||o.fl===c.fl))return;if(/[BOH]/.test(c.fl)||rkInfo(c))todo.push(c)});
+  [...(S.base||[]),...S.coins,...(S.extra||[]),...(S.btc?[S.btc]:[])].forEach(c=>{if(seen.has(c.sym))return;seen.add(c.sym);const o=S.bub[c.sym];if(o?.wk===wk&&(o.n>=19||o.fl===c.fl))return;if(/[BOH]/.test(c.fl)||rkInfo(c))todo.push(c)});
   if(S.btc)todo.sort((a,b)=>(b.sym==="BTC")-(a.sym==="BTC"));
   let i=0,last=0;
   const work=async()=>{while(i<todo.length){const c=todo[i++];try{const r=await bubFetch(c);if(r)S.bub[c.sym]=r}catch(e){}
@@ -1758,7 +1777,8 @@ if(/Android/i.test(navigator.userAgent))document.addEventListener("click",e=>{
   location.href="intent://"+u.host+u.pathname+u.search+u.hash.replace("#","%23")+"#Intent;scheme=https;package=com.tradingview.tradingviewapp;S.browser_fallback_url="+encodeURIComponent(u.href)+";end";
 },true);
 </script>
-<script src="info.js?v=1"></script>
+<script src="info.js?v=3"></script>
+<script src="merk.js?v=1"></script>
 <script src="nav.js?v=2"></script>
 <script src="kompass-start.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&/kompassapps\.de$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})</script>
