@@ -497,7 +497,7 @@ function mapCoin(c){const sym=String(c.symbol||"").toUpperCase();
     h:c.price_change_percentage_1h_in_currency,d:c.price_change_percentage_24h_in_currency??c.price_change_percentage_24h,
     w:c.price_change_percentage_7d_in_currency,m:c.price_change_percentage_30d_in_currency,spark:c.sparkline_in_7d?.price||[],fl}}
 // Fonds, Euro-/Dollar-Token, verpackte Coins und tokenisierte Aktien sind keine echten Coins (gleiche Regeln in risk.py)
-const NOCOIN=/\b(funds?|treasury|treasuries|t-?bills?|money market|vault|heloc|euro|eur|swiss franc|franc|tokeni[sz]ed|xstocks?|wrapped|bridged|staked|restaked|gold|silver)\b/i,NOSYM=/^EUR|EUR$|EUTBL|USTBL|CHF|USD|.BTC$|.ETH$|.SOL$|^FIGR/i;
+const NOCOIN=/\b(funds?|treasury|treasuries|t-?bills?|money market|vault|heloc|euro|eur|swiss franc|franc|tokeni[sz]ed|xstocks?|wrapped|bridged|staked|restaked|gold|silver|warrants?)\b/i,NOSYM=/^EUR|EUR$|EUTBL|USTBL|CHF|JPY|USD|.BTC$|.ETH$|.SOL$|^FIGR/i;
 const noCoin=c=>c.sym!=="USDUC"&&(NOSYM.test(c.sym)||NOCOIN.test(c.name||""));
 const isSkip=c=>!c.sym||SKIP.has(c.sym)||noCoin(c)||(c.p>0.97&&c.p<1.03&&Math.abs(c.w??9)<1&&Math.abs(c.m??9)<1.5);
 function enrich(list){const B=S.btc;list.forEach(c=>{c.score=B&&c.w!=null&&c.m!=null?0.5*(c.w-B.w)+0.5*(c.m-B.m):null;
