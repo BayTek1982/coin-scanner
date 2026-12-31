@@ -49,7 +49,7 @@ h1 .dot{width:30px;height:30px;border-radius:50%;background:var(--btc);display:i
 h2{font-family:var(--f-num);font-size:1.25rem;margin:6px 0 4px;letter-spacing:-.01em}
 .spiral-tile{--acc:var(--btc);padding:12px}
 .spiral-box{position:relative;width:100%;margin-top:6px}
-.spiral-box svg{width:100%;height:auto;display:block;touch-action:none}
+.spiral-box svg{width:100%;height:auto;display:block;touch-action:pan-y pinch-zoom}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-num);color:var(--muted);font-size:.85rem}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.8rem;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;z-index:5}
 .tip.show{opacity:1}
@@ -326,6 +326,7 @@ function onMove(ev){
 }
 sv.addEventListener("pointermove",onMove); sv.addEventListener("pointerdown",onMove);
 sv.addEventListener("pointerleave",function(){ tip.classList.remove("show"); });
+sv.addEventListener("pointercancel",function(){ tip.classList.remove("show"); });
 
 function buildChips(){
   var c=$("chips"); c.innerHTML="";
